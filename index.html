@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja">
-<head><link rel="apple-touch-icon" sizes="180x180" href="icon180.png"><link rel="icon" type="image/png" sizes="192x192" href="icon192.png"><link rel="manifest" href="manifest.json"><meta name="apple-mobile-web-app-title" content="棋譜 Note"><meta name="apple-mobile-web-app-capable" content="yes">
+<head><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" sizes="180x180" href="icon180.png"><link rel="icon" type="image/png" sizes="192x192" href="icon192.png"><meta name="apple-mobile-web-app-title" content="棋譜 Note"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -961,7 +961,7 @@ html[data-graph=off] #gDock,html[data-graph=off] .h2t:has(#gtt),html[data-graph=
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="rough" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
 <header class="top">
-  <div class="brand"><i></i><span>棋譜 Note</span></div><button class="ib hoq" id="hOQ" aria-label="オセロクエストの棋譜を取り込む" title="コピーした棋譜を取り込む"><svg class="hi" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.6 4.3h-1.9c-.9 0-1.6.7-1.6 1.6.1 4.6.1 9.2 0 13.8 0 .9.7 1.6 1.6 1.6 3.6.1 7.1.1 10.7 0 .9 0 1.6-.7 1.6-1.6-.1-4.6-.1-9.2 0-13.8 0-.9-.7-1.6-1.6-1.6h-1.9"/><path d="M8.8 3.2c2.1-.1 4.3-.1 6.4 0v2.6c-2.1.1-4.3.1-6.4 0z"/><circle cx="12" cy="13.6" r="3.1" fill="currentColor"/></svg></button><button class="ib hdoc" id="hDoc" aria-label="手筋ずかん" title="手筋ずかん"><svg class="hi" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.6 5.6c3.2-.8 6-.3 8.4 1.4v12.3c-2.4-1.6-5.2-2.1-8.4-1.3z"/><path d="M20.4 5.6c-3.2-.8-6-.3-8.4 1.4v12.3c2.4-1.6 5.2-2.1 8.4-1.3z"/></svg></button><button class="ib hqs" id="hQs" aria-label="クイック設定"><svg class="hi" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.1c4.2-.2 8.4-.1 12.6.1M4.2 16.9c3.1.1 6.2.1 9.3-.1"/><circle cx="18.2" cy="7.1" r="2.1"/><circle cx="15.8" cy="16.9" r="2.1"/><path d="M20.3 16.9h-.1"/></svg></button><button class="ib hset" id="hSet" aria-label="設定"><svg class="hi" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.08 9.84 L21.35 9.84 L21.35 14.16 L19.08 14.16 L18.53 15.47 L20.14 17.09 L17.09 20.14 L15.47 18.53 L14.16 19.08 L14.16 21.35 L9.84 21.35 L9.84 19.08 L8.53 18.53 L6.91 20.14 L3.86 17.09 L5.47 15.47 L4.92 14.16 L2.65 14.16 L2.65 9.84 L4.92 9.84 L5.47 8.53 L3.86 6.91 L6.91 3.86 L8.53 5.47 L9.84 4.92 L9.84 2.65 L14.16 2.65 L14.16 4.92 L15.47 5.47 L17.09 3.86 L20.14 6.91 L18.53 8.53Z"/><circle cx="12" cy="12" r="3.2"/></svg></button>
+  <div class="brand"><i></i><span>棋譜 Note</span></div><button class="ib hdoc" id="hDoc" aria-label="手筋ずかん" title="手筋ずかん"><svg class="hi" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.6 5.6c3.2-.8 6-.3 8.4 1.4v12.3c-2.4-1.6-5.2-2.1-8.4-1.3z"/><path d="M20.4 5.6c-3.2-.8-6-.3-8.4 1.4v12.3c2.4-1.6 5.2-2.1 8.4-1.3z"/></svg></button><button class="ib hqs" id="hQs" aria-label="クイック設定"><svg class="hi" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.1c4.2-.2 8.4-.1 12.6.1M4.2 16.9c3.1.1 6.2.1 9.3-.1"/><circle cx="18.2" cy="7.1" r="2.1"/><circle cx="15.8" cy="16.9" r="2.1"/><path d="M20.3 16.9h-.1"/></svg></button><button class="ib hset" id="hSet" aria-label="設定"><svg class="hi" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.08 9.84 L21.35 9.84 L21.35 14.16 L19.08 14.16 L18.53 15.47 L20.14 17.09 L17.09 20.14 L15.47 18.53 L14.16 19.08 L14.16 21.35 L9.84 21.35 L9.84 19.08 L8.53 18.53 L6.91 20.14 L3.86 17.09 L5.47 15.47 L4.92 14.16 L2.65 14.16 L2.65 9.84 L4.92 9.84 L5.47 8.53 L3.86 6.91 L6.91 3.86 L8.53 5.47 L9.84 4.92 L9.84 2.65 L14.16 2.65 L14.16 4.92 L15.47 5.47 L17.09 3.86 L20.14 6.91 L18.53 8.53Z"/><circle cx="12" cy="12" r="3.2"/></svg></button>
   <nav class="vtabs" id="vtabs" role="tablist">
     <button role="tab" data-v="an" aria-selected="true"><svg class="hi" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.2 4.4c5.2-.5 10.4-.5 15.6 0 .5 5.1.5 10.2 0 15.3-5.2.5-10.4.5-15.6 0-.5-5.1-.5-10.2 0-15.3z"/><path d="M12 4.5v15.1M4.4 12.1c5.1.2 10.1.2 15.2-.1"/><circle cx="8.2" cy="8.2" r="1.9" fill="currentColor"/><circle cx="15.9" cy="15.9" r="1.9"/></svg><span>解析</span></button>
     <button role="tab" data-v="lib" aria-selected="false"><svg class="hi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.9c4.1-.3 8.2-.3 12.2.1.4 5.4.4 10.8 0 16.1-4 .4-8.1.4-12.2 0-.4-5.4-.4-10.8 0-16.2z"/><path d="M9.2 8.4c1.9.1 3.8.1 5.6-.1M9.2 12c1.9.1 3.8.1 5.6 0M9.2 15.6c1.2.1 2.4.1 3.6 0"/></svg><span>棋譜</span></button>
@@ -1026,7 +1026,7 @@ html[data-graph=off] #gDock,html[data-graph=off] .h2t:has(#gtt),html[data-graph=
       <div class="aiCard hide" id="aiCard"></div>
       <button class="tsjL hide" id="tsjL"></button>
       <div class="qchips"><button class="chip" id="pvAnim">▶ 読み筋を再生</button><button class="chip" id="explBtn">🗣️ AIの解説</button><button class="chip" id="docChip">📖 手筋ずかん</button><button class="chip pri" id="toolsBtn">🧰 ツール</button></div>
-      <div class="cmprow hide" id="toolStore"><button class="lk" id="cmpEval">⚖️ 評価関数を比べる</button> <button class="lk" id="novBtn">🔭 新手探し</button> <button class="lk" id="ifBtn">🎮 ここからAIと対局</button> <button class="lk" id="parBtn">🧮 偶数理論</button> <button class="lk" id="myqBtn">🧩 問題にする</button> <button class="lk" id="openBtn">🔓 開放度</button> <button class="lk" id="replyBtn">↩️ 相手の返し</button> <button class="lk" id="thermoBtn">🌡️ 温度計</button> <button class="lk" id="opwBtn">⚠️ 要注意定石の警告</button> <button class="lk" id="cmpPosBtn">🪞 局面を比べる</button> <button class="lk" id="timeBtn">⏱️ 考えた時間</button> <button class="lk" id="redoBtn">🔄 打ち直し</button> <button class="lk" id="repBtn">🖼️ レポート</button> <button class="lk" id="posSearch">🔍 同じ局面を探す</button> <button class="lk" id="bmBtn">📌 局面メモ帳</button> <button class="lk" id="varBtn">🌳 変化の木</button> <button class="lk" id="pvArrBtn">🏹 読み筋の矢印</button> <button class="lk" id="confBtn">🎨 評価値の信頼度の色</button> <button class="lk" id="lineCmpBtn">📐 実戦と最善の手順</button> <button class="lk" id="annImgBtn">🖼️ 注釈つき盤面画像</button> <button class="lk" id="shareKBtn">📤 棋譜をテキストで共有</button> <button class="lk" id="fastAnaBtn">⚡ 速い全局解析</button></div>
+      <div class="cmprow hide" id="toolStore"><button class="lk" id="novBtn">🔭 新手探し</button> <button class="lk" id="ifBtn">🎮 ここからAIと対局</button> <button class="lk" id="parBtn">🧮 偶数理論</button> <button class="lk" id="myqBtn">🧩 問題にする</button> <button class="lk" id="openBtn">🔓 開放度</button> <button class="lk" id="replyBtn">↩️ 相手の返し</button> <button class="lk" id="thermoBtn">🌡️ 温度計</button> <button class="lk" id="opwBtn">⚠️ 要注意定石の警告</button> <button class="lk" id="cmpPosBtn">🪞 局面を比べる</button> <button class="lk" id="timeBtn">⏱️ 考えた時間</button> <button class="lk" id="redoBtn">🔄 打ち直し</button> <button class="lk" id="repBtn">🖼️ レポート</button> <button class="lk" id="posSearch">🔍 同じ局面を探す</button> <button class="lk" id="bmBtn">📌 局面メモ帳</button> <button class="lk" id="varBtn">🌳 変化の木</button> <button class="lk" id="pvArrBtn">🏹 読み筋の矢印</button> <button class="lk" id="confBtn">🎨 評価値の信頼度の色</button> <button class="lk" id="lineCmpBtn">📐 実戦と最善の手順</button> <button class="lk" id="annImgBtn">🖼️ 注釈つき盤面画像</button> <button class="lk" id="shareKBtn">📤 棋譜をテキストで共有</button> <button class="lk" id="fastAnaBtn">⚡ 速い全局解析</button></div>
       <div class="bkc hide" id="bkCount"></div>
       <div class="lastc hide" id="lastCard"></div>
     </div>
@@ -1128,7 +1128,7 @@ html[data-graph=off] #gDock,html[data-graph=off] .h2t:has(#gtt),html[data-graph=
 </main>
 
 <div class="sh hide" id="sh"><div class="sb" id="sb" role="dialog" aria-modal="true"></div></div>
-<div id="oqChip" aria-live="polite"><button id="oqChipGo">🎮 コピーした棋譜を取り込む</button><button class="x" id="oqChipX" aria-label="閉じる">✕</button></div><div class="toast" id="toastEl" role="status"></div>
+<div class="toast" id="toastEl" role="status"></div>
 
 <div id="sheetStore" class="hide">
   <div id="setBox">
@@ -1188,7 +1188,6 @@ html[data-graph=off] #gDock,html[data-graph=off] .h2t:has(#gtt),html[data-graph=
     <p class="note" style="margin-top:0">f5d6c3d3c4… の形式、GGF、または盤面（64文字＋手番。黒 X、白 O、空き - か .）を貼り付けます。</p>
     <label class="f" style="margin-top:8px"><span>棋譜</span><textarea id="kin" rows="4" spellcheck="false" placeholder="f5d6c3d3c4f4c5b3c2"></textarea></label>
     <div class="row" style="margin-top:4px"><label class="btn fileBtn">ファイルを選択<input type="file" id="kFile" accept=".txt,.ggf,.text,.json,text/plain,application/json"></label><label class="btn fileBtn">📷 スクショ<input type="file" id="imgFile" accept="image/*"></label><button class="btn pri" id="bLoad">読み込む</button></div>
-    <div class="row"><button class="btn" id="bOQ">🎮 オセロクエストの棋譜を取り込む</button></div>
     <div class="row"><button class="btn" id="bNew">新規対局</button><button class="btn" id="eStart">盤面編集</button><button class="btn" data-x>キャンセル</button></div>
   </div>
 
@@ -4100,15 +4099,9 @@ function openOQ(why){openSheet(`<h2>🎮 オセロクエストの棋譜を取り
 let oqChipT=0,oqHidAt=0;
 function oqChip(on){const el=$id('oqChip');if(!el) return;clearTimeout(oqChipT);el.classList.toggle('on',!!on);if(on) oqChipT=setTimeout(()=>el.classList.remove('on'),9000);}
 document.addEventListener('visibilitychange',()=>{if(document.hidden){oqHidAt=Date.now();return;}
-  if(cfg.oqChip==='off'||!oqHidAt||Date.now()-oqHidAt<2500||!$id('sh').classList.contains('hide')) return;oqChip(true);});
-$id('oqChipGo').onclick=oqQuick;$id('oqChipX').onclick=()=>oqChip(false);
-$id('hOQ').onclick=oqQuick;
+  if(true||cfg.oqChip==='off'||!oqHidAt||Date.now()-oqHidAt<2500||!$id('sh').classList.contains('hide')) return;oqChip(true);});
 $id('tsjL').onclick=()=>openTesujiDoc(($id('tsjL').dataset.k||'').split(','));
-// 入力欄の外でペースト（PC の ⌘V / Ctrl+V など）したときも、棋譜なら取り込む
-document.addEventListener('paste',e=>{if(/INPUT|TEXTAREA/.test((document.activeElement||{}).tagName||'')||!$id('sh').classList.contains('hide')) return;
-  const t=(e.clipboardData||window.clipboardData)?.getData('text');if(t&&hasKifu(t)){e.preventDefault();oqImport(t);}});
 function loadGameText(t){
-  {const tr=String(t||'').trim();if(tr[0]==='{'||tr[0]==='['){try{if(libIsOQ(JSON.parse(tr))){oqImport(tr);return true;}}catch(e){}}}
   const r=parseGameText(t);if(!r){toast('棋譜として読み込めませんでした',3000);return false;}
   stopPlay(true);
   if(r.board){if(!movesOf(r.board.b,r.board.me).length&&!movesOf(r.board.b,-r.board.me).length){toast('どちらも打てる場所がない局面です');return false;}newGame(r.board);S.title='入力した局面';toast('盤面を読み込みました');render();return true;}
@@ -4121,7 +4114,6 @@ $id('bLoad').onclick=()=>{const t=$id('kin').value;if(t.trim()&&loadGameText(t))
 $id('kFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f) return;
   try{const t=await f.text();if(loadGameText(t)) closeSheet();}catch(err){toast('ファイルを読めませんでした',3000);}};
 $id('bNew').onclick=()=>{closeSheet();stopPlay(true);newGame();S.title='';render();};
-$id('bOQ').onclick=()=>{closeSheet();setTimeout(openOQ,60);};
 // keyboard: ← → Home End
 window.addEventListener('keydown',e=>{
   if(/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName||'')||cfg.mode==='edit'||curView!=='an'||!$id('sh').classList.contains('hide')||e.metaKey||e.ctrlKey) return;
@@ -4745,7 +4737,7 @@ async function fastFullAnalysis(){if(ana.running){toast('解析中です',2000);
   try{for(const i of all){if(ana.cancel) break;const n=S.hist[i];pullFromCache(n);if(movesOf(n.b,n.me).every(m=>n.vals[m]!==undefined)) continue;await request(n,250,600,{noLevel:true,exactLimit:16});k++;if(k%4===0){render();drawGraph();}}}
   finally{ana.running=false;}render();drawGraph();if(ana.cancel) return;toast('⚡ 全体が出ました。続けて深く読みます',3000);setTimeout(()=>runGameAnalysis(),600);}
 // ---- 🧰 解析ツールのシート（ボタンを1か所にまとめる） ----
-const TOOL_GROUPS=[['👀 盤の上に表示（オン/オフ）',['openBtn','replyBtn','thermoBtn','opwBtn','parBtn','pvArrBtn','confBtn']],['🔍 調べる',['explBtn','lineCmpBtn','novBtn','cmpEval','cmpPosBtn','posSearch','timeBtn','fastAnaBtn']],['🎮 練習・対局',['ifBtn','redoBtn','myqBtn']],['📁 記録・保存',['bmBtn','varBtn','repBtn','annImgBtn','shareKBtn']]];
+const TOOL_GROUPS=[['👀 盤の上に表示（オン/オフ）',['openBtn','replyBtn','thermoBtn','opwBtn','parBtn','pvArrBtn','confBtn']],['🔍 調べる',['explBtn','lineCmpBtn','novBtn','cmpPosBtn','posSearch','timeBtn','fastAnaBtn']],['🎮 練習・対局',['ifBtn','redoBtn','myqBtn']],['📁 記録・保存',['bmBtn','varBtn','repBtn','annImgBtn','shareKBtn']]];
 $id('qTools').onclick=()=>$id('toolsBtn').click();
 $id('toolsBtn').onclick=()=>{const T=prLoad(TOOL_KEY,{hide:[]});const hid=new Set(T.hide||[]);const tg={openBtn:'openv',replyBtn:'reply',thermoBtn:'thermo',opwBtn:'opwarn',parBtn:'parity',pvArrBtn:'pvArrow',confBtn:'conf'};
   const item=id=>{const b=$id(id);if(!b||hid.has(id)) return '';const t=b.textContent.trim();const m=/^(\S+)\s*(.*)$/.exec(t)||[0,'',t];const on=tg[id]&&cfg[tg[id]]==='on';
@@ -5309,7 +5301,7 @@ async function saveReport(){const cs=getComputedStyle(document.documentElement),
   const blob=await new Promise(r=>c.toBlob(r,'image/png'));const file=new File([blob],'kifu-note_report.png',{type:'image/png'});
   await outFile(blob,'kifu-note_report.png','🖼️ レポート画像を保存しました');}
 // ---- 評価関数の比べっこ: 同じ局面を Kifu Lab と Egaroucid で同じ時間だけ読んで並べる ----
-$id('cmpEval').onclick=async()=>{const n=node();if(isOver(n)||!movesOf(n.b,n.me).length) return;
+if($id('cmpEval'))$id('cmpEval').onclick=async()=>{const n=node();if(isOver(n)||!movesOf(n.b,n.me).length) return;
   if(!klW){toast('Kifu Lab の評価関数がまだ読み込まれていません',3000);return;}
   openSheet('<h2>⚖️ 評価関数を比べる</h2><p class="st"><span class="pulse"></span>Kifu Lab と Egaroucid で、それぞれ2秒ずつ読んでいます…</p>');
   const eng=prEngines();const run=kl=>{const nd=mkNode(n.b.slice(),n.me,null);prChain=prChain.then(()=>request(nd,2000,2000,{noLevel:true,keep:true,engines:eng,kl,exactLimit:0}));return prChain.then(()=>nd);};
@@ -7811,7 +7803,7 @@ document.getElementById('klPaste').onclick=async()=>{let t='';try{t=await naviga
   document.getElementById('klGo').onclick=()=>{const v=document.getElementById('klTa').value;closeSheet();openSheet(document.getElementById('setBox'));klImportText(v);};};
 document.getElementById('klFile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f) klImportFile(f);};
 // ================= boot =================
-// Kifu Lab の評価関数: 端末に保存済みならそれを、なければアプリに同梱のもの（kl.json）を読み込む
+// Kifu Lab の評価関数: 端末に保存済みならそれを、なければアプリに同梱のもの（eval/kl.json）を読み込む
 async function klLoadBundled(){const r=await fetch(new URL(cfg.klver==='1'?'kl.json':'kl5.json',location.href));if(!r.ok) throw new Error('HTTP '+r.status);const k=await klParse(await r.text());klW=k;klW.bundled=true;try{await idbPut(klKey(),{w:k.w,wb:k.wb,wm:k.wm,wh:k.wh,bundled:true});}catch(e){}return k;}
 (async()=>{try{let k=await idbGet(klKey());if(!(k&&k.w&&k.w.length===KL_LEN)){try{k=await klLoadBundled();}catch(e){k=null;}}
   if(k&&k.w&&k.w.length===KL_LEN){klW=k;klSend();if(cfg.evalSrc==='kl') evalSwitched();}}catch(e){}klStatus();
