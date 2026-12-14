@@ -1,6 +1,6 @@
 # 棋譜 Note
 
-iPhone 向けのオセロ解析アプリです。
+iPhone 向けのリバーシ解析アプリです。
 
 - 📱 **アプリを開く**：https://328-cocoa.github.io/kifunote/
 - 📖 **使い方ガイド**：https://328-cocoa.github.io/kifunote/guide.html
