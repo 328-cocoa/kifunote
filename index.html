@@ -1186,7 +1186,7 @@ html[data-graph=off] #gDock,html[data-graph=off] .h2t:has(#gtt),html[data-graph=
     <div class="set"><label>確定石に印を付ける</label><div class="seg" data-k="stab"><button class="jp" data-v="on">付ける</button><button class="jp" data-v="off">付けない</button></div></div>
     <details class="adv"><summary>詳細設定</summary>
       <div class="set"><label>枝刈り（MPC）<small>速いほど深く読めるが稀に誤差</small></label><div class="seg" data-k="prune"><button class="jp" data-v="0">なし</button><button class="jp" data-v="2">標準</button><button class="jp" data-v="1.5">高速</button></div></div>
-      <div class="set"><label>時間配分<small>最善より この石数以上悪い手は、読む時間を半分にします（最初は4）</small></label><div class="seg" data-k="halfGap"><button data-v="2">2</button><button data-v="4">4</button><button data-v="6">6</button><button data-v="12">12</button><button class="jp" data-v="64">均</button></div></div>
+      <div class="set"><label>時間配分<small>見込みのある手に、読む時間を多く使います。最善手よりこの石数以上悪い手は、読む時間を半分に。数字が小さいほど有力な手を深く読み、「均等」はすべての手を同じ時間で読みます（おすすめは4石）</small></label><div class="seg wrap" data-k="halfGap"><button data-v="2">2石</button><button data-v="4">4石</button><button data-v="6">6石</button><button data-v="12">12石</button><button class="jp" data-v="64">均等</button></div></div>
       <div class="set"><label>ベンチマーク<small>空き16〜18の完全読みの速さ</small></label><button class="btn" id="benchBtn" style="flex:0 0 auto">開始</button></div>
       <div class="note" id="benchOut" style="margin-top:0"></div>
     </details>
@@ -2871,7 +2871,7 @@ const isOver=n=>!movesOf(n.b,n.me).length&&!movesOf(n.b,-n.me).length;
 const count=b=>{let x=0,o=0;for(const v of b){if(v===1)x++;else if(v===-1)o++;}return [x,o];};
 
 // ================= config / state =================
-const cfg={cfgv:6,evDec:'2',evc:'std',evw:'500',pal:'mint',bookDeep:'on',prswap:'off',lvOp:'same',lvMid:'same',lvEnd:'same',pclockAI:'off',conf:'on',anim:'normal',coords:'on',pvArrow:'off',klver:'2',calib:'on',sound:'off',vib:'off',speak:'off',fz:'1',openv:'off',reply:'off',thermo:'off',opwarn:'on',pchar:'normal',teach:'off',begin:'off',promo:'off',pclock:'0',parity:'off',bskin:'def',sskin:'def',lvNum:'21',mode:'play',black:'human',white:'ai',level:'max',aiTime:'1000',hintTime:'inf',exact:'24',anaTime:'1000',hints:'on',detail:'on',round:'2',flip:'off',bookUse:'on',bookAI:'on',bookDepth:'39',umigame:'on',bookFmt:'dat',bkExact:'24',umiB:'best',umiW:'best',stage:'on',exactAll:'all',lvMode:'21',threads:'auto',prune:'2',halfGap:'4',myTime:'auto',lrnD:'30',lrnE1:'2',lrnEs:'4',topn:'0',stab:'off',bmode:'ev',pcolor:'1',pstart:'init',pguard:'3',phide:'on',gmode:'ev',prk:'mis',prth:'4',pre:'12',prmid:'28',propen:'40',prpre:'20',prbal:'on',prrs:'all',prrg:'4',pthm:'pass',me:'328_cocoa_,328_cocoa,tan_ponpon',prsrc:'me',premis:'on',theme:'hwl',pauto:'on',phand:'0',popen:'',evalSrc:'kl',eco:'off',idleStop:'90000',pstyle:'normal',popp:''};
+const cfg={cfgv:6,evDec:'2',evc:'std',evw:'500',pal:'mint',bookDeep:'on',prswap:'off',lvOp:'same',lvMid:'same',lvEnd:'same',pclockAI:'off',conf:'on',anim:'normal',coords:'on',pvArrow:'off',klver:'2',calib:'on',sound:'off',vib:'off',speak:'off',fz:'1',openv:'off',reply:'off',thermo:'off',opwarn:'on',pchar:'normal',teach:'off',begin:'off',promo:'off',pclock:'0',parity:'off',bskin:'def',sskin:'def',lvNum:'21',mode:'play',black:'human',white:'ai',level:'max',aiTime:'1000',hintTime:'inf',exact:'24',anaTime:'1000',hints:'on',detail:'on',round:'2',flip:'off',bookUse:'on',bookAI:'on',bookDepth:'39',umigame:'on',bookFmt:'dat',bkExact:'24',umiB:'best',umiW:'best',stage:'on',exactAll:'all',lvMode:'21',threads:'auto',prune:'2',halfGap:'4',myTime:'auto',lrnD:'30',lrnE1:'2',lrnEs:'4',topn:'0',stab:'off',bmode:'ev',pcolor:'1',pstart:'init',pguard:'3',phide:'on',gmode:'ev',prk:'mis',prth:'4',pre:'12',prmid:'28',propen:'40',prpre:'20',prbal:'on',prrs:'all',prrg:'4',pthm:'pass',me:'',prsrc:'me',premis:'on',theme:'hwl',pauto:'on',phand:'0',popen:'',evalSrc:'kl',eco:'off',idleStop:'90000',pstyle:'normal',popp:''};
 try{Object.assign(cfg,JSON.parse(localStorage.getItem('oa_cfg')||'{}'));}catch(e){}
 cfg.mode='study'; // v3: always open in analysis (AI対局 is started from its sheet)
 if((cfg.cfgv||1)<2){cfg.hintTime='inf';cfg.exact='24';cfg.cfgv=2;}
@@ -2884,7 +2884,7 @@ if(cfg.cfgv<7){const L=(cfg.me||'').split(/[,、，]/).map(x=>x.trim()).filter(B
 if(cfg.cfgv<8){cfg.evc='std';cfg.cfgv=8;}
 if(cfg.cfgv<9){cfg.evw='500';cfg.cfgv=9;}
 if(cfg.cfgv<10){cfg.halfGap='4';cfg.cfgv=10;}
-if(cfg.cfgv<11){if(!String(cfg.me||'').trim()) cfg.me='328_cocoa_,328_cocoa,tan_ponpon';cfg.cfgv=11;try{localStorage.setItem('oa_cfg',JSON.stringify(cfg));}catch(e){}}
+if(cfg.cfgv<11){cfg.cfgv=11;try{localStorage.setItem('oa_cfg',JSON.stringify(cfg));}catch(e){}}
 if(cfg.cfgv<12){if(![24,28,32].includes(+cfg.prmid)) cfg.prmid='28';cfg.cfgv=12;try{localStorage.setItem('oa_cfg',JSON.stringify(cfg));}catch(e){}}
 // 見た目は「いつもの」に固定（テーマのシンプル・色・盤のデザインは選べなくしました）
 if(cfg.theme==='cool') cfg.theme='hwl';cfg.pal='mint';cfg.bskin='def';
