@@ -311,7 +311,7 @@ html[data-th^=hw] .kb i{background:repeating-linear-gradient(-45deg,#1c2722 0 5p
 .cell.best .h1{color:#a6e6ff;font-weight:700}
 .cell.near .h1{color:#cfeeff}
 .cell.bad .h1{color:rgba(255,255,255,.4)}
-.cell.prov .h1{opacity:.68}
+.cell.prov .h1{opacity:.45} /* 読み途中のうすい評価値（確定すると通常の色） */
 .pboard .cell.ch .h3{visibility:hidden}
 .pboard .cell.ch::before{content:'あなた';position:absolute;left:50%;bottom:2%;transform:translateX(-50%);font:700 9px/1.25 var(--num);color:#fff;background:rgba(0,0,0,.5);padding:0 3px;border-radius:3px;z-index:3;white-space:nowrap}
 .pboard .cell.pl::after{content:'実戦';position:absolute;left:50%;top:2%;transform:translateX(-50%);font:700 9px/1.25 var(--num);color:#fff;background:rgba(200,60,50,.8);padding:0 3px;border-radius:3px;z-index:3;white-space:nowrap}
@@ -932,7 +932,7 @@ html[data-th^=hw] .aiCard{border-radius:var(--wob2)}
 .bkgrp{margin:10px 0 0;border-radius:12px;background:var(--s2);padding:2px 10px}.bkgrp>summary{cursor:pointer;padding:10px 2px;font-weight:700;font-size:13.5px;list-style:none}.bkgrp>summary::-webkit-details-marker{display:none}.bkgrp>summary::after{content:'▾';float:right;color:var(--mu)}.bkgrp[open]>summary::after{content:'▴'}.bkgrp[open]{padding-bottom:8px}.bkgrp .btn{width:100%}
 html[data-anim=fast]{--fdur:.2s;--pdur:.14s}html[data-anim=slow]{--fdur:.7s;--pdur:.42s}
 html[data-coords=off] #colLbl,html[data-coords=off] #rowLbl{visibility:hidden}
-.cell.cex .h1{color:#9dffc4!important}.cell.clo .h1{opacity:.55;font-style:italic}.cell.chi .h1{text-shadow:0 0 1px rgba(255,255,255,.4)}
+.cell.cex .h1{} /* 完全読みも序中盤と同じ色（✓で見分ける） */.cell.clo .h1{opacity:.55;font-style:italic}.cell.chi .h1{text-shadow:0 0 1px rgba(255,255,255,.4)}
 #pvSvg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
 .rtc{display:inline-block;padding:1px 8px;border-radius:999px;background:var(--acbg);font-weight:700;font-size:12px;margin-right:4px}
 .tipb.warn{background:color-mix(in srgb,var(--warn) 22%,var(--s1))}
@@ -3360,6 +3360,8 @@ async function think(){
     return;}
   pullFromCache(n);
   {const lp=lvParams(n);if(lp&&levelDone(n,lp)){n.prog=1;n.stage=n.stage||'cache';render();return;}}
+  // 前の局面の完全読みが途中のスレッドは abort が届かないので作り直す（すぐ今の局面の評価値を出すため）
+  if(await freeEngines(pool,150)){if(n!==node()||ana.running) return;}
   const res=await request(n,t,3600000);
   if(!res||n!==node()) return;
   render();
@@ -5165,7 +5167,7 @@ tgl('openv','openBtn','🔓 合法手の右下の数字が開放度。小さい�
 tgl('reply','replyBtn','↩️ 打った手に対する、相手のいちばん良い返しを盤の下に出します');
 tgl('thermo','thermoBtn','🌡️ 形勢を「互角・有利・優勢」のように盤の下に出します');
 tgl('opwarn','opwBtn','⚠️ 自分が損しやすい定石に入ったとき、盤の下に警告を出します');
-tgl('pvArrow','pvArrBtn','🏹 最善の読み筋を5手先まで矢印で表示します');tgl('conf','confBtn','🎨 緑=完全読み・ふつう=深さ20以上・うすい=深さ12未満（まだ不確か）');
+tgl('pvArrow','pvArrBtn','🏹 最善の読み筋を5手先まで矢印で表示します');tgl('conf','confBtn','🎨 ふつう=完全読み（✓）・深さ20以上／うすい=深さ12未満（まだ不確か）');
 $id('lineCmpBtn').onclick=lineCompare;$id('shareKBtn').onclick=shareKifu;$id('annImgBtn').onclick=annotatedImage;$id('fastAnaBtn').onclick=fastFullAnalysis;
 // 💡 3択ヒント（対局中）
 $id('pHint3').onclick=()=>{const n=node();if(cfg.mode!=='play'||isAI(n.me)) return;const vs=valsOf(n),ms=movesOf(n.b,n.me).filter(m=>vs[m]!==undefined);
@@ -7630,12 +7632,20 @@ function libInit(){
   .lbadge{position:absolute;bottom:1px;right:2px;font:600 clamp(7px,2vw,9px) var(--num);color:#93c5fd;line-height:1}
   .cmt{display:flex;flex-direction:column;gap:6px}
   .cmt textarea{margin:0;font-family:"Zen Kaku Gothic New";font-size:12.5px;min-height:38px}
-  .cmt .lb{font-size:11px;color:var(--mu)}`;
+  .cmt .lb{font-size:11px;color:var(--mu)}
+  .cmtAdds{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0}.cmtAdds:empty,.cmtAdds.hide{display:none}
+  .cmtAdd{font:inherit;font-size:12px;padding:4px 10px;border-radius:999px;border:1px dashed var(--ln);background:transparent;color:var(--mu);cursor:pointer}`;
   document.head.appendChild(st);
   // comment box under the PV row
   const cm=document.createElement('div');cm.id='libCmt';cm.className='cmt hide';
-  cm.innerHTML=`<div class="pv" id="libVars"></div><span class="lb" id="libCmtLb">この手のコメント</span><textarea id="libCmtTx" rows="2" placeholder="この局面についてのメモ"></textarea>
-  <span class="lb">局面コメント（同じ局面を含むすべての棋譜で共有）</span><textarea id="libPcTx" rows="2" placeholder="この局面の定石メモなど"></textarea>`;
+  cm.innerHTML=`<div class="pv" id="libVars"></div><div class="cmtAdds" id="libCmtAdds"><button type="button" class="cmtAdd" id="libCmtAdd">✏️ この手にコメント</button><button type="button" class="cmtAdd" id="libPcAdd">📌 局面コメント</button></div>
+  <div id="libCmtW"><span class="lb" id="libCmtLb">この手のコメント</span><textarea id="libCmtTx" rows="2" placeholder="この局面についてのメモ"></textarea></div>
+  <div id="libPcW"><span class="lb">局面コメント（同じ局面を含むすべての棋譜で共有）</span><textarea id="libPcTx" rows="2" placeholder="この局面の定石メモなど"></textarea></div>`;
+  // 空のコメント欄はたたんでおき、ボタンで開く（書いてあるときだけ最初から表示）
+  {const op=(w,t,k)=>{cm[k]=true;libCmtFold();const x=document.getElementById(t);x.focus();};
+    cm.querySelector('#libCmtAdd').onclick=()=>op('libCmtW','libCmtTx','_oc');cm.querySelector('#libPcAdd').onclick=()=>op('libPcW','libPcTx','_op');
+    cm.querySelector('#libCmtTx').addEventListener('blur',e=>{if(!e.target.value.trim()){cm._oc=false;setTimeout(libCmtFold,0);}});
+    cm.querySelector('#libPcTx').addEventListener('blur',e=>{if(!e.target.value.trim()){cm._op=false;setTimeout(libCmtFold,0);}});}
   document.getElementById('msg').before(cm);
   // events
   const $=id=>document.getElementById(id);
@@ -7873,14 +7883,21 @@ function libOnRender(n){
   box.classList.toggle('hide',!show);if(!show) return;
   const tx=document.getElementById('libCmtTx'),pc=document.getElementById('libPcTx');
   const onVar=g&&S.libLine>0;
-  document.getElementById('libCmtLb').style.display=tx.style.display=g&&!onVar?'':'none';
+  const nk=(g?g.id:'')+'|'+libMoveNo()+'|'+libKey(n.b,n.me)[0];if(box._k!==nk){box._k=nk;if(document.activeElement!==tx) box._oc=false;if(document.activeElement!==pc) box._op=false;}
   const vEl=document.getElementById('libVars');
   if(g&&g.vars&&g.vars.length){const h='<span class="lb">変化</span>'+['本譜',...g.vars.map((_,i)=>'変化'+(i+1))].map((t,i)=>`<span class="m${(S.libLine||0)===i?' on':''}" data-line="${i}" style="cursor:pointer">${t}</span>`).join('');if(vEl._h!==h){vEl.innerHTML=h;vEl._h=h;}vEl.style.display='';}else{vEl.style.display='none';vEl._h='';}
   document.getElementById('libCmtLb').textContent=g?`この手のコメント（${libEsc(g.black||'?')} vs ${libEsc(g.white||'?')} · ${libMoveNo()}手目）`:'';
   if(document.activeElement!==tx) tx.value=g&&g.mc?g.mc[libMoveNo()]||'':'';
   if(document.activeElement!==pc){const [key]=libKey(n.b,n.me);pc.value=LIB.pc[key]||'';}
+  box._cOK=!!(g&&!onVar);libCmtFold();
   if(LIB.posOnly) libRenderList();
 }
+function libCmtFold(){const box=document.getElementById('libCmt');if(!box) return;const $=id=>document.getElementById(id);
+  const tx=$('libCmtTx'),pc=$('libPcTx');
+  const sc=box._cOK&&(!!tx.value.trim()||document.activeElement===tx||box._oc),sp=!!pc.value.trim()||document.activeElement===pc||box._op;
+  $('libCmtW').style.display=sc?'':'none';$('libPcW').style.display=sp?'':'none';
+  $('libCmtAdd').style.display=box._cOK&&!sc?'':'none';$('libPcAdd').style.display=sp?'none':'';
+  $('libCmtAdds').style.display=(box._cOK&&!sc)||!sp?'':'none';}
 
 {const seg=document.getElementById('lvModeSeg'),box=document.getElementById('lvBox'),rg=document.getElementById('lvRange');
   if(!cfg.lvNum) cfg.lvNum=cfg.lvMode!=='inf'?cfg.lvMode:'21';
