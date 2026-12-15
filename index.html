@@ -4333,16 +4333,21 @@ $id('cvBtn').onclick=e=>{e.stopPropagation();const m=cfg.hints!=='on'?'off':cfg.
   saveCfg();applyAnim();render();if(typeof sync==='function') try{sync();}catch(_){}};
 // 長押しでマス詳細
 const LP={t:0,fired:false,sq:-1};
-function lpClose(){const c=$id('lpCard');if(c) c.remove();document.querySelectorAll('#board .lpon,#pboard .lpon').forEach(x=>x.classList.remove('lpon'));}
-function lpShow(sq){lpClose();const n=node();if(cfg.mode==='edit') return;const legal=movesOf(n.b,n.me);if(!legal.includes(sq)) return;
+function lpClose(){clearInterval(LP.iv);LP.iv=null;const c=$id('lpCard');if(c) c.remove();document.querySelectorAll('#board .lpon,#pboard .lpon').forEach(x=>x.classList.remove('lpon'));}
+function lpShow(sq,refresh){lpClose();const n=node();if(cfg.mode==='edit') return;const legal=movesOf(n.b,n.me);if(!legal.includes(sq)) return;
   const VS=valsOf(n),b=bestOf(n),v=VS[sq];const bk=n.bk&&n.bk[sq]!==undefined?n.bk[sq]:null;const ex=n.exact&&n.exact[sq],dp=n.depths&&n.depths[sq],sl=n.sel&&n.sel[sq],mn=n.mn&&n.mn[sq];
   const tags=[];if(b&&v!==undefined){tags.push(v===b.v?'👑 最善手':`最善より −${((b.v-v)/100).toFixed(2)}`);}
   if(bk!=null) tags.push('📖 book '+fmt(bk));if(ex) tags.push('✓ 完全読み');else if(sl) tags.push('終盤 '+sl);else if(dp) tags.push('深さ '+dp);if(mn) tags.push(nodeFmt(mn)+' 局面');
   const u=n.umi&&n.umi[sq];if(u) tags.push(`うみがめ ●${u[0]} ○${u[1]}`);
   const pv=(n.pv&&n.pv[sq]||[]).slice(0,12);let me=n.me;const pvs=pv.map((m,i)=>{const t=(me===1?'●':'○')+sqName(m);me=-me;return t;}).join(' ');
   const c=document.createElement('div');c.className='lpc';c.id='lpCard';
-  c.innerHTML=`<h4>${sqName(sq)} <small>${n.me===1?'● 黒':'○ 白'}の手</small></h4><div class="lv">${v!==undefined?fmt(v):'—'}</div><div class="lt">${tags.map(t=>`<span>${t}</span>`).join('')||'<span>まだ読んでいません</span>'}</div>${pvs?`<div class="lpv">読み筋：${pvs}</div>`:''}<div class="row"><button class="btn pri" data-lp="play">この手を打つ</button><button class="btn" data-lp="x">閉じる</button></div>`;
-  document.body.appendChild(c);const r=cells[sq].getBoundingClientRect(),W=c.offsetWidth,H=c.offsetHeight;
+  c.innerHTML=`<h4>${sqName(sq)} <small>${n.me===1?'● 黒':'○ 白'}の手</small></h4><div class="lv">${v!==undefined?fmt(v):'—'}</div><div class="lt">${tags.map(t=>`<span>${t}</span>`).join('')||'<span><span class="pulse"></span>読んでいます…</span>'}</div>${pvs?`<div class="lpv">読み筋：${pvs}</div>`:''}<div class="row"><button class="btn pri" data-lp="play">この手を打つ</button><button class="btn" data-lp="x">閉じる</button></div>`;
+  document.body.appendChild(c);
+  // 読みが進んだらカードを新しくする。まだ読んでいなければ読みを始める
+  const lpKey=()=>{const m=node();return [m===n,valsOf(m)[sq],m.depths&&m.depths[sq],m.exact&&m.exact[sq],m.sel&&m.sel[sq],(m.pv&&m.pv[sq]||[]).length].join('|');};
+  LP.key=lpKey();if(!refresh&&v===undefined&&!Object.keys(n.vals||{}).length&&!ana.running&&cfg.mode!=='edit') think();
+  LP.iv=setInterval(()=>{if(!$id('lpCard')||node()!==n){lpClose();return;}const k=lpKey();if(k!==LP.key) lpShow(sq,true);},500);
+  const r=cells[sq].getBoundingClientRect(),W=c.offsetWidth,H=c.offsetHeight;
   let x=r.left+r.width/2-W/2,y=r.top-H-10;if(y<8) y=r.bottom+10;x=Math.max(8,Math.min(innerWidth-W-8,x));y=Math.min(innerHeight-H-8,y);c.style.left=x+'px';c.style.top=y+'px';
   cells[sq].classList.add('lpon');if(navigator.vibrate&&cfg.vib==='on') try{navigator.vibrate(10);}catch(_){}
   c.onclick=e=>{const a=e.target.closest('[data-lp]');if(!a) return;lpClose();if(a.dataset.lp==='play') tap(sq);};}
@@ -5743,8 +5748,8 @@ function tsjExamples(k){openSheet(`<h2>📂 「${tsjName(k)}」の実戦例</h2>
     openSheet(`<h2>📂 「${tsjName(k)}」の実戦例</h2><p class="st" style="margin-top:-4px">${TSJ_DOC[k]?TSJ_DOC[k][1]:''}</p>${out.length?`<div class="psl">${out.map((o,j)=>`<button class="psr" data-ex="${j}"><span>${esc(o.g.black||'?')} vs ${esc(o.g.white||'?')}：${o.i+1}手目 ${sqName(o.sq)}</span><small>${esc(o.g.date||'')}・タップで解析タブに開く</small></button>`).join('')}</div>`:`<p class="note">${G.length?'最近の棋譜には見つかりませんでした':'棋譜タブに対局を取り込むと、実戦例を探せます'}</p>`}
       <div class="row"><button class="btn pri" id="exPr">🎯 この手筋の問題を解く</button><button class="btn" data-x>閉じる</button></div>`);
     $id('exPr').onclick=()=>tagPractice(k);
-    document.querySelectorAll('#sb [data-ex]').forEach(b=>b.onclick=()=>{const o=out[+b.dataset.ex];closeSheet();stopPlay(true);applyKifu(o.g.moves);S.libId=o.g.id;if(o.g.ev){S.imp={ev:o.g.ev,bm:o.g.bm||''};S.impValid=S.hist.length-1;}
-      let c=0,j=0;for(;j<S.hist.length-1&&c<o.i;j++) if(S.hist[j+1].mv>=0) c++;S.cur=j;setView('an');render();think();});},60);}
+    document.querySelectorAll('#sb [data-ex]').forEach(b=>b.onclick=()=>{const o=out[+b.dataset.ex];closeSheet();stopPlay(true);if(ana.running) ana.cancel=true;applyKifu(o.g.moves);S.libId=o.g.id;if(o.g.ev){S.imp={ev:o.g.ev,bm:o.g.bm||''};S.impValid=S.hist.length-1;}
+      let c=0,j=0;for(;j<S.hist.length-1&&c<o.i;j++) if(S.hist[j+1].mv>=0) c++;S.cur=j;setView('an');render();think();setTimeout(()=>{if(!ana.running) think();},900);});},60);}
 function tsjStatHTML(){const st=tsjStat();const L=Object.entries(st).filter(([k,e])=>TSJ_DOC[k]&&e.n).sort((a,b)=>b[1].n-a[1].n).slice(0,12);
   if(!L.length) return '<p class="st">練習（悪手から・中盤・終盤・手筋など）で問題を解くと、最善手の手筋ごとに正答率がたまっていきます。</p>';
   return `<div class="tsg">${L.map(([k,e])=>{const a=e.ok/e.n,t=tsjTrend(e);const ar=t.now!=null&&t.before!=null?(t.now-t.before>=.1?'<span class="c-ok">↗</span>':t.before-t.now>=.1?'<span class="c-bad">↘</span>':'→'):'';
