@@ -6,9 +6,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#0a0e0d">
-<meta property="og:type" content="website"><meta property="og:title" content="棋譜 Note"><meta property="og:description" content="iPhone のブラウザで使えるオセロ解析アプリ。棋譜の解析・練習問題・book をまとめて"><meta property="og:image" content="https://328-cocoa.github.io/kifunote/og.png"><meta property="og:url" content="https://328-cocoa.github.io/kifunote/"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="棋譜 Note"><meta name="twitter:description" content="iPhone のブラウザで使えるオセロ解析アプリ。棋譜の解析・練習問題・book をまとめて"><meta name="twitter:image" content="https://328-cocoa.github.io/kifunote/og.png"><meta name="description" content="iPhone のブラウザで使えるオセロ解析アプリ。棋譜の解析・練習問題・book をまとめて"><title>棋譜 Note</title>
+<meta property="og:type" content="website"><meta property="og:title" content="棋譜 Note"><meta property="og:description" content="iPhone で使えるリバーシ解析アプリ。解析・練習・棋譜の整理・book・サブ垢の管理まで、ブラウザだけでまとめてできます"><meta property="og:image" content="https://328-cocoa.github.io/kifunote/og.png"><meta property="og:url" content="https://328-cocoa.github.io/kifunote/"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="棋譜 Note"><meta name="twitter:description" content="iPhone で使えるリバーシ解析アプリ。解析・練習・棋譜の整理・book・サブ垢の管理まで、ブラウザだけでまとめてできます"><meta name="twitter:image" content="https://328-cocoa.github.io/kifunote/og.png"><meta name="description" content="iPhone で使えるリバーシ解析アプリ。解析・練習・棋譜の整理・book・サブ垢の管理まで、ブラウザだけでまとめてできます"><title>棋譜 Note</title>
 <link rel="artifact-thumbnail" href="thumb.jpg">
-<meta name="claude:search" content="リバーシ（白黒の石を返すボードゲーム）の棋譜を解析・練習するアプリ「棋譜 Note」。盤の打てるマスに評価値と最善手を表示し、棋譜の取り込みと整理、AIとの対局、序盤から終盤・最善の抵抗の練習問題、定石データ（book）の管理ができます。手書き風のミント色のデザインで、iPhone向けです。">
+<meta name="claude:search" content="リバーシ（白黒の石を返すボードゲーム）の棋譜を解析・練習するアプリ「棋譜 Note」。盤の打てるマスに評価値と最善手を表示し、棋譜の取り込みと整理、AIとの対局、序盤から終盤・ふんばり問題の練習問題、定石データ（book）の管理ができます。手書き風のミント色のデザインで、iPhone向けです。">
 <meta name="apple-mobile-web-app-title" content="棋譜 Note">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -523,12 +523,12 @@ html[data-th=hw]{ /* よる: ひるの色だけで作った、星空と灯台の
 }
 html[data-th=hw],html[data-th=hw] body{background:var(--stars) repeat 0 0 / 220px auto,var(--bg)!important}
 html[data-th=hw] .top{background:var(--lh) no-repeat 50px 100% / auto 64px,var(--stars) repeat-x 0 -6px / 220px auto,var(--bg)!important}
-html[data-th=hw] .sb{background:var(--lh) no-repeat right 16px top 10px / auto 56px,var(--stars) repeat-x 0 -175px / 220px auto,var(--s1)!important}
+html[data-th=hw] .sb{background-attachment:local!important;background:var(--lh) no-repeat right 16px top 10px / auto 56px,var(--stars) repeat-x 0 -175px / 220px auto,var(--s1)!important}
 html[data-th=hw] .sb h2{text-decoration-color:#8fbba5!important}
 html[data-th=hw] .plyb{--tx:#24443a;--mu:#4f7464;--dim:#4f7464;--ink:#24443a;--ac:#1f9069;--ln:#8fbba5;background:#cfe7d9!important;color:#24443a}
 html[data-th=hwl]{--lhd:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22170%22%20height%3D%22240%22%20viewBox%3D%220%200%20170%20240%22%3E%3Cg%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%0A%3Cpath%20d%3D%22M66%20206%20L72%2082%20L98%2082%20L105%20206%20Z%22%20fill%3D%22%23f9fdfa%22%20stroke%3D%22%232f5a48%22%20stroke-width%3D%222.4%22%2F%3E%0A%3Cpath%20d%3D%22M69%20150%20Q85%20146%20102%20150%20L103%20170%20Q86%20166%2068%20170%20Z%22%20fill%3D%22%238fbba5%22%2F%3E%0A%3Cpath%20d%3D%22M71%20106%20Q85%20102%2099%20106%20L100%20124%20Q85%20120%2070%20124%20Z%22%20fill%3D%22%238fbba5%22%2F%3E%0A%3Cpath%20d%3D%22M66%2082%20Q85%2078%20104%2082%22%20stroke%3D%22%232f5a48%22%20stroke-width%3D%222.4%22%2F%3E%0A%3Crect%20x%3D%2274%22%20y%3D%2258%22%20width%3D%2222%22%20height%3D%2222%22%20rx%3D%223%22%20fill%3D%22%23eef8f2%22%20stroke%3D%22%232f5a48%22%20stroke-width%3D%222.2%22%2F%3E%0A%3Cpath%20d%3D%22M70%2058%20Q85%2040%20100%2058%20Z%22%20fill%3D%22%234f9870%22%20stroke%3D%22%232f5a48%22%20stroke-width%3D%222.2%22%2F%3E%0A%3Cpath%20d%3D%22M85%2044%20L85%2036%22%20stroke%3D%22%232f5a48%22%20stroke-width%3D%222.2%22%2F%3E%0A%3Cpath%20d%3D%22M80%20206%20L80%20190%20Q85%20184%2090%20190%20L90%20206%22%20stroke%3D%22%232f5a48%22%20stroke-width%3D%222%22%2F%3E%0A%3Cpath%20d%3D%22M28%20210%20Q52%20200%2076%20208%20Q104%20216%20130%20206%20Q150%20200%20166%20208%22%20stroke%3D%22%238fbba5%22%20stroke-width%3D%222.4%22%2F%3E%0A%3Cpath%20d%3D%22M14%20224%20Q34%20216%2052%20222%20Q72%20228%2092%20220%20M108%20226%20Q126%20218%20146%20224%22%20stroke%3D%22%238fbba5%22%20stroke-width%3D%222%22%20stroke-opacity%3D%22.7%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");--sky:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22110%22%20height%3D%2264%22%3E%3Cpath%20d%3D%22M14%2022%20Q17.0%2017.8%2020%2022%20Q23.0%2017.8%2026%2022%22%20stroke%3D%22%238fbba5%22%20stroke-width%3D%221.6%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%20stroke-opacity%3D%22.8%22%2F%3E%3Cpath%20d%3D%22M32%2030%20Q34.0%2027.2%2036%2030%20Q38.0%2027.2%2040%2030%22%20stroke%3D%22%238fbba5%22%20stroke-width%3D%221.6%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%20stroke-opacity%3D%22.8%22%2F%3E%3Cpath%20d%3D%22M56%2044%20q4%20-8%2012%20-5%20q5%20-8%2014%20-2%20q8%20-2%209%207%20z%22%20fill%3D%22%23ffffff%22%20fill-opacity%3D%22.7%22%20stroke%3D%22%23bcdccb%22%20stroke-width%3D%221.4%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E")}
 html[data-th=hwl] .top{background:var(--lhd) no-repeat 50px 100% / auto 64px,var(--sky) no-repeat 96px 2px / 110px auto,color-mix(in srgb,var(--bg) 92%,transparent)!important}
-html[data-th=hwl] .sb{background:var(--lhd) no-repeat right 16px top 10px / auto 56px,var(--s1)!important}
+html[data-th=hwl] .sb{background-attachment:local!important;background:var(--lhd) no-repeat right 16px top 10px / auto 56px,var(--s1)!important}
 html[data-th=hwl]{ /* ひる: ミント色の画用紙 */
   --bg:#eef8f2; --s1:#f9fdfa; --s2:#e1f2e8; --s3:#cfe7d9; --ln:#bcdccb; --ln2:#8fbba5; --ink:#2f5a48;
   --tx:#24443a; --mu:#4f7464; --dim:#7f9e90;
@@ -965,6 +965,9 @@ html[data-graph=off] #gDock,html[data-graph=off] .h2t:has(#gtt),html[data-graph=
 @media (orientation:portrait) and (max-width:899px){
   body[data-view=an] #boardbox{width:min(100%,calc(100svh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 330px));margin:0 auto}
 }
+
+.sc-pv{background:var(--s2);border-radius:18px;padding:10px;margin:8px 0 12px;text-align:center;min-height:120px}.sc-pv img{width:100%;max-width:420px;border-radius:12px;box-shadow:0 4px 14px rgba(0,0,0,.15)}.sc-pv img:not([src]){display:none}
+.sc-cks{display:flex;flex-wrap:wrap;gap:8px 14px;margin:6px 0 12px}.sc-ck{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--tx)}
 </style>
 </head>
 <body>
@@ -1066,7 +1069,7 @@ html[data-graph=off] #gDock,html[data-graph=off] .h2t:has(#gtt),html[data-graph=
 
 <section id="v-pr" class="hide">
   <div class="lh"><h1>練習</h1><span class="st" id="pscore"></span></div>
-  <div class="seg prmg" id="prm" style="margin:0 0 10px"><button class="jp" data-k="mis">悪手から</button><button class="jp" data-k="open">序盤</button><button class="jp" data-k="mid">中盤</button><button class="jp" data-k="pre">終盤前半</button><button class="jp" data-k="end">終盤</button><button class="jp" data-k="resist">🛡️ 最善の抵抗</button><button class="jp" data-k="tesuji">🧩 手筋</button><button class="jp" data-k="op">定石クイズ</button><button class="jp" data-k="theme">テーマ</button></div>
+  <div class="seg prmg" id="prm" style="margin:0 0 10px"><button class="jp" data-k="mis">悪手から</button><button class="jp" data-k="open">序盤</button><button class="jp" data-k="mid">中盤</button><button class="jp" data-k="pre">終盤前半</button><button class="jp" data-k="end">終盤</button><button class="jp" data-k="resist">🛡️ ふんばり問題</button><button class="jp" data-k="tesuji">🧩 手筋</button><button class="jp" data-k="op">定石クイズ</button><button class="jp" data-k="theme">テーマ</button></div>
   <div id="prset"></div>
   <div class="an">
     <div>
@@ -1187,7 +1190,7 @@ html[data-graph=off] #gDock,html[data-graph=off] .h2t:has(#gtt),html[data-graph=
       <div class="note" id="benchOut" style="margin-top:0"></div>
     </details>
     <details class="adv"><summary>盤面の見方</summary>
-      <p class="note">各マスの数字は、そこに打ったときの最終石差の予想（手番側から見た値）です。青い枠＝最善手、黄色の印＝book の値、薄い色＝読み途中。2行目は読みの種類で、✓＝完全読みの確定値、「≤✓」＝最善手を上回らないことだけ確定、87%・98%＝終盤の確率つき読み、dN＝中盤でN手先まで読んだ値です。3行目は探索した局面数。点線の丸は棋譜の次の手、黄色い点は確定石です。<br>中盤の評価には Egaroucid（© Takuto Yamana, GPL-3.0）の評価関数を使っています。参考: <a href="https://github.com/Nyanyan/Egaroucid">Egaroucid</a> / <a href="https://github.com/borassi/othello-sensei">Othello Sensei</a></p>
+      <p class="note">各マスの数字は、そこに打ったときの最終石差の予想（手番側から見た値）です。枠つきのマス＝最善手、黄色の印＝book の値、薄い色＝読み途中。2行目は読みの種類で、✓＝完全読みの確定値、「≤✓」＝最善手を上回らないことだけ確定、87%・98%＝終盤の確率つき読み、dN＝中盤でN手先まで読んだ値です。3行目は探索した局面数。点線の丸は棋譜の次の手、黄色い点は確定石です。<br>中盤の評価には <b>Kifu Lab</b> の評価関数（このアプリ用に学習した重み）を使っています。評価のしくみ（パターン評価）と探索のプログラムは Egaroucid（© Takuto Yamana, GPL-3.0）を移植したものです。参考: <a href="https://github.com/Nyanyan/Egaroucid">Egaroucid</a> / <a href="https://github.com/borassi/othello-sensei">Othello Sensei</a></p>
     </details>
     <div class="row"><button class="btn pri" data-x>完了</button></div>
   </div>
@@ -4484,7 +4487,7 @@ function renderStats(){const names=prMeNames();const esc=x=>String(x||'').replac
     ${ops.length?`<div class="sect">定石別（多い順）</div>${tbl(ops)}`:''}
     ${opps.length?`<div class="sect">相手別（多い順）</div><table class="stt"><tr><th></th><th>局</th><th>勝率</th></tr>${opps.slice(0,10).map(([k,s])=>`<tr><td>${esc(k)}<div class="sub2">よく当たる定石: ${esc(favOp(k))||'—'}</div></td><td class="n">${s.n}</td><td class="n"><span class="rbar"><i style="width:${Math.round(s.p/s.n*100)}%"></i></span>${Math.round(s.p/s.n*100)}%</td></tr>`).join('')}</table>`:''}
     <div class="row"><button class="btn" id="cardBtn">🖼️ 成績カードを作る</button><button class="btn" data-x>閉じる</button></div>`);
-  $id('cardBtn').onclick=()=>saveStatsCard(L,R,w,l,d,avgLoss,ops);$id('monBtn').onclick=()=>monthSheet(L);}
+  $id('cardBtn').onclick=()=>saveStatsCard(L);$id('monBtn').onclick=()=>monthSheet(L);}
 // ---- 時間帯別・連勝連敗・相手の段位別 ----
 function rankNum(s){const m=/^(\d+)\s*([kdKD級段])/.exec(String(s||'').trim());if(!m) return null;const v=+m[1];return /[kK級]/.test(m[2])?-v+1:v;} // 1級=0, 初段=1
 function moreStats(R){const esc=x=>String(x||'').replace(/[<&>"]/g,c=>'&#'+c.charCodeAt(0)+';');let h='';
@@ -4511,28 +4514,89 @@ function moreStats(R){const esc=x=>String(x||'').replace(/[<&>"]/g,c=>'&#'+c.cha
   if(K.length>=20){const B=[['10級以下',-99,-9],['9〜5級',-8,-4],['4〜1級',-3,0],['初段〜2段',1,2],['3〜4段',3,4],['5段以上',5,99]];
     h+=`<div class="sect">相手の段位別</div><table class="stt"><tr><th></th><th>局</th><th>勝率</th></tr>${B.map(([l,a1,b1])=>{const A=K.filter(x=>{const v=rankNum(x.oppRank);return v>=a1&&v<=b1;});return A.length?row(l,A):'';}).join('')}</table>`;}
   return h;}
-// ---- 🖼️ 成績カード（1枚の画像にまとめて共有） ----
-async function saveStatsCard(L,R,w,l,d,avgLoss,ops){try{toast('🖼️ 成績カードを作っています…',2000);return await saveStatsCard0(L,R,w,l,d,avgLoss,ops);}catch(e){console.error(e);toast('成績カードを作れませんでした（'+(e&&e.message||e)+'）',5000);}}
-async function saveStatsCard0(L,R,w,l,d,avgLoss,ops){const cs=getComputedStyle(document.documentElement),V=k=>cs.getPropertyValue(k).trim()||'#888';
-  const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');const F=f=>`${f} "Hiragino Maru Gothic ProN","Zen Maru Gothic",ui-rounded,system-ui,sans-serif`;
-  const rr=(x,y,w0,h0,r)=>{g.beginPath();if(g.roundRect) g.roundRect(x,y,w0,h0,r);else g.rect(x,y,w0,h0);g.fill();};
-  g.fillStyle=V('--bg');g.fillRect(0,0,W,H);g.fillStyle=V('--s1');rr(48,48,W-96,H-96,40);
-  g.fillStyle=V('--ac');g.font=F('800 40px');g.fillText('棋譜 Note  成績カード',96,140);
-  g.fillStyle=V('--tx');g.font=F('800 64px');const nm=prMeNames()[0]||'';g.fillText(nm.length>20?nm.slice(0,19)+'…':nm,96,230);
-  g.fillStyle=V('--mu');g.font=F('500 30px');const ds=L.map(x=>x.date).filter(Boolean).sort();g.fillText(`${ds[0]||''} 〜 ${ds[ds.length-1]||''}  ${L.length.toLocaleString()}局`,96,282);
-  const box=(x,y,label,val,col)=>{g.fillStyle=V('--s2');rr(x,y,280,180,28);g.fillStyle=col||V('--tx');g.font=F('800 62px');g.textAlign='center';g.fillText(val,x+140,y+100);g.fillStyle=V('--mu');g.font=F('500 26px');g.fillText(label,x+140,y+150);g.textAlign='left';};
-  const rate=R.length?Math.round((w+d/2)/R.length*100)+'%':'—';
-  box(96,330,'勝率',rate,V('--ac'));box(400,330,'平均損失（石/手）',avgLoss!=null?avgLoss.toFixed(2):'—');box(704,330,'推定の強さ',avgLoss!=null?rankOf(avgLoss).name:'—',V('--best'));
-  g.fillStyle=V('--tx');g.font=F('700 34px');g.fillText(`${w}勝 ${l}敗${d?` ${d}分`:''}`,96,580);
-  const good=ops.filter(([,s])=>s.n>=10).map(([o,s])=>[o,s.p/s.n,s.n]).sort((x,y)=>y[1]-x[1]).slice(0,4);
-  g.fillStyle=V('--ac');g.font=F('800 36px');g.fillText('💪 得意な定石',96,670);
-  good.forEach(([o,r,n],i)=>{const y=730+i*76;g.fillStyle=V('--tx');g.font=F('600 32px');g.fillText(o.length>26?o.slice(0,25)+'…':o,110,y);g.fillStyle=V('--mu');g.font=F('600 30px');g.textAlign='right';g.fillText(`${Math.round(r*100)}%（${n}局）`,W-110,y);g.textAlign='left';
-    g.fillStyle=V('--s3');g.fillRect(110,y+16,W-220,10);g.fillStyle=V('--ac');g.fillRect(110,y+16,(W-220)*r,10);});
-  const weak=weakOpenings(L)[0];const dy=prLoad(DAY_KEY,{});let y=1080;
-  g.font=F('600 30px');g.fillStyle=V('--mu');if(weak){g.fillText(`🎯 練習中: ${weak.o}`,96,y);y+=56;}if(dy.streak){g.fillText(`🔥 毎日のミッション ${dy.streak}日連続`,96,y);y+=56;}
-  g.fillStyle=V('--dim');g.font=F('500 24px');g.textAlign='right';g.fillText(new Date().toLocaleDateString('ja-JP'),W-96,H-96);g.textAlign='left';
-  const blob=await new Promise(r=>c.toBlob(r,'image/png'));const file=new File([blob],'kifu-note_stats.png',{type:'image/png'});
-  await outFile(blob,'kifu-note_stats.png','🖼️ 成績カードを保存しました');}
+// ---- 🖼️ 成績カード（プレビューを見ながら作って、保存・共有） ----
+const SC_IMG={lhd:'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22170%22%20height%3D%22240%22%20viewBox%3D%220%200%20170%20240%22%3E%3Cg%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%0A%3Cpath%20d%3D%22M66%20206%20L72%2082%20L98%2082%20L105%20206%20Z%22%20fill%3D%22%23f9fdfa%22%20stroke%3D%22%232f5a48%22%20stroke-width%3D%222.4%22%2F%3E%0A%3Cpath%20d%3D%22M69%20150%20Q85%20146%20102%20150%20L103%20170%20Q86%20166%2068%20170%20Z%22%20fill%3D%22%238fbba5%22%2F%3E%0A%3Cpath%20d%3D%22M71%20106%20Q85%20102%2099%20106%20L100%20124%20Q85%20120%2070%20124%20Z%22%20fill%3D%22%238fbba5%22%2F%3E%0A%3Cpath%20d%3D%22M66%2082%20Q85%2078%20104%2082%22%20stroke%3D%22%232f5a48%22%20stroke-width%3D%222.4%22%2F%3E%0A%3Crect%20x%3D%2274%22%20y%3D%2258%22%20width%3D%2222%22%20height%3D%2222%22%20rx%3D%223%22%20fill%3D%22%23eef8f2%22%20stroke%3D%22%232f5a48%22%20stroke-width%3D%222.2%22%2F%3E%0A%3Cpath%20d%3D%22M70%2058%20Q85%2040%20100%2058%20Z%22%20fill%3D%22%234f9870%22%20stroke%3D%22%232f5a48%22%20stroke-width%3D%222.2%22%2F%3E%0A%3Cpath%20d%3D%22M85%2044%20L85%2036%22%20stroke%3D%22%232f5a48%22%20stroke-width%3D%222.2%22%2F%3E%0A%3Cpath%20d%3D%22M80%20206%20L80%20190%20Q85%20184%2090%20190%20L90%20206%22%20stroke%3D%22%232f5a48%22%20stroke-width%3D%222%22%2F%3E%0A%3Cpath%20d%3D%22M28%20210%20Q52%20200%2076%20208%20Q104%20216%20130%20206%20Q150%20200%20166%20208%22%20stroke%3D%22%238fbba5%22%20stroke-width%3D%222.4%22%2F%3E%0A%3Cpath%20d%3D%22M14%20224%20Q34%20216%2052%20222%20Q72%20228%2092%20220%20M108%20226%20Q126%20218%20146%20224%22%20stroke%3D%22%238fbba5%22%20stroke-width%3D%222%22%20stroke-opacity%3D%22.7%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E',lhn:'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22170%22%20height%3D%22240%22%20viewBox%3D%220%200%20170%20240%22%3E%3Cg%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M88%2052%20L168%2018%20L168%2070%20Z%22%20fill%3D%22%23f9fdfa%22%20fill-opacity%3D%220.12%22%2F%3E%3Cpath%20d%3D%22M82%2052%20L-4%2014%20L-4%2072%20Z%22%20fill%3D%22%23f9fdfa%22%20fill-opacity%3D%220.084%22%2F%3E%0A%3Cpath%20d%3D%22M66%20206%20L72%2082%20L98%2082%20L105%20206%20Z%22%20fill%3D%22%232f5a48%22%20stroke%3D%22%23bcdccb%22%20stroke-width%3D%222.4%22%2F%3E%0A%3Cpath%20d%3D%22M69%20150%20Q85%20146%20102%20150%20L103%20170%20Q86%20166%2068%20170%20Z%22%20fill%3D%22rgba%28143%2C187%2C165%2C.6%29%22%2F%3E%0A%3Cpath%20d%3D%22M71%20106%20Q85%20102%2099%20106%20L100%20124%20Q85%20120%2070%20124%20Z%22%20fill%3D%22rgba%28143%2C187%2C165%2C.6%29%22%2F%3E%0A%3Cpath%20d%3D%22M66%2082%20Q85%2078%20104%2082%22%20stroke%3D%22%23bcdccb%22%20stroke-width%3D%222.4%22%2F%3E%0A%3Crect%20x%3D%2274%22%20y%3D%2258%22%20width%3D%2222%22%20height%3D%2222%22%20rx%3D%223%22%20fill%3D%22%23f9fdfa%22%20stroke%3D%22%23bcdccb%22%20stroke-width%3D%222.2%22%2F%3E%0A%3Cpath%20d%3D%22M70%2058%20Q85%2040%20100%2058%20Z%22%20fill%3D%22%234f7464%22%20stroke%3D%22%23bcdccb%22%20stroke-width%3D%222.2%22%2F%3E%0A%3Cpath%20d%3D%22M85%2044%20L85%2036%22%20stroke%3D%22%23bcdccb%22%20stroke-width%3D%222.2%22%2F%3E%0A%3Cpath%20d%3D%22M80%20206%20L80%20190%20Q85%20184%2090%20190%20L90%20206%22%20stroke%3D%22%23bcdccb%22%20stroke-width%3D%222%22%2F%3E%0A%3Cpath%20d%3D%22M28%20210%20Q52%20200%2076%20208%20Q104%20216%20130%20206%20Q150%20200%20166%20208%22%20stroke%3D%22rgba%28143%2C187%2C165%2C.75%29%22%20stroke-width%3D%222.4%22%2F%3E%0A%3Cpath%20d%3D%22M14%20224%20Q34%20216%2052%20222%20Q72%20228%2092%20220%20M108%20226%20Q126%20218%20146%20224%22%20stroke%3D%22rgba%28143%2C187%2C165%2C.75%29%22%20stroke-width%3D%222%22%20stroke-opacity%3D%22.7%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E',st:'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22220%22%20height%3D%22220%22%3E%3Cg%20stroke%3D%22%23cfe7d9%22%20stroke-opacity%3D%220.5%22%20stroke-width%3D%221.4%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M39.4%20148.0%20Q43.0%20147.9%2046.6%20147.9%22%2F%3E%3Cpath%20d%3D%22M43.0%20144.4%20Q43.0%20148.0%2043.0%20151.6%22%2F%3E%3C%2Fg%3E%3Cg%20stroke%3D%22%23bcdccb%22%20stroke-opacity%3D%220.4%22%20stroke-width%3D%221.2%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M134.5%20105.5%20Q137.0%20105.5%20139.5%20106.1%22%2F%3E%3Cpath%20d%3D%22M137.3%20103.3%20Q137.1%20105.8%20136.7%20108.3%22%2F%3E%3C%2Fg%3E%3Cg%20stroke%3D%22%23cfe7d9%22%20stroke-opacity%3D%220.35%22%20stroke-width%3D%221%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M109.1%2057.2%20Q111.0%2057.3%20112.9%2057.3%22%2F%3E%3Cpath%20d%3D%22M111.1%2055.3%20Q110.7%2057.2%20111.0%2059.1%22%2F%3E%3C%2Fg%3E%3Ccircle%20cx%3D%2210.6%22%20cy%3D%2284.2%22%20r%3D%221%22%20fill%3D%22%23cfe7d9%22%20fill-opacity%3D%22.4%22%2F%3E%3Cg%20stroke%3D%22%23cfe7d9%22%20stroke-opacity%3D%220.5%22%20stroke-width%3D%221.4%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M165.2%2057.0%20Q168.8%2056.3%20172.3%2055.9%22%2F%3E%3Cpath%20d%3D%22M168.2%2052.9%20Q169.2%2056.5%20169.3%2060.0%22%2F%3E%3C%2Fg%3E%3Cg%20stroke%3D%22%23bcdccb%22%20stroke-opacity%3D%220.4%22%20stroke-width%3D%221.2%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M54.0%2018.7%20Q56.5%2018.6%2059.0%2018.3%22%2F%3E%3Cpath%20d%3D%22M56.3%2016.0%20Q56.3%2018.5%2056.7%2021.0%22%2F%3E%3C%2Fg%3E%3Cg%20stroke%3D%22%23cfe7d9%22%20stroke-opacity%3D%220.35%22%20stroke-width%3D%221%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M207.6%20158.1%20Q209.5%20157.3%20211.4%20157.4%22%2F%3E%3Cpath%20d%3D%22M209.1%20155.9%20Q209.8%20157.7%20209.9%20159.6%22%2F%3E%3C%2Fg%3E%3Ccircle%20cx%3D%2278.6%22%20cy%3D%22106.9%22%20r%3D%221%22%20fill%3D%22%23cfe7d9%22%20fill-opacity%3D%22.4%22%2F%3E%3Cg%20stroke%3D%22%23cfe7d9%22%20stroke-opacity%3D%220.5%22%20stroke-width%3D%221.4%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M122.6%20155.5%20Q126.2%20155.8%20129.7%20156.4%22%2F%3E%3Cpath%20d%3D%22M126.7%20152.4%20Q126.3%20156.0%20125.7%20159.5%22%2F%3E%3C%2Fg%3E%3Cg%20stroke%3D%22%23bcdccb%22%20stroke-opacity%3D%220.4%22%20stroke-width%3D%221.2%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M206.5%2087.1%20Q209.0%2087.7%20211.5%2087.5%22%2F%3E%3Cpath%20d%3D%22M209.2%2084.8%20Q209.4%2087.3%20208.7%2089.8%22%2F%3E%3C%2Fg%3E%3Cg%20stroke%3D%22%23cfe7d9%22%20stroke-opacity%3D%220.35%22%20stroke-width%3D%221%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M151.7%20208.7%20Q153.6%20209.1%20155.5%20208.5%22%2F%3E%3Cpath%20d%3D%22M153.5%20206.7%20Q154.1%20208.6%20153.7%20210.5%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E'};
+const scLoad=u=>new Promise(r=>{const im=new Image();im.onload=()=>r(im);im.onerror=()=>r(null);im.src=u;});
+function saveStatsCard(L){const o=Object.assign({per:'all',th:document.documentElement.dataset.th==='hw'?'night':'day',hide:false,
+    ring:true,form:true,month:true,good:true,weak:true,prac:true},prLoad('oa_scard',{}));o.th='day'; // 成績カードは てがき・ひる のデザインだけ
+  const seg=(k,opts)=>`<div class="seg wrap" data-sc="${k}">${opts.map(([v,t])=>`<button class="jp${o[k]===v?' on':''}" data-v="${v}">${t}</button>`).join('')}</div>`;
+  const chk=(k,t)=>`<label class="sc-ck"><input type="checkbox" data-sc="${k}"${o[k]?' checked':''}> ${t}</label>`;
+  openSheet(`<h2>🖼️ 成績カード</h2><p class="st" style="margin-top:-4px">下で選ぶと、すぐ見本が変わります。よければ「保存・共有」へ</p>
+    <div class="sc-pv"><img id="scImg" alt="成績カードのプレビュー"><p class="st" id="scWait"><span class="pulse"></span>作っています…</p></div>
+    <div class="set"><label>期間</label>${seg('per',[['all','ぜんぶ'],['y','今年'],['30','30日'],['100','最近100局']])}</div>
+    <div class="sc-cks">${chk('ring','勝率の輪')}${chk('form','最近の調子')}${chk('month','月ごとの勝率')}${chk('good','得意な定石')}${chk('weak','伸ばしたい定石')}${chk('prac','練習の記録')}${chk('hide','名前をかくす')}</div>
+    <div class="row"><button class="btn pri" id="scSave">💾 保存・共有</button><button class="btn" data-x>閉じる</button></div>`);
+  let blob=null,url=null,busy=0;
+  const draw=async()=>{const t=++busy;$id('scWait').style.display='';try{const b=await statsCardBlob(L,o);if(t!==busy) return;blob=b;if(url) URL.revokeObjectURL(url);url=URL.createObjectURL(b);$id('scImg').src=url;}catch(e){console.error(e);toast('成績カードを作れませんでした（'+(e&&e.message||e)+'）',5000);}finally{if(t===busy&&$id('scWait')) $id('scWait').style.display='none';}};
+  $id('sb').querySelectorAll('[data-sc]').forEach(el=>{const k=el.dataset.sc;
+    if(el.tagName==='INPUT') el.onchange=()=>{o[k]=el.checked;prSave('oa_scard',o);draw();};
+    else el.querySelectorAll('button').forEach(bt=>bt.onclick=()=>{o[k]=bt.dataset.v;el.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===bt));prSave('oa_scard',o);draw();});});
+  $id('scSave').onclick=async()=>{if(!blob) return;await outFile(blob,'kifu-note_stats.png','🖼️ 成績カードを保存しました');};
+  draw();}
+async function statsCardBlob(L0,o){
+  const P=o.th==='night'?{bg:'#2f5a48',card:'#24443a',s2:'#3f675e',s3:'#4f7464',tx:'#f9fdfa',mu:'#bcdccb',ac:'#80e2ba',bad:'#ff9b94',warn:'#f5d47e',best:'#8fd3f4',grid:'rgba(207,231,217,.07)'}
+    :{bg:'#eef8f2',card:'#fbfefc',s2:'#e1f2e8',s3:'#cfe7d9',tx:'#24443a',mu:'#4f7464',ac:'#27a77c',bad:'#de5a55',warn:'#c08a12',best:'#2d8fc2',grid:'#e6f1ea'};
+  const key=x=>(x.date||'')+(x.time||'');let L=L0.slice();
+  if(o.per==='y'){const y=String(new Date().getFullYear());L=L.filter(x=>(x.date||'').startsWith(y));}
+  else if(o.per==='30'){const d=new Date(Date.now()-30*864e5);const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');L=L.filter(x=>(x.date||'').replace(/[/.]/g,'-')>=k);}
+  else if(o.per==='100') L=L.slice().sort((a,b)=>key(a).localeCompare(key(b))).slice(-100);
+  const R=L.filter(x=>x.res!==null),w=R.filter(x=>x.res>0).length,l=R.filter(x=>x.res<0).length,d=R.length-w-l;
+  const LS=L.filter(x=>x.loss!=null),avgLoss=LS.length?LS.reduce((s,x)=>s+x.loss,0)/LS.length:null;
+  const rate=R.length?(w+d/2)/R.length:null;
+  const S2=R.slice().sort((a,b)=>key(a).localeCompare(key(b)));const form=S2.slice(-20).map(x=>x.res>0?1:x.res<0?-1:0);
+  let cw=0,cl=0,bw=0;for(const x of S2){if(x.res>0){cw++;cl=0;}else if(x.res<0){cl++;cw=0;}else{cw=0;cl=0;}bw=Math.max(bw,cw);}
+  const mon=new Map();for(const x of R){const m=/^(\d{4})[-/.](\d{1,2})/.exec(x.date||'');if(!m) continue;const k=m[1]+'-'+m[2].padStart(2,'0');const s=mon.get(k)||{n:0,p:0};s.n++;s.p+=x.res>0?1:x.res===0?.5:0;mon.set(k,s);}
+  const months=[...mon.keys()].sort().slice(-6);
+  const by=new Map();for(const x of R){const op=gameOpening(x.g);if(!op) continue;const s=by.get(op)||{n:0,p:0};s.n++;s.p+=x.res>0?1:x.res===0?.5:0;by.set(op,s);}
+  const minN=5; // 成績・練習の「苦手な定石」と同じく5局以上
+  const good=[...by.entries()].filter(([,s])=>s.n>=minN).map(([k,s])=>[k,s.p/s.n,s.n]).sort((a,b)=>b[1]-a[1]||b[2]-a[2]).slice(0,3);
+  // 「苦手な定石」は成績・練習と同じ集計（weakOpenings）を使う
+  const weak=weakOpenings(L).map(x=>[x.o,x.rate,x.n]).filter(x=>!good.some(g=>g[0]===x[0])).slice(0,2);
+  const RT=prLoad('oa_rating',null),dk=prLoad(DAY_KEY,{});
+  const show={ring:o.ring,form:o.form&&form.length>0,month:o.month&&months.length>=2,good:o.good&&good.length>0,weak:o.weak&&weak.length>0,prac:o.prac&&(RT||dk.streak)};
+  const W=1080;let H=96+250+(show.ring?330:150)+(show.form?200:0)+(show.month?325:0)+(show.good?90+good.length*86:0)+(show.weak?90+weak.length*86:0)+(show.prac?190:0)+150;H=Math.max(H,1080);
+  const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+  const F=f=>`${f} "Hiragino Maru Gothic ProN","Zen Maru Gothic",ui-rounded,system-ui,sans-serif`;
+  const rr=(x,y,w0,h0,r,fill)=>{g.beginPath();if(g.roundRect) g.roundRect(x,y,w0,h0,r);else g.rect(x,y,w0,h0);g.fillStyle=fill;g.fill();};
+  const txt=(t,x,y,font,col,al)=>{g.font=F(font);g.fillStyle=col;g.textAlign=al||'left';g.fillText(t,x,y);g.textAlign='left';};
+  const fit=(t,max,font)=>{g.font=F(font);if(g.measureText(t).width<=max) return t;while(t.length>1&&g.measureText(t+'…').width>max) t=t.slice(0,-1);return t+'…';};
+  g.fillStyle=P.bg;g.fillRect(0,0,W,H);
+  const [lh,st]=await Promise.all([scLoad(o.th==='night'?SC_IMG.lhn:SC_IMG.lhd),o.th==='night'?scLoad(SC_IMG.st):Promise.resolve(null)]);
+  if(st){for(let yy=0;yy<H;yy+=220) for(let xx=0;xx<W;xx+=220) g.drawImage(st,xx,yy,220,220);}
+  rr(40,40,W-80,H-80,44,P.card);
+  g.save();g.beginPath();if(g.roundRect) g.roundRect(40,40,W-80,H-80,44);else g.rect(40,40,W-80,H-80);g.clip();g.strokeStyle=P.grid;g.lineWidth=2;
+  for(let xx=40;xx<W;xx+=36){g.beginPath();g.moveTo(xx,40);g.lineTo(xx,H-40);g.stroke();}for(let yy=40;yy<H;yy+=36){g.beginPath();g.moveTo(40,yy);g.lineTo(W-40,yy);g.stroke();}g.restore();
+  if(lh) g.drawImage(lh,W-250,64,150,212);
+  let y=140;txt('棋譜 Note ・ 成績カード',96,y,'800 36px',P.ac);
+  const nm=o.hide?'ひみつのプレイヤー':(prMeNames()[0]||'わたし');y+=92;txt(fit(nm,W-380,'800 66px'),96,y,'800 66px',P.tx);
+  const ds=L.map(x=>x.date).filter(Boolean).sort();const perT={all:'ぜんぶの期間',y:new Date().getFullYear()+'年',30:'最近30日',100:'最近100局'}[o.per];
+  y+=56;txt(`${perT}  ${ds.length?ds[0]+' 〜 '+ds[ds.length-1]:''}`,96,y,'500 28px',P.mu);
+  y+=48;txt(`${L.length.toLocaleString()}局${!o.hide&&prMeNames().length>1?'（サブ垢もまとめて）':''}`,96,y,'500 28px',P.mu);
+  y+=54;
+  const stat=(x,yy,w0,lab,val,col)=>{rr(x,yy,w0,120,26,P.s2);let fs=46;g.font=F('800 '+fs+'px');while(fs>26&&g.measureText(val).width>w0-28){fs-=2;g.font=F('800 '+fs+'px');}txt(val,x+w0/2,yy+60+(46-fs)/3,'800 '+fs+'px',col||P.tx,'center');txt(lab,x+w0/2,yy+102,'600 22px',P.mu,'center');};
+  if(show.ring){const cx=230,cy=y+140,r=118;g.lineWidth=34;g.lineCap='round';
+    g.strokeStyle=P.s3;g.beginPath();g.arc(cx,cy,r,0,Math.PI*2);g.stroke();
+    if(rate!=null&&rate>0){g.strokeStyle=P.ac;g.beginPath();g.arc(cx,cy,r,-Math.PI/2,-Math.PI/2+Math.PI*2*rate);g.stroke();}
+    txt(rate==null?'—':Math.round(rate*100)+'%',cx,cy+18,'800 64px',P.tx,'center');txt('勝率',cx,cy+60,'600 24px',P.mu,'center');
+    const x0=420,w0=(W-96-x0-24)/2;
+    stat(x0,y+18,w0,'勝敗',`${w}勝${l}敗${d?d+'分':''}`);stat(x0+w0+24,y+18,w0,'推定の強さ',avgLoss!=null?rankOf(avgLoss).name:'—',P.best);
+    stat(x0,y+160,w0,'平均損失（石/手）',avgLoss!=null?avgLoss.toFixed(2):'—',P.warn);stat(x0+w0+24,y+160,w0,'最長連勝',bw+'連勝',P.ac);
+    y+=330;}
+  else{const w0=(W-192-48)/3;stat(96,y,w0,'勝率',rate==null?'—':Math.round(rate*100)+'%',P.ac);stat(96+w0+24,y,w0,'勝敗',`${w}勝${l}敗`);stat(96+2*(w0+24),y,w0,'推定の強さ',avgLoss!=null?rankOf(avgLoss).name:'—',P.best);y+=150;}
+  const head=(t,yy)=>{g.font=F('800 34px');const tw=g.measureText(t).width;g.fillStyle=P.ac;g.globalAlpha=.35;g.fillRect(92,yy-2,tw+10,12);g.globalAlpha=1;txt(t,96,yy,'800 34px',P.tx);};
+  if(show.form){head('🔥 最近の調子',y+20);const nowT=cw?cw+'連勝中！':cl?cl+'連敗中':'';if(nowT) txt(nowT,W-96,y+20,'700 28px',cw?P.ac:P.bad,'right');
+    const n=form.length,sz=Math.min(40,(W-192)/20-6);form.forEach((v,i)=>{const x=96+i*(sz+6)+sz/2,yy=y+90;g.beginPath();g.arc(x,yy,sz/2,0,Math.PI*2);g.fillStyle=v>0?P.ac:v<0?P.bad:P.s3;g.fill();});
+    txt(`最近${n}局（左が古い順）`,96,y+150,'500 22px',P.mu);g.font=F('500 22px');let lx=96+g.measureText(`最近${n}局（左が古い順）`).width+28;for(const [cl0,lb] of [[P.ac,'勝ち'],[P.bad,'負け']]){g.beginPath();g.arc(lx,y+143,9,0,Math.PI*2);g.fillStyle=cl0;g.fill();txt(lb,lx+16,y+150,'500 22px',P.mu);lx+=90;}y+=200;}
+  if(show.month){head('📅 月ごとの勝率',y+20);const bw0=(W-192)/months.length,base=y+250,top=y+70;
+    months.forEach((k,i)=>{const s=mon.get(k),v=s.p/s.n,x=96+i*bw0+bw0*.18,ww=bw0*.64;rr(x,top,ww,base-top,14,P.s2);const hh=Math.max(14,(base-top)*v);rr(x,base-hh,ww,hh,14,v>=.5?P.ac:P.warn);
+      txt(Math.round(v*100)+'%',x+ww/2,base-hh-10,'700 24px',P.tx,'center');txt(+k.slice(5)+'月',x+ww/2,base+32,'600 22px',P.mu,'center');});
+    y+=325;}
+  const bars=(list,col,yy)=>{list.forEach(([k,v,n],i)=>{const yb=yy+i*86;txt(fit(k,W-420,'700 30px'),96,yb,'700 30px',P.tx);txt(`${Math.round(v*100)}%（${n}局）`,W-96,yb,'700 28px',P.mu,'right');rr(96,yb+18,W-192,16,8,P.s3);rr(96,yb+18,Math.max(16,(W-192)*v),16,8,col);});};
+  if(show.good){head('💪 得意な定石',y+20);bars(good,P.ac,y+82);y+=90+good.length*86;}
+  if(show.weak){head('🌱 これから伸ばす定石',y+20);bars(weak,P.warn,y+82);y+=90+weak.length*86;}
+  if(show.prac){head('🧩 練習の記録',y+20);const w0=(W-192-24)/2;stat(96,y+44,w0,'練習のレート',RT?String(Math.round(RT.r)):'—',P.ac);stat(96+w0+24,y+44,w0,'毎日のミッション',(dk.streak||0)+'日連続',P.warn);y+=190;}
+  txt(new Date().toLocaleDateString('ja-JP'),W-96,H-84,'500 24px',P.mu,'right');if(lh) g.drawImage(lh,92,H-128,32,45);txt('棋譜 Note',130,H-84,'700 26px',P.ac);
+  return await new Promise(r=>c.toBlob(r,'image/png'));}
 window.__statsCard=saveStatsCard;
 $id('posSearch').onclick=openPosSearch;
 // ---- 🌳 book探索（複数のbookがあれば値を並べて、違いに印） ----
@@ -6051,7 +6115,7 @@ function prNew(force){if(!force&&PR.queue&&PR.queue.length){force=PR.queue.shift
     :q.k==='mis'?`${q.title}の ${q.ply}手目。<b>${who}</b>の番です。実戦の手は約${(+q.loss).toFixed(q.src==='kb'?0:1)}石損${q.src==='kb'?'（棋譜Boxの評価値）':''}でした。最善手は？`
     :q.k==='theme'?`🧩 テーマ「${THEMES[q.th][0]}」（空き${q.E}・${q.title}${q.ply?' '+q.ply+'手目':''}）。<b>${who}</b>の番です。${THEMES[q.th][1]}最後まで読み切って、石差が最大になる手を選んでください。`
     :q.k==='tesuji'?`🧩 手筋の問題（空き${q.E}・${q.title}${q.ply?' '+q.ply+'手目':''}）。<b>${who}</b>の番です。この局面には<b>${(cfg.prts||'any')==='any'?'手筋':'「'+TSJ_SEL[cfg.prts][0]+'」'}</b>を使ったいい手があります。どこ？（1石差以内なら正解）`
-    :q.k==='resist'?`🛡️ 最善の抵抗（空き${q.E}・${q.title}${q.ply?' '+q.ply+'手目':''}）。<b>${who}</b>の番です。形勢は苦しい局面${q.evHint!=null?`（棋譜Boxの評価値で約${q.evHint}石）`:''}。ねばって反撃のチャンスを残せる手は<b>ひとつだけ</b>。ほかの手は${cfg.prrg||4}石以上悪くなります。その手は？`
+    :q.k==='resist'?`🛡️ ふんばり問題（空き${q.E}・${q.title}${q.ply?' '+q.ply+'手目':''}）。<b>${who}</b>の番です。形勢は苦しい局面${q.evHint!=null?`（棋譜Boxの評価値で約${q.evHint}石）`:''}。ねばって反撃のチャンスを残せる手は<b>ひとつだけ</b>。ほかの手は${cfg.prrg||4}石以上悪くなります。その手は？`
     :q.k==='open'||q.k==='pre'?`空き${q.E}マスの${q.k==='open'?'序盤':'終盤前半の'}問題（${q.title}${q.ply?' '+q.ply+'手目':''}）。<b>${who}</b>の番です。${cfg.prbal!=='off'?'形勢は互角（±10石以内）。':''}いちばん良い手を選んでください（1石差以内なら正解）。`
     :q.k==='mid'?`空き${q.E}マスの中盤問題（${q.title}${q.ply?' '+q.ply+'手目':''}）。<b>${who}</b>の番です。${q.eloss>=1?`実戦ではここから約${q.eloss}石損しました。`:''}${cfg.prbal!=='off'&&q.k==='mid'?'形勢は互角（±10石以内）。':''}いちばん良い手を選んでください（1石差以内なら正解）。`
     :`空き${q.E}マスの終盤問題（${q.title}${q.ply?' '+q.ply+'手目':''}）。<b>${who}</b>の番です。${q.eloss>=1?`実戦ではここから約${q.eloss}石損しました。`:''}最後まで読み切って、石差が最大になる手を選んでください。`;
@@ -6623,7 +6687,7 @@ function prJudge(){const q=PR.q,r=q.res;const best=Math.max(...Object.values(r))
       :`<p>あなたの手 <b class="n">${sqName(q.ans)}</b>：<b class="n">${f(mine)}</b>　→　最善 <b class="n">${bests.join('・')}</b>：<b class="n">${f(best)}</b></p>`);
   if(q.k==='mis'){const pm=r[q.played];h+=`<p class="st">実戦は <b class="n">${sqName(q.played)}</b>${pm!==undefined?`（${f(pm)}）`:''}。${q.kbBest>=0?`棋譜Boxの最善は <b class="n">${sqName(q.kbBest)}</b>。`:''}${q.exact?'評価は完全読み':`評価は深さ${q.depth}の読み`}。盤上の数字が各手の評価値です。</p>`;}
   else if(q.k==='resist'){const v=Object.values(r).sort((a,b)=>b-a);const g2=v.length>1?(v[0]-v[1])/100:0;
-    h+=`<p class="st">🛡️ 最善の抵抗は <b class="n">${bests.join('・')}</b>（${f(best)}）。2番目の手は ${v.length>1?f(v[1]):'—'} で、<b>${g2.toFixed(q.exact?0:1)}石</b>の差がありました。${q.played!=null&&r[q.played]!==undefined?`実戦は <b class="n">${sqName(q.played)}</b>（${f(r[q.played])}）。`:''}${q.exact?'評価は完全読み':`評価は深さ${q.depth}の読み`}。負けていても差を小さく保てば、相手のミスで逆転のチャンスが残ります。</p>`;}
+    h+=`<p class="st">🛡️ 粘れる手は <b class="n">${bests.join('・')}</b>（${f(best)}）。2番目の手は ${v.length>1?f(v[1]):'—'} で、<b>${g2.toFixed(q.exact?0:1)}石</b>の差がありました。${q.played!=null&&r[q.played]!==undefined?`実戦は <b class="n">${sqName(q.played)}</b>（${f(r[q.played])}）。`:''}${q.exact?'評価は完全読み':`評価は深さ${q.depth}の読み`}。負けていても差を小さく保てば、相手のミスで逆転のチャンスが残ります。</p>`;}
   else if(q.k==='tesuji'){const bs=+Object.keys(r).find(k=>r[k]===best);const T=tesujiOf(q.b,q.me,bs),Y=q.ans!==bs?tesujiOf(q.b,q.me,q.ans):null;if(q.tsj) T.good=[...q.tsj,...T.good.filter(k=>!q.tsj.includes(k))];
     h+=`<div class="tsjBox"><p>🧩 最善 <b class="n">${sqName(bs)}</b> は ${T.good.filter(k=>k!=='corner').map(k=>`<b>「${tsjName(k)}」</b>`).join('・')}（開放度${T.open}・${T.flips}枚返し）</p><p class="st">${T.good.filter(k=>k!=='corner').slice(0,2).map(k=>TSJ_DOC[k][1]).join('<br>')}</p>${Y?`<p class="st">あなたの <b class="n">${sqName(q.ans)}</b> は ${tsjText(Y)}（開放度${Y.open}・${Y.flips}枚返し）${Y.warn.length?'<br>⚠️ '+Y.warn.map(k=>TSJ_DOC[k][1]).join('<br>⚠️ '):''}</p>`:''}<button class="lk" id="tsjDocJ">📖 手筋ずかん</button></div><p class="st">${q.played!=null&&r[q.played]!==undefined?`実戦は <b class="n">${sqName(q.played)}</b>（${f(r[q.played])}）。`:''}${q.exact?'評価は完全読み':`評価は深さ${q.depth}の読み`}。</p>`;}
   else if(q.k==='mid'||q.k==='open'||q.k==='pre') h+=`<p class="st">${q.played!=null&&r[q.played]!==undefined?`実戦は <b class="n">${sqName(q.played)}</b>（${f(r[q.played])}）。`:''}${q.exact?'評価は完全読み':`評価は深さ${q.depth}の読み`}。盤上の数字が各手の評価値です。</p>`;
