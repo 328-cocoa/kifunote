@@ -1164,7 +1164,7 @@ html[data-graph=off] #gDock,html[data-graph=off] .h2t:has(#gtt),html[data-graph=
     <div class="set"><label>中盤の評価</label><b style="font-size:14px">Kifu Lab</b></div>
     <div class="hint" style="margin-top:4px">Kifu Lab の評価関数はアプリに同梱しています（最初からこれで読みます）。Kifu Lab 側で評価関数を更新したときだけ、下のボタンで読み込み直してください。</div>
     <div class="row" style="margin-top:8px"><button class="btn" id="klPaste">クリップボードから読み込む</button></div><div class="row" style="margin-top:8px"><label class="btn fileBtn">ファイル（.json / Kifu Lab の .html）から読み込む<input type="file" id="klFile" accept=".json,.html,.htm,text/html,application/json"></label></div>
-    <div class="set" style="margin-top:8px"><label>Kifu Lab の版<small>学習版＝WTHOR・自分の対局・cocoa book・General Book で学習し直したもの</small></label><div class="seg" data-k="klver"><button class="jp" data-v="2">学習版</button><button class="jp" data-v="1">もとの版</button></div></div>
+    <div class="set" style="margin-top:8px"><label>Kifu Lab の版<small>学習版＝WTHOR・自分の対局・cocoa book で学習し直したもの</small></label><div class="seg" data-k="klver"><button class="jp" data-v="2">学習版</button><button class="jp" data-v="1">もとの版</button></div></div>
     <div class="hint" id="klSt" style="margin-top:6px"></div>
     <div class="sect">使いやすさ</div>
     <div class="set"><label>効果音<small>石を置く音・正解／不正解の音</small></label><div class="seg" data-k="sound"><button class="jp" data-v="off">なし</button><button class="jp" data-v="on">あり</button></div></div>
@@ -3071,7 +3071,7 @@ function klSend(){for(const e of pool.concat(typeof prEng!=='undefined'&&prEng?p
 function evalSwitched(){EC.clear();ecLoad().then(()=>{if(!ana.running) render();});for(const n of S.hist){n.vals={};n.depths={};n.exact={};n.pv={};n.sel={};n.bound={};n.mn={};n.prog=undefined;n.stage='';}
   chipReady();klStatus();if(!ana.running){render();think();}}
 function klStatus(){const el=document.getElementById('klSt');if(!el) return;
-  el.textContent=klW?(klW.bundled?(cfg.klver==='1'?'アプリ同梱の Kifu Lab 評価関数（もとの版）を使っています':'アプリ同梱の Kifu Lab 評価関数（学習版：WTHOR・自分の対局・cocoa book・General Book で学習）を使っています'):'Kifu Lab から読み込んだ評価関数を使っています')+'（46パターン×10フェーズ＋着手可能数＋手作り評価・WASMで高速に読みます）':'まだ読み込まれていません。Kifu Lab の設定にある「評価関数をコピー（Othello Analyzer 用）」を押してから、ここで「クリップボードから読み込む」を押してください（Kifu Lab のページの .html ファイルからも読み込めます）';}
+  el.textContent=klW?(klW.bundled?(cfg.klver==='1'?'アプリ同梱の Kifu Lab 評価関数（もとの版）を使っています':'アプリ同梱の Kifu Lab 評価関数（学習版：WTHOR・自分の対局・cocoa book で学習）を使っています'):'Kifu Lab から読み込んだ評価関数を使っています')+'（46パターン×10フェーズ＋着手可能数＋手作り評価・WASMで高速に読みます）':'まだ読み込まれていません。Kifu Lab の設定にある「評価関数をコピー（Othello Analyzer 用）」を押してから、ここで「クリップボードから読み込む」を押してください（Kifu Lab のページの .html ファイルからも読み込めます）';}
 async function klImportFile(f){return klImportText(await f.text());}
 async function klImportText(text){const st=document.getElementById('klSt');st.textContent='読み込み中…';
   try{const k=await klParse(text);klW=k;try{await idbPut(klKey(),{w:k.w,wb:k.wb,wm:k.wm,wh:k.wh});}catch(e){}
