@@ -1108,7 +1108,7 @@ html[data-graph=off] #gDock,html[data-graph=off] .h2t:has(#gtt),html[data-graph=
       <div class="set"><label>bookより深く読めたら<small>AIの読みがbookの深さを超えた手はAIの値を使う</small></label><div class="seg" data-k="bookDeep"><button class="jp" data-v="on">AIの値</button><button class="jp" data-v="off">bookの値</button></div></div>
       <div class="set"><label>うみがめ数</label><div class="seg" data-k="umigame"><button class="jp" data-v="on">表示</button><button class="jp" data-v="off">非表示</button></div></div>
       <div class="sect">マイbook</div>
-      <div class="set"><label>1局面の解析時間</label><div class="seg" data-k="myTime"><button data-v="1000">1s</button><button data-v="2000">2s</button><button data-v="5000">5s</button><button data-v="10000">10s</button><button data-v="30000">30s</button></div></div>
+      <div class="set"><label>1局面の解析時間<small>マイbookに局面を追加するとき、AIが1つの局面を何秒読むか。長いほど正確、短いほど速い。自動＝序盤は短く、中盤・終盤は長めに</small></label><div class="seg wrap" data-k="myTime"><button data-v="auto">自動</button><button data-v="1000">1s</button><button data-v="2000">2s</button><button data-v="5000">5s</button><button data-v="10000">10s</button><button data-v="30000">30s</button></div></div>
       <div class="row"><button class="btn pri" id="myBkAdd">現局面までをブックに追加</button></div>
       <div class="row"><button class="btn" id="myBkBatch">📚 棋譜帳の対局からまとめて追加</button></div>
       <div class="row"><button class="btn" id="myBkLearn">Book学習（現局面から）</button><button class="btn" id="myBkFix">Book修正</button></div>
@@ -2871,7 +2871,7 @@ const isOver=n=>!movesOf(n.b,n.me).length&&!movesOf(n.b,-n.me).length;
 const count=b=>{let x=0,o=0;for(const v of b){if(v===1)x++;else if(v===-1)o++;}return [x,o];};
 
 // ================= config / state =================
-const cfg={cfgv:6,evDec:'2',evc:'std',evw:'500',pal:'mint',bookDeep:'on',prswap:'off',lvOp:'same',lvMid:'same',lvEnd:'same',pclockAI:'off',conf:'on',anim:'normal',coords:'on',pvArrow:'off',klver:'2',calib:'on',sound:'off',vib:'off',speak:'off',fz:'1',openv:'off',reply:'off',thermo:'off',opwarn:'on',pchar:'normal',teach:'off',begin:'off',promo:'off',pclock:'0',parity:'off',bskin:'def',sskin:'def',lvNum:'21',mode:'play',black:'human',white:'ai',level:'max',aiTime:'1000',hintTime:'inf',exact:'24',anaTime:'1000',hints:'on',detail:'on',round:'2',flip:'off',bookUse:'on',bookAI:'on',bookDepth:'39',umigame:'on',bookFmt:'dat',bkExact:'24',umiB:'best',umiW:'best',stage:'on',exactAll:'all',lvMode:'21',threads:'auto',prune:'2',halfGap:'4',myTime:'2000',lrnD:'30',lrnE1:'2',lrnEs:'4',topn:'0',stab:'off',bmode:'ev',pcolor:'1',pstart:'init',pguard:'3',phide:'on',gmode:'ev',prk:'mis',prth:'4',pre:'12',prmid:'28',propen:'40',prpre:'20',prbal:'on',prrs:'all',prrg:'4',pthm:'pass',me:'328_cocoa_,328_cocoa,tan_ponpon',prsrc:'me',premis:'on',theme:'hwl',pauto:'on',phand:'0',popen:'',evalSrc:'kl',eco:'off',idleStop:'90000',pstyle:'normal',popp:''};
+const cfg={cfgv:6,evDec:'2',evc:'std',evw:'500',pal:'mint',bookDeep:'on',prswap:'off',lvOp:'same',lvMid:'same',lvEnd:'same',pclockAI:'off',conf:'on',anim:'normal',coords:'on',pvArrow:'off',klver:'2',calib:'on',sound:'off',vib:'off',speak:'off',fz:'1',openv:'off',reply:'off',thermo:'off',opwarn:'on',pchar:'normal',teach:'off',begin:'off',promo:'off',pclock:'0',parity:'off',bskin:'def',sskin:'def',lvNum:'21',mode:'play',black:'human',white:'ai',level:'max',aiTime:'1000',hintTime:'inf',exact:'24',anaTime:'1000',hints:'on',detail:'on',round:'2',flip:'off',bookUse:'on',bookAI:'on',bookDepth:'39',umigame:'on',bookFmt:'dat',bkExact:'24',umiB:'best',umiW:'best',stage:'on',exactAll:'all',lvMode:'21',threads:'auto',prune:'2',halfGap:'4',myTime:'auto',lrnD:'30',lrnE1:'2',lrnEs:'4',topn:'0',stab:'off',bmode:'ev',pcolor:'1',pstart:'init',pguard:'3',phide:'on',gmode:'ev',prk:'mis',prth:'4',pre:'12',prmid:'28',propen:'40',prpre:'20',prbal:'on',prrs:'all',prrg:'4',pthm:'pass',me:'328_cocoa_,328_cocoa,tan_ponpon',prsrc:'me',premis:'on',theme:'hwl',pauto:'on',phand:'0',popen:'',evalSrc:'kl',eco:'off',idleStop:'90000',pstyle:'normal',popp:''};
 try{Object.assign(cfg,JSON.parse(localStorage.getItem('oa_cfg')||'{}'));}catch(e){}
 cfg.mode='study'; // v3: always open in analysis (AI対局 is started from its sheet)
 if((cfg.cfgv||1)<2){cfg.hintTime='inf';cfg.exact='24';cfg.cfgv=2;}
@@ -6970,7 +6970,8 @@ async function myEnd(M,changed){
   if(changed) await mySave(M);
   myRun=null;bkBusy=false;ana.running=false;myBtns(false);await rebuildBook();
 }
-const myTime=()=>+cfg.myTime;
+// 自動：空きマスで決める（序盤は book に近く短め、中盤は長め、終盤は完全読みに届きやすいので中くらい）
+const myTime=b=>{if(cfg.myTime!=='auto') return +cfg.myTime||2000;const e=b?emptiesOf(b):40;return e>=48?1000:e>=40?2000:e>=28?5000:3000;};
 const plyOf=b=>{let c=0;for(const x of b) if(x) c++;return c-4;};
 const colOf=me=>me===1?'●':'○';
 
@@ -6989,7 +6990,7 @@ document.getElementById('myBkAdd').onclick=async()=>{
       let need=false;for(const m of movesOf(n.b,n.me)) if(!(await myPV(applyMove(n.b,m,n.me),-n.me,M))){need=true;break;}
       let cand=null;
       if(need){const d=line(`<span class="pulse"></span>${no}手目 ${colOf(n.me)} 解析中…`);
-        await request(n,myTime(),Math.max(20000,myTime()*4),{noLevel:true});d.remove();if(R.stop) break;cand=candOf(n);}
+        await request(n,myTime(n.b),Math.max(20000,myTime(n.b)*4),{noLevel:true});d.remove();if(R.stop) break;cand=candOf(n);}
       const r=await myNode(n.b,n.me,M,cand,nx?nx.mv:-1);if(!r) continue;ch=true;
       const {e,old}=r;if(old) upd++;else added++;
       const vB=e.v*n.me,oB=old?old.v*n.me:null;
@@ -7026,7 +7027,7 @@ document.getElementById('myBkLearn').onclick=async()=>{
   const R=await myBegin('myBkLearn');if(!R) return;const line=myLog();const t0=Date.now();
   const M=await myLoad();let cnt=0,ch=false;
   const D=cfg.lrnD==='inf'?60:+cfg.lrnD,E1=cfg.lrnE1==='inf'?99:+cfg.lrnE1,ES=cfg.lrnEs==='inf'?999:+cfg.lrnEs;
-  const ana1=async(b,me)=>{const nd={b,me,mv:null,vals:{},depths:{},exact:{},pv:{}};await request(nd,myTime(),Math.max(20000,myTime()*4),{noLevel:true});return candOf(nd);};
+  const ana1=async(b,me)=>{const nd={b,me,mv:null,vals:{},depths:{},exact:{},pv:{}};await request(nd,myTime(b),Math.max(20000,myTime(b)*4),{noLevel:true});return candOf(nd);};
   const n0=node();
   try{
     if(isOver(n0)){line('終局しています');}
