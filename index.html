@@ -6342,11 +6342,18 @@ async function playoutStart(mode){let q=null,best=null;$id('pq')&&($id('pq').inn
   const side=q.me,target=Math.round(best.v/100);
   const X=xq({b:q.b,me:side,side,text:mode==='win'?`🏆 必勝手順パズル（空き${q.E}）。<b>${side===1?'● 黒':'○ 白'}</b>は勝てる局面です。最後まで打って勝ち切ろう！（相手は完璧に打ちます）`:`🏁 終盤の打ち切り（空き${q.E}）。<b>${side===1?'● 黒':'○ 白'}</b>で最後まで打とう。最善なら <b>${target>0?'+':''}${target}</b> 石です（相手は完璧）`,
     start:()=>xres('<p class="st">盤をタップして打ってね</p>'),
-    onTap:async(i,x)=>{if(x.busy||x.done||x.me!==x.side||!flipsOf(x.b,i,x.me).length) return;x.b=applyMove(x.b,i,x.me);x.me=-x.me;x.mv=(x.mv||0)+1;prDraw();
+    onTap:async(i,x)=>{if(x.busy||x.done||x.me!==x.side||!flipsOf(x.b,i,x.me).length) return;(x.hist||(x.hist=[])).push({b:x.b.slice(),me:x.me,mv:x.mv||0});x.b=applyMove(x.b,i,x.me);x.me=-x.me;x.mv=(x.mv||0)+1;prDraw();
       x.busy=1;try{while(!isOver({b:x.b,me:x.me})){if(!movesOf(x.b,x.me).length){x.me=-x.me;continue;}if(x.me===x.side) break;xres('<p class="st"><span class="pulse"></span>相手が考えています…</p>');const r=await exactBest(x.b,x.me);if(PR.q!==x) return;x.b=applyMove(x.b,r.sq,x.me);x.me=-x.me;prDraw();}}finally{x.busy=0;}
-      if(isOver({b:x.b,me:x.me})){x.done=1;const f=finalDiff(x.b)*x.side;const ok=mode==='win'?f>0:f>=target;xstat(mode==='win'?'win':'play',ok);
-        xres(`<p class="res2 ${ok?'ok':f>0?'so':'ng'}">${mode==='win'?(ok?'勝ち切った！🎉':'勝てなかった…'):(ok?'最善どおり！🎉':`最善より ${target-f}石 少なかった`)}</p><p>結果 <b class="n">${f>0?'+':''}${f}</b> 石（最善 ${target>0?'+':''}${target}）</p><div class="row"><button class="btn pri" id="poN">次の問題</button></div>`);$id('poN').onclick=()=>playoutStart(mode);}
-      else xres(`<p class="st">${x.mv}手打ちました。あなたの番です</p>`);}});}
+      if(isOver({b:x.b,me:x.me})){x.done=1;const f=finalDiff(x.b)*x.side;const ok=mode==='win'?f>0:f>=target;if(!x.tried) xstat(mode==='win'?'win':'play',ok);x.tried=1;
+        xres(`<p class="res2 ${ok?'ok':f>0?'so':'ng'}">${mode==='win'?(ok?'勝ち切った！🎉':'勝てなかった…'):(ok?'最善どおり！🎉':`最善より ${target-f}石 少なかった`)}</p><p>結果 <b class="n">${f>0?'+':''}${f}</b> 石（最善 ${target>0?'+':''}${target}）</p>${ok?'':'<p class="st">↩️ 戻してもう一度チャレンジできます（記録は最初の1回だけ）</p>'}<div class="row"><button class="btn" id="poU">↩️ 1手戻す</button><button class="btn" id="poR">🔁 最初から</button></div><div class="row"><button class="btn pri" id="poN">次の問題</button></div>`);$id('poN').onclick=()=>playoutStart(mode);poCtl(x);}
+      else{xres(`<p class="st">${x.mv}手打ちました。あなたの番です</p><div class="row"><button class="btn" id="poU">↩️ 1手戻す</button><button class="btn" id="poR">🔁 最初から</button></div>`);poCtl(x);}}});
+  X.b0=q.b.slice();
+  // ↩️ やり直し：自分の手の直前（相手の応手ごと）に戻す／🔁 最初の局面に戻す
+  function poCtl(x){const back=st=>{if(x.busy||!st) return;x.b=st.b.slice();x.me=st.me;x.mv=st.mv;x.done=0;prDraw();
+      xres(x.mv?`<p class="st">↩️ 1手戻しました（${x.mv}手打ったところ）。あなたの番です</p><div class="row"><button class="btn" id="poU">↩️ 1手戻す</button><button class="btn" id="poR">🔁 最初から</button></div>`:'<p class="st">🔁 最初の局面に戻しました。盤をタップして打ってね</p>');if(x.mv) poCtl(x);};
+    const u=$id('poU'),r=$id('poR');if(u){u.disabled=!(x.hist&&x.hist.length);u.onclick=()=>back(x.hist.pop());}
+    if(r) r.onclick=()=>{const st0=x.hist&&x.hist[0];x.hist=[];back(st0||{b:x.b0,me:x.side,mv:0});};}
+}
 // ---- ⚖️ どっちが良い？（2つの手のあとの局面を見比べる） ----
 function miniBoard(b,mark){return `<div class="mb">${b.map((v,i)=>`<i class="${v>0?'b':v<0?'w':''}${i===mark?' m':''}"></i>`).join('')}</div>`;}
 async function whichStart(){const q0=prMakeEnd(20+2*Math.floor(Math.random()*4));if(!q0) return;const ms=movesOf(q0.b,q0.me);if(ms.length<3) return whichStart();
