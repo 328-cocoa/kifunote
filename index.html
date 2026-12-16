@@ -968,6 +968,11 @@ html[data-graph=off] #gDock,html[data-graph=off] .h2t:has(#gtt),html[data-graph=
 }
 
 .sc-pv{background:var(--s2);border-radius:18px;padding:10px;margin:8px 0 12px;text-align:center;min-height:120px}.sc-pv img{width:100%;max-width:420px;border-radius:12px;box-shadow:0 4px 14px rgba(0,0,0,.15)}.sc-pv img:not([src]){display:none}
+.anset{display:block!important}.anset>label{display:flex;flex-direction:column;margin-bottom:6px}.anset .seg{display:grid!important;width:100%;gap:4px}.anset .anspd{grid-template-columns:repeat(4,1fr)}.anset .anrng{grid-template-columns:repeat(3,1fr)}.anset .seg button{white-space:nowrap;font-size:13px}
+.anspd button{display:flex;flex-direction:column;align-items:center;gap:0;line-height:1.2;padding:6px 0}.anspd button small{font-size:11.5px;opacity:.85}
+.anaNum{display:flex;flex-wrap:wrap;gap:4px 14px;margin-bottom:2px}.anaNum b{font-size:18px}
+.ancks{display:flex;flex-direction:column;gap:10px;margin:8px 0 14px}.anck{align-items:flex-start!important}.anck span{display:flex;flex-direction:column}.anck small{font-size:11.5px;color:var(--mu)}
+.anaInfo{background:var(--s2);border-radius:14px;padding:10px 14px;margin:6px 0 10px;font-size:14px;line-height:1.6}.anaInfo p{margin:0}.anaInfo small{color:var(--mu);font-size:12px}
 .sc-cks{display:flex;flex-wrap:wrap;gap:8px 14px;margin:6px 0 12px}.sc-ck{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--tx)}
 /* 縦向きスマホ：手送りは「盤 → Lv・ボタン → 手送り → グラフ」の位置に置き、スクロールしても上に固定 */
 @media (orientation:portrait) and (max-width:899px){
@@ -1006,7 +1011,7 @@ html[data-graph=off] #gDock,html[data-graph=off] .h2t:has(#gtt),html[data-graph=
     <div class="bfoot"><div class="lvinfo" id="lvInfo"></div><span id="gop" class="op"></span></div>
     <div class="qbar" id="qbar">
       <button class="qb" id="aLoad"><svg class="hi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.6c-.1 3.4 0 6.8.1 10.2"/><path d="M8.2 10.1c1.3 1.4 2.5 2.7 3.9 4 1.3-1.4 2.5-2.7 3.8-4.2"/><path d="M4.1 14.6c-.1 2 .1 3.9.9 5.5 4.6.5 9.4.4 14-.1.7-1.7.9-3.5.9-5.4"/></svg><span>入力・新規</span></button>
-      <button class="qb" id="bAna"><svg class="hi" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.6 19.9c5.6.3 11.2.2 16.8-.1"/><path d="M4.6 16.2c1.4-1.9 2.9-3.6 4.4-5.2 1.2 1 2.4 2.1 3.6 3.1 2-2.6 4.1-5.2 6.2-7.7"/><circle cx="9" cy="11" r="1.1"/><circle cx="12.6" cy="14.1" r="1.1"/><circle cx="18.8" cy="6.4" r="1.1"/></svg><span>全局解析</span></button>
+      <button class="qb" id="bAna"><svg class="hi" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.6 19.9c5.6.3 11.2.2 16.8-.1"/><path d="M4.6 16.2c1.4-1.9 2.9-3.6 4.4-5.2 1.2 1 2.4 2.1 3.6 3.1 2-2.6 4.1-5.2 6.2-7.7"/><circle cx="9" cy="11" r="1.1"/><circle cx="12.6" cy="14.1" r="1.1"/><circle cx="18.8" cy="6.4" r="1.1"/></svg><span>解析</span></button>
       <button class="qb" id="aPlay"><svg class="hi" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.9 8.7c4-.7 8.1-.7 12.2-.1.6 3.1.6 6.3 0 9.5-4.1.7-8.2.7-12.2.1-.6-3.2-.6-6.4 0-9.5z"/><path d="M12 8.4c0-1.2.1-2.3 0-3.4"/><circle cx="12" cy="4.2" r=".9"/><path d="M9.3 12.4v.9M14.7 12.3v.9"/><path d="M10 15.6c1.3.7 2.7.7 4-.1"/><path d="M3.6 12.4v2.4M20.4 12.3v2.5"/></svg><span>AI対局</span></button>
       <button class="qb" id="qTools"><svg class="hi" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.9 9.6c5.4-.6 10.8-.6 16.2 0 .5 3.3.5 6.7 0 10-5.4.6-10.8.6-16.2 0-.5-3.3-.5-6.7 0-10z"/><path d="M8.9 9.4V6.6c2-.5 4.1-.5 6.2 0v2.8"/><path d="M4.1 13.7c5.3.5 10.5.5 15.8 0"/><path d="M11 13.6v1.8c.7.2 1.4.2 2 0v-1.8"/></svg><span>ツール</span></button>
       <button class="qb" id="qMore"><svg class="hi" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="1.6"/><circle cx="12" cy="12.2" r="1.6"/><circle cx="18" cy="11.9" r="1.6"/></svg><span>もっと</span></button>
@@ -1047,7 +1052,7 @@ html[data-graph=off] #gDock,html[data-graph=off] .h2t:has(#gtt),html[data-graph=
       <div class="aiCard hide" id="aiCard"></div>
       <button class="tsjL hide" id="tsjL"></button>
       <div class="qchips"><button class="chip" id="pvAnim">▶ 読み筋を再生</button><button class="chip" id="explBtn">🗣️ AIの解説</button><button class="chip" id="docChip">📖 手筋ずかん</button><button class="chip pri" id="toolsBtn">🧰 ツール</button></div>
-      <div class="cmprow hide" id="toolStore"><button class="lk" id="novBtn">🔭 新手探し</button> <button class="lk" id="ifBtn">🎮 ここからAIと対局</button> <button class="lk" id="parBtn">🧮 偶数理論</button> <button class="lk" id="myqBtn">🧩 問題にする</button> <button class="lk" id="openBtn">🔓 開放度</button> <button class="lk" id="replyBtn">↩️ 相手の返し</button> <button class="lk" id="thermoBtn">🌡️ 温度計</button> <button class="lk" id="opwBtn">⚠️ 要注意定石の警告</button> <button class="lk" id="cmpPosBtn">🪞 局面を比べる</button> <button class="lk" id="timeBtn">⏱️ 考えた時間</button> <button class="lk" id="redoBtn">🔄 打ち直し</button> <button class="lk" id="repBtn">🖼️ レポート</button> <button class="lk" id="posSearch">🔍 同じ局面を探す</button> <button class="lk" id="bmBtn">📌 局面メモ帳</button> <button class="lk" id="varBtn">🌳 変化の木</button>  <button class="lk" id="confBtn">🎨 評価値の信頼度の色</button> <button class="lk" id="lineCmpBtn">📐 実戦と最善の手順</button> <button class="lk" id="annImgBtn">🖼️ 注釈つき盤面画像</button> <button class="lk" id="shareKBtn">📤 棋譜をテキストで共有</button> <button class="lk" id="fastAnaBtn">⚡ 速い全局解析</button></div>
+      <div class="cmprow hide" id="toolStore"><button class="lk" id="novBtn">🔭 新手探し</button> <button class="lk" id="ifBtn">🎮 ここからAIと対局</button> <button class="lk" id="parBtn">🧮 偶数理論</button> <button class="lk" id="myqBtn">🧩 問題にする</button> <button class="lk" id="openBtn">🔓 開放度</button> <button class="lk" id="replyBtn">↩️ 相手の返し</button> <button class="lk" id="thermoBtn">🌡️ 温度計</button> <button class="lk" id="opwBtn">⚠️ 要注意定石の警告</button> <button class="lk" id="cmpPosBtn">🪞 局面を比べる</button> <button class="lk" id="timeBtn">⏱️ 考えた時間</button> <button class="lk" id="redoBtn">🔄 打ち直し</button> <button class="lk" id="repBtn">🖼️ レポート</button> <button class="lk" id="posSearch">🔍 同じ局面を探す</button> <button class="lk" id="bmBtn">📌 局面メモ帳</button> <button class="lk" id="varBtn">🌳 変化の木</button>  <button class="lk" id="confBtn">🎨 評価値の信頼度の色</button> <button class="lk" id="lineCmpBtn">📐 実戦と最善の手順</button> <button class="lk" id="annImgBtn">🖼️ 注釈つき盤面画像</button> <button class="lk" id="shareKBtn">📤 棋譜をテキストで共有</button> <button class="lk" id="fastAnaBtn">⚡ 速い解析</button></div>
       <div class="bkc hide" id="bkCount"></div>
       <div class="lastc hide" id="lastCard"></div>
     </div>
@@ -1166,7 +1171,7 @@ html[data-graph=off] #gDock,html[data-graph=off] .h2t:has(#gtt),html[data-graph=
       <div class="hint" id="lvDesc"></div></div>
     <div class="set"><label>終盤読み<small>この空きマス以下で終局まで読む</small></label><div class="seg" data-k="exact"><button data-v="18">18</button><button data-v="20">20</button><button data-v="22">22</button><button data-v="24">24</button><button data-v="26">26</button></div></div>
     <div class="set"><label>スレッド数<small>多いほど速く、電池を多く使う</small></label><div class="seg" data-k="threads"><button class="jp" data-v="auto">自動</button><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button><button data-v="4">4</button><button data-v="6">6</button></div></div>
-    <div class="set"><label>全局解析の時間<small>1局面あたり</small></label><div class="seg" data-k="anaTime"><button data-v="500">0.5秒</button><button data-v="1000">1秒</button><button data-v="3000">3秒</button><button data-v="10000">10秒</button></div></div>
+    <div class="set"><label>解析の時間<small>1局面あたり</small></label><div class="seg" data-k="anaTime"><button data-v="500">0.5秒</button><button data-v="1000">1秒</button><button data-v="3000">3秒</button><button data-v="10000">10秒</button></div></div>
     <div class="set"><label>🔋 省電力モード<small>読みは1スレッド・止まるまでの時間を短く・画面の更新を控えめに・装飾を省略</small></label><div class="seg" data-k="eco"><button class="jp" data-v="off">オフ</button><button class="jp" data-v="on">オン</button></div></div>
     <div class="set"><label>連続の読みを自動で止める<small>この時間さわらないと一時停止（タップで再開）</small></label><div class="seg" data-k="idleStop"><button data-v="30000">30秒</button><button data-v="90000">90秒</button><button data-v="300000">5分</button><button class="jp" data-v="0">止めない</button></div></div>
     <div class="sect">評価関数</div>
@@ -1234,7 +1239,7 @@ html[data-graph=off] #gDock,html[data-graph=off] .h2t:has(#gtt),html[data-graph=
     <div class="set" id="popRow"><label>始める定石<small>大会でよく打たれる定石（f5 から始まる向き）</small></label><select class="lsel" id="popSel"></select></div>
     <div class="set"><label>ハンデ<small>あなたに隅の石を置いて始める / AIの読みを短く</small></label><div class="seg" data-k="phand"><button class="jp" data-v="0">なし</button><button class="jp" data-v="c1">隅1つ</button><button class="jp" data-v="c2">隅2つ</button><button class="jp" data-v="fast">AI早指し</button></div></div>
     <div class="set"><label>ブランダーガード<small>この石数以上損する手で確認</small></label><div class="seg" data-k="pguard"><button class="jp" data-v="0">なし</button><button data-v="3">3</button><button data-v="6">6</button><button data-v="10">10</button></div></div>
-    <div class="set"><label>終局後に自動で全局解析</label><div class="seg" data-k="pauto"><button class="jp" data-v="on">する</button><button class="jp" data-v="off">しない</button></div></div>
+    <div class="set"><label>終局後に自動で解析</label><div class="seg" data-k="pauto"><button class="jp" data-v="on">する</button><button class="jp" data-v="off">しない</button></div></div>
     <div class="set"><label>対局中は評価値を隠す</label><div class="seg" data-k="phide"><button class="jp" data-v="on">隠す</button><button class="jp" data-v="off">表示</button></div></div>
     <div class="row"><button class="btn" data-x>キャンセル</button><button class="btn pri" id="pGo">対局開始</button></div>
   </div>
@@ -3344,6 +3349,9 @@ async function think(){
   if(ai&&cfg.mode==='play'&&cfg.pstyle&&cfg.pstyle!=='normal'){const sm=styleMove(n);if(sm>=0){render();aiTimer=setTimeout(()=>{if(n===node()&&isAI(n.me)) play(sm);},500);return;}}
   if(ai&&cfg.bookUse==='on'&&bookList.length){const bk=await bookMovesAsync(n);if(n!==node()||!isAI(n.me)) return;if(bk){render();const src={};for(const k in bk) src[k]=bk[k].v;
     aiTimer=setTimeout(()=>{if(n===node()&&isAI(n.me)) aiPlay(n,src);},450);return;}}
+  // 打てる手がぜんぶ book にある局面は、読む意味がないので読まない（「📖 book」と表示）
+  if(!ai&&cfg.bookUse==='on'&&bookList.length){const bk=await bookMovesAsync(n);if(n!==node()||ana.running) return;const ms=movesOf(n.b,n.me);
+    if(bk&&ms.length&&ms.every(m=>bk[m]!==undefined)){if(curGroup&&curGroup.node!==n){const g=curGroup;curGroup=null;g.resolve(null);}n.stage='book';n.prog=1;render();return;}}
   let t=ai?(cfg.phand==='fast'&&cfg.mode==='play'?Math.min(300,+cfg.aiTime):+cfg.aiTime):(cfg.hintTime==='inf'?3600000:+cfg.hintTime);
   if(ai&&cfg.mode==='play'&&cfg.pclockAI==='on'&&cfg.pclock!=='0'&&CLK.root===S.hist[0]) t=Math.max(150,Math.min(t,CLK.aiLeft/Math.max(5,emptiesOf(n.b)/2)));
   if(ai){ // AIの手番: 局面に合わせて考える時間を変える（1手しかない→すぐ / 最善がはっきり→早め / 拮抗→少し長め・上限あり）
@@ -3448,16 +3456,32 @@ async function loadEval(){
 
 // ================= game analysis (Sensei-like) =================
 const ana={running:false,cancel:false};
-async function runGameAnalysis(){
-  if(ana.running){ana.cancel=true;return;}
-  const all=anaTargets();
-  if(!all.length){toast('解析する手がありません。棋譜を読み込むか、盤で打ってください',3500);return;}
-  // すでに十分読めている局面（完全読み・深さ18以上、保存した結果を含む）は読み直さない
+// 解析の対象：O={range:'all'|'me'|'here',skip:'0'|'8'|'16',force:bool}
+function anaMySide(){const names=prMeNames().map(x=>x.toLowerCase());if(!names.length) return 0;const m=gameMeta(),cl=x=>String(x||'').replace(/\(.*$/,'').trim().toLowerCase();
+  return names.includes(cl(m.pb))?1:names.includes(cl(m.pw))?-1:0;}
+function anaPlan(O){O=O||{};let all=anaTargets();const side=O.range==='me'?anaMySide():0;
+  if(O.range==='me'&&side) all=all.filter(i=>S.hist[i].me===side);
+  if(O.range==='here') all=all.filter(i=>i>=S.cur);
+  const sk=+O.skip||0;if(sk) all=all.filter(i=>plyNo(i)+1>sk);
   for(const i of all) pullFromCache(S.hist[i]);
+  // 📖 book にある手（打った手が book にある局面）は book の評価値を使って読まない
+  const inBook=i=>{if(O.book===false||cfg.bookUse!=='on') return false;const n=S.hist[i];const bk=n.bkVer===bookVer?n.bk:null;return !!(bk&&bk[S.hist[i+1].mv]!==undefined);};
+  const bkN=all.filter(inBook).length;all=all.filter(i=>!inBook(i));
   const ready=i=>{const n=S.hist[i];const ms=movesOf(n.b,n.me);return ms.length&&ms.every(m=>n.vals[m]!==undefined&&(n.exact[m]||(n.depths[m]||0)>=18));};
-  const idx=all.filter(i=>!ready(i));const skipped=all.length-idx.length;
-  if(!idx.length){toast('✨ すべての手がすでに読めています（読み直しなし）',3000);render();return;}
+  const idx=O.force?all:all.filter(i=>!ready(i));return {all,idx,side,bkN};}
+async function anaBookPrep(){if(cfg.bookUse!=='on'||!bookList.length) return;const L=anaTargets();await Promise.all(L.map(i=>bookMovesAsync(S.hist[i]).catch(()=>null)));}
+async function runGameAnalysis(opts){
+  if(ana.running){ana.cancel=true;return;}
+  const O=Object.assign({range:'all',skip:'0',force:false,pre:false,book:true},opts||{});
+  if(!anaTargets().length){toast('解析する手がありません。棋譜を読み込むか、盤で打ってください',3500);return;}
+  await anaBookPrep();render();drawGraph(); // book の評価値はすぐグラフへ
+  const {all,idx,bkN}=anaPlan(O);const skipped=all.length-idx.length;
+  if(!all.length){toast(bkN?`📖 この範囲は${bkN}手すべて book の評価値を使いました`:'この範囲には解析する手がありません',3000);return;}
+  if(!idx.length){toast('✨ この範囲の手はもう読めています（「読み直す」をオンにすると読み直します）',3500);render();return;}
   if(skipped) toast(`✨ ${skipped}手は保存済みの結果を使います`,2500);
+  if(O.pre){stopThinking();ana.running=true;ana.cancel=false;ana.fin=0;ana.total=idx.length;renderAnalysis();toast('⚡ まず浅く全体を読んで、グラフを先に出します',2500);let k=0;
+    try{for(const i of idx.slice().reverse()){if(ana.cancel) break;const n=S.hist[i];if(movesOf(n.b,n.me).every(m=>n.vals[m]!==undefined)) continue;await request(n,250,600,{noLevel:true,exactLimit:16});if(++k%4===0){render();drawGraph();}}}
+    finally{ana.running=false;}render();drawGraph();if(ana.cancel){toast('解析を中止しました',2500);return;}}
   if(cfg.mode==='play'){cfg.mode='study';saveCfg();}
   ana.running=true;ana.cancel=false;ana.fin=0;ana.total=idx.length;clearTimeout(aiTimer);
   const prog=document.getElementById('anaProg');prog.classList.remove('hide');document.getElementById('anaBar').style.width='0%';
@@ -3471,13 +3495,13 @@ async function runGameAnalysis(){
   }));
   document.getElementById('anaBar').style.width='100%';
   setTimeout(()=>prog.classList.add('hide'),600);
-  toast(ana.cancel?'解析を中止しました（終わった手の結果は残ります）':'全局解析が完了しました',3000);if(!ana.cancel){S.wantReview=false;setTimeout(()=>{if(curView==='an'&&$id('sh').classList.contains('hide')) quickReview();},700);}
+  toast(ana.cancel?'解析を中止しました（終わった手の結果は残ります）':'✅ 解析が完了しました',3000);if(!ana.cancel){S.wantReview=false;setTimeout(()=>{if(curView==='an'&&$id('sh').classList.contains('hide')) quickReview();},700);}
   ana.running=false;
   if(!ana.cancel) prCollect();
   anaSaveToLib();
   render();think();
 }
-// 全局解析の結果を棋譜帳の対局に保存（開き直したときに読み直さなくてよいように）
+// 解析の結果を棋譜帳の対局に保存（開き直したときに読み直さなくてよいように）
 const histMoves=()=>{let k='';for(let j=1;j<S.hist.length;j++){const m=S.hist[j].mv;if(m>=0) k+=sqName(m);}return k;};
 function anaSaveToLib(){if(!S.libId||typeof LIB==='undefined') return;const g=LIB.games.find(x=>x.id===S.libId);if(!g||g.root) return;
   const mv=histMoves();if(mv!==g.moves) return;
@@ -3495,7 +3519,7 @@ function lossImp(i){const n=S.hist[i],nx=S.hist[i+1];if(!nx||nx.mv<0) return nul
 function lossAt(i){const l=lossEng(i);return l!==null?l:lossImp(i);}
 function lossEng(i){ // loss of the move played from node i (engine values)
   const n=S.hist[i],nx=S.hist[i+1];if(!nx||nx.mv<0) return null;
-  const vs=valsOf(n);if(Object.keys(vs).length<movesOf(n.b,n.me).length) return null; // judge only once every legal move has a value
+  const vs=valsOf(n);if(Object.keys(vs).length<movesOf(n.b,n.me).length&&!(cfg.bookUse==='on'&&n.bk&&n.bk[nx.mv]!==undefined)) return null; // judge only once every legal move has a value（book の手は book の値で判定）
   const b=bestOf(n);if(!b) return null;const v=vs[nx.mv];if(v===undefined) return null;
   return Math.max(0,b.v-v);
 }
@@ -3711,9 +3735,10 @@ function render(){
        const ks=Object.keys(n.vals||{});const ex=ks.some(k=>n.exact&&n.exact[k]);const dm=Math.max(0,...ks.map(k=>+(n.depths&&n.depths[k])||0));
        const bk=b&&b.book;
        sd=bk?'<b>book</b> の値':ex?'💾 保存済み · <b>完全読み</b>':dm?'💾 保存済み · 深さ <b>'+dm+'</b>':'💾 保存済み';}
+     else if(st==='book') sd=null;
      else sd=st.startsWith('d')?'深さ <b>'+st.slice(1)+'</b>':st?'終盤 <b>'+(st==='100%'?'完全読み':st)+'</b>':'';
      const p=Math.round((n.prog||0)*100);const fin=!thinking&&(n.prog||0)>=1;
-     li.innerHTML=`${lvTxt} · ${sd}${sd?' · ':''}${fin?'完了':'進捗 <b>'+p+'%</b>'}<span class="bar"><i style="width:${fin?100:p}%"></i></span>`;}}
+     li.innerHTML=sd===null?'📖 <b>book</b>':`${lvTxt} · ${sd}${sd?' · ':''}${fin?'完了':'進捗 <b>'+p+'%</b>'}<span class="bar"><i style="width:${fin?100:p}%"></i></span>`;}}
   // best line (tap to play it)
   const pvEl=$id('pv');
   if(!editing&&!hid&&b&&!b.book&&n.pv[b.sq]&&n.pv[b.sq].length>1&&cfg.hints==='on'){
@@ -3796,7 +3821,7 @@ function renderNav(n,editing){
       html+=`<span style="color:var(--dim);font-size:11.5px">${items.join(' ')}</span>`;}
     html+='</span>';
   }else if(!engJ&&l!==null&&l>=0.5&&impBmAt(i-1)>=0&&impBmAt(i-1)!==mv){html+=`<span class="k2">最善手</span><span class="v"><span class="bm">${sqName(impBmAt(i-1))}</span><span>${fmt2(impEvAt(i-1)*100)}</span><span style="color:var(--dim);font-size:11.5px">棋譜Box</span></span>`;}
-  else if(l===null) html+='<span></span><span class="v" style="color:var(--dim);font-size:12px">前の局面がまだ読まれていません（全局解析で判定が出ます）</span>';
+  else if(l===null) html+='<span></span><span class="v" style="color:var(--dim);font-size:12px">前の局面がまだ読まれていません（解析で判定が出ます）</span>';
   const bsq=engJ&&b?b.sq:impBmAt(i-1);
   {const an=S.hist[i];if(an&&an.ai&&cfg.mode!=='play'){const x=an.ai;html+=`<span class="k2">🤖</span><span class="v expl">AIの読み: ${x.pv&&x.pv.length?x.pv.map(sqName).join(' '):'—'}${x.v!=null?`（${fmt2(x.v*p.me)}${x.d?` · 深さ${x.d}`:''}）`:''}${x.best!==mv?` · 最善は ${sqName(x.best)} だけど、強さ設定でこの手を選びました`:''}</span>`;}}
   if(l!==null&&l>=200&&bsq>=0&&bsq!==mv){const t=explainMove(p,mv,bsq,l);if(t) html+=`<span class="k2">💡</span><span class="v expl">${t}</span>`;
@@ -3889,12 +3914,12 @@ function renderAnalysis(){
   const tg=anaTargets(),done=tg.filter(i=>lossEng(i)!==null).length,imp=!!S.imp&&tg.some(i=>lossImp(i)!==null);
   const chip=$id('anaChip');
   if(ana.running){chip.className='pill run';chip.textContent=`解析中 ${ana.fin||0} / ${ana.total||tg.length}`;}
-  else if(tg.length&&done===tg.length){chip.className='pill done';chip.textContent='全局解析済み';}
+  else if(tg.length&&done===tg.length){chip.className='pill done';chip.textContent='解析済み';}
   else if(imp&&done<tg.length){chip.className='pill done';chip.textContent='棋譜Boxの評価値で判定'+(done?`（${done}手は再計算済み）`:'');}
   else{chip.className='pill';chip.textContent=tg.length?`${done} / ${tg.length}手 判定済み`:'未解析';}
   const th=Math.max(1,pool.length||1),sec=tg.length*(+cfg.anaTime)/1000/th;
-  $id('anaEst').textContent=ana.running||!tg.length||done===tg.length?'':`全局解析の目安 約${sec<90?Math.max(1,Math.round(sec))+'秒':Math.round(sec/60)+'分'}（1手${+cfg.anaTime/1000}秒）`;
-  const ab=$id('bAna');const t=ana.running?`中止 ${ana.fin||0}/${ana.total}`:'全局解析';const sp=ab.querySelector('span');if(sp&&sp.textContent!==t){sp.textContent=t;const ic=ab.querySelector('i');if(ic) ic.textContent=ana.running?'⏹️':'📊';}ab.classList.toggle('run',!!ana.running);
+  $id('anaEst').textContent=ana.running||!tg.length||done===tg.length?'':`解析の目安 約${sec<90?Math.max(1,Math.round(sec))+'秒':Math.round(sec/60)+'分'}（1手${+cfg.anaTime/1000}秒）`;
+  const ab=$id('bAna');const t=ana.running?`中止 ${ana.fin||0}/${ana.total}`:'解析';const sp=ab.querySelector('span');if(sp&&sp.textContent!==t){sp.textContent=t;const ic=ab.querySelector('i');if(ic) ic.textContent=ana.running?'⏹️':'📊';}ab.classList.toggle('run',!!ana.running);
 }
 $id('mlist').onclick=e=>{const r=e.target.closest('[data-i]');if(r) stepTo(+r.dataset.i);};
 // ---- graph (SVG, Kifu Lab style: bands ±5/10/20, 累積石損 mode) ----
@@ -3930,7 +3955,7 @@ function drawGraph(){if(cfg.graph==='off'){try{renderSwings();}catch(e){}return;
     h+=line(cw,'var(--ac)')+line(cb,'var(--tx)');
     h+=`<line x1="${X(S.cur)}" x2="${X(S.cur)}" y1="${T}" y2="${H-Bm}" stroke="var(--tx)" stroke-opacity=".45" stroke-width="1.5"/>`;
     h+=`<text x="${L+8}" y="${H-Bm-8}" font-size="12" fill="var(--mu)" font-family="Inter Tight">${mx}石</text>`;
-    h+=any?`<text x="${W-R-8}" y="${T+18}" text-anchor="end" font-size="12.5" font-family="Inter Tight"><tspan fill="var(--tx)">黒 ${cb[cb.length-1].toFixed(1)}</tspan><tspan fill="var(--ac)" dx="12">白 ${cw[cw.length-1].toFixed(1)}</tspan></text>`:`<text x="${W-R-8}" y="${T+18}" text-anchor="end" font-size="12.5" fill="var(--mu)">全局解析で表示されます</text>`;
+    h+=any?`<text x="${W-R-8}" y="${T+18}" text-anchor="end" font-size="12.5" font-family="Inter Tight"><tspan fill="var(--tx)">黒 ${cb[cb.length-1].toFixed(1)}</tspan><tspan fill="var(--ac)" dx="12">白 ${cw[cw.length-1].toFixed(1)}</tspan></text>`:`<text x="${W-R-8}" y="${T+18}" text-anchor="end" font-size="12.5" fill="var(--mu)">解析で表示されます</text>`;
   }else{
     const vals=S.hist.map((_,i)=>blackEval(i));let mx=8;for(const v of vals) if(v!=null) mx=Math.max(mx,Math.abs(v));mx=Math.min(64,Math.ceil(mx/8)*8);
     const Y=v=>T+(H-T-Bm)*(1-(v+mx)/(2*mx)),y0=Y(0);
@@ -3982,7 +4007,31 @@ function redoStep(){let i=S.cur+1;while(i<S.hist.length-1&&S.hist[i+1].mv===-1) 
 $id('bUndo').onclick=undoStep;$id('bRedo').onclick=redoStep;
 $id('cb').onclick=()=>{if(cfg.mode!=='edit') undoStep();};$id('cw').onclick=()=>{if(cfg.mode!=='edit') redoStep();};
 $id('bFirst').onclick=()=>stepTo(0);$id('bLast').onclick=()=>stepTo(S.hist.length-1);
-$id('bAna').onclick=runGameAnalysis;
+$id('bAna').onclick=()=>{if(ana.running){ana.cancel=true;return;}openAnaSheet();};
+// ---- 📈 解析シート：はやさ・範囲を選んでスタート ----
+async function openAnaSheet(){if(!anaTargets().length){toast('解析する手がありません。棋譜を読み込むか、盤で打ってください',3500);return;}
+  const O=Object.assign({range:'all',force:false,pre:true,book:true},prLoad('oa_ana',{}));O.skip='0';const side=anaMySide();
+  const opt=(k,lab,sub,opts,cur,cls)=>`<div class="set anset"><label>${lab}${sub?`<small>${sub}</small>`:''}</label><div class="seg ${cls||'wrap'}" data-ak="${k}">${opts.map(([v,t])=>`<button class="jp${String(cur)===String(v)?' on':''}" data-v="${v}">${t}</button>`).join('')}</div></div>`;
+  const ck=(k,t,sub)=>`<label class="sc-ck anck"><input type="checkbox" data-ac="${k}"${O[k]?' checked':''}><span>${t}${sub?`<small>${sub}</small>`:''}</span></label>`;
+  openSheet(`<h2>📈 解析</h2><p class="st" style="margin-top:-4px">AIが1手ずつ読んで、悪手・疑問手・山場を見つけます。終わると「1局まとめ」が開きます</p>
+    <div class="anaInfo" id="anaInfo"><p class="st"><span class="pulse"></span>book を調べています…</p></div>
+    ${opt('t','はやさ','1手あたりの読む時間。長いほど正確',[['500','⚡ はやい<small>0.5秒</small>'],['1000','🎯 ふつう<small>1秒</small>'],['3000','🔬 じっくり<small>3秒</small>'],['10000','💎 さいだい<small>10秒</small>']],cfg.anaTime,'anspd')}
+    ${opt('range','読む範囲','',[['all','ぜんぶ'],['me',side?`自分の手（${side>0?'●':'○'}）`:'自分の手'],['here',`${plyNo(S.cur)}手目から`]],O.range,'anrng')}
+    <div class="ancks">${ck('book','📖 book の手は book の評価値を使う','読まずにすぐグラフに出ます')}${ck('pre','⚡ 先に全体を浅く読む','グラフがすぐそろい、あとから深く読みます')}${ck('force','🔁 読み終わった手も読み直す','時間を長くしたときなどに')}</div>
+    <div class="row"><button class="btn pri" id="anaGo" disabled>▶ 解析スタート</button><button class="btn" data-x>閉じる</button></div>`);
+  const sp=t=>t<90?Math.max(1,Math.round(t))+'秒':Math.round(t/60)+'分';
+  const info=()=>{if(!$id('anaInfo')) return;const {all,idx,side:sd,bkN}=anaPlan(O);const th=Math.max(1,pool.length||1),sec=idx.length*(+cfg.anaTime)/1000/th+(O.pre?idx.length*.3:0);
+    const done=all.length-idx.length;
+    $id('anaInfo').innerHTML=(O.range==='me'&&!sd?'<p class="st">⚠️ 自分の名前が対局者と合わないので、両方の手を読みます（棋譜タブの「👤 自分の名前」で設定）</p>':'')+
+      (idx.length?`<div class="anaNum"><span><b>${idx.length}</b>手を読む</span>${bkN&&O.book?`<span>📖 <b>${bkN}</b>手は book</span>`:''}${done?`<span>✓ <b>${done}</b>手は読み済み</span>`:''}</div><p>目安 <b>約${sp(sec)}</b><small>（途中で止めても、そこまでの結果は残ります）</small></p>`
+        :`<p>✨ この範囲は、もう読み終わっています${bkN&&O.book?`（📖 ${bkN}手は book）`:''}</p>`);
+    $id('anaGo').disabled=!idx.length;};
+  const save=()=>prSave('oa_ana',{range:O.range,force:O.force,pre:O.pre,book:O.book});
+  $id('sb').querySelectorAll('[data-ak]').forEach(el=>el.querySelectorAll('button').forEach(bt=>bt.onclick=()=>{const k=el.dataset.ak;el.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===bt));
+    if(k==='t'){cfg.anaTime=bt.dataset.v;saveCfg();try{renderAnalysis();}catch(_){}}else{O[k]=bt.dataset.v;save();}info();}));
+  $id('sb').querySelectorAll('[data-ac]').forEach(el=>el.onchange=()=>{O[el.dataset.ac]=el.checked;save();info();});
+  $id('anaGo').onclick=()=>{closeSheet();setTimeout(()=>runGameAnalysis(O),80);};
+  await anaBookPrep();render();drawGraph();info();}
 $id('pv').addEventListener('click',e=>{const bt=e.target.closest('[data-k]');if(!bt||cfg.mode==='edit') return;const n=node(),b=bestOf(n);if(!b||!n.pv[b.sq]) return;
   const k=+bt.dataset.k;let me=n.me,bb=n.b.slice();const line=[];
   for(const m of n.pv[b.sq]){if(!flipsOf(bb,m,me).length) me=-me;const f=flipsOf(bb,m,me);if(!f.length) break;bb[m]=me;for(const s of f) bb[s]=me;line.push(m);me=-me;if(line.length>k) break;}
@@ -4200,8 +4249,8 @@ function showGameEnd(){const n=node();if(!isOver(n)||cfg.mode!=='play') return;f
   const me=cfg.black==='human'?1:-1,my=sc*me;const res=my>0?`あなたの勝ち（${my}石差）`:my<0?`あなたの負け（${-my}石差）`:'引き分け';const pm=aiRecord(my);
   const auto=cfg.pauto!=='off';
   openSheet(`<h2>対局終了</h2><p class="res2 ${my>0?'ok':my<0?'ng':'so'}">${res}</p><p class="note n">黒 ${x} – ${o} 白</p>
-  ${pm?`<p class="chmsg">${pm}</p>`:''}${seriesAfter(my)}${leagueAfter(my)}<p class="note">${auto?'🔍 全局解析を始めました。終わったら悪手・疑問手が色で分かります。':'「全局解析」でどこで差がついたかを確認できます。'}</p>
-  <div class="row"><button class="btn" data-x>閉じる</button><button class="btn" id="fA">全局解析</button><button class="btn pri" id="fS">棋譜に保存</button></div>`);S.wantReview=true;
+  ${pm?`<p class="chmsg">${pm}</p>`:''}${seriesAfter(my)}${leagueAfter(my)}<p class="note">${auto?'🔍 解析を始めました。終わったら悪手・疑問手が色で分かります。':'「解析」でどこで差がついたかを確認できます。'}</p>
+  <div class="row"><button class="btn" data-x>閉じる</button><button class="btn" id="fA">解析</button><button class="btn pri" id="fS">棋譜に保存</button></div>`);S.wantReview=true;
   $id('fA').onclick=()=>{closeSheet();stopPlay(true);render();if(!ana.running) runGameAnalysis();};{const sn=$id('serNext');if(sn) sn.onclick=()=>{closeSheet();seriesNext();};const ln=$id('lgNext');if(ln) ln.onclick=()=>{closeSheet();leagueNext();};}
   if(auto) setTimeout(()=>{stopPlay(true);render();if(!ana.running) runGameAnalysis();},400);
   $id('fS').onclick=()=>{closeSheet();stopPlay(true);render();openSave();};}
@@ -4891,7 +4940,7 @@ async function reportBlob(o){const N=S.hist.length,he=hideEv();const ev=i=>he?nu
   y+=56;txt(fit([m.dt&&!o.hide?m.dt:'',op?'📖 '+op:''].filter(Boolean).join('  ·  ')||'　',W-360,'500 28px'),96,y,'500 28px',P.mu);
   y+=60;const res=over?(x>oo?`● 黒の勝ち（+${x-oo}）`:x<oo?`○ 白の勝ち（+${oo-x}）`:'引き分け'):`${plyNo(N-1)}手目まで（途中）`;
   rr(96,y-40,W-192,64,20,P.s2);txt(`最終 ● ${x} − ○ ${oo}`,120,y+3,'800 32px',P.tx);txt(res,W-120,y+3,'700 30px',over&&x!==oo?(x>oo?P.tx:P.mu):P.mu,'right');y+=60;
-  const jd=st[1].n+st[-1].n;if(jd<mvN){txt(`（${jd}/${mvN}手を判定済み・「全局解析」すると全部そろいます）`,96,y+6,'500 24px',P.mu);}y+=40;
+  const jd=st[1].n+st[-1].n;if(jd<mvN){txt(`（${jd}/${mvN}手を判定済み・「解析」すると全部そろいます）`,96,y+6,'500 24px',P.mu);}y+=40;
   if(o.graph){head('📈 評価値の推移',y+20);const gx=96,gy=y+50,gw=W-192,gh=340;rr(gx,gy,gw,gh,24,P.s2);
     const span=Math.max(60,N-1),X=i=>gx+20+(gw-40)*i/span,Y=v=>gy+gh/2-Math.max(-1,Math.min(1,v/40))*(gh/2-26);
     g.strokeStyle=P.s3;g.lineWidth=2;g.setLineDash([6,8]);g.beginPath();g.moveTo(gx+20,Y(0));g.lineTo(gx+gw-20,Y(0));g.stroke();g.setLineDash([]);
@@ -4901,7 +4950,7 @@ async function reportBlob(o){const N=S.hist.length,he=hideEv();const ev=i=>he?nu
       g.beginPath();pts.forEach((p,k)=>k?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.strokeStyle=P.ac;g.lineWidth=5;g.lineJoin='round';g.stroke();
       for(const w of worst){const p=pts.find(q=>q[2]===w.i+1);if(!p) continue;g.beginPath();g.arc(p[0],p[1],w.l>=400?10:8,0,7);g.fillStyle=w.l>=400?P.bad:P.warn;g.fill();g.strokeStyle='#fff';g.lineWidth=3;g.stroke();}
       if(o.swing) top.forEach((s,k)=>{const p=pts.find(q=>q[2]===s.i);if(!p) return;const yy=p[1]<gy+46?p[1]+40:p[1]-26;g.beginPath();g.arc(p[0],yy,17,0,7);g.fillStyle=P.ac;g.fill();txt(String(k+1),p[0],yy+8,'800 22px','#fff','center');});}
-    else txt('評価値がまだありません（全局解析するとグラフが入ります）',gx+30,gy+gh/2,'500 26px',P.mu);
+    else txt('評価値がまだありません（解析するとグラフが入ります）',gx+30,gy+gh/2,'500 26px',P.mu);
     txt('黒有利',gx+22,gy+38,'600 22px',P.mu);txt('白有利',gx+22,gy+gh-18,'600 22px',P.mu);
     g.font=K.F('500 22px');let lx=gx+gw-20;for(const [cl,lb] of [[P.bad,'悪手'],[P.warn,'疑問手']]){const tw=g.measureText(lb).width;txt(lb,lx-tw,gy+38,'500 22px',P.mu);g.beginPath();g.arc(lx-tw-16,gy+30,8,0,7);g.fillStyle=cl;g.fill();lx-=tw+48;}
     y+=gh+80+50;}
@@ -4960,13 +5009,13 @@ async function annImgBlob(o){const n=node(),he=hideEv(),vs=he?{}:valsOf(n),b=he?
   if(sqm) txt('棋譜 Note',W-96,112,'600 24px',P.mu,'right');else txt('棋譜 Note',W-96,H-70,'600 24px',P.mu,'right');
   return knBlob(K.c);}
 
-// ---- ⚡ 速い全局解析（浅く全体 → 深く） ----
-async function fastFullAnalysis(){if(ana.running){toast('解析中です',2000);return;}const all=anaTargets();if(!all.length){toast('解析する手がありません',2500);return;}
+// ---- ⚡ 速い解析（浅く全体 → 深く） ----
+async function fastFullAnalysis(){return runGameAnalysis({pre:true});const all=anaTargets();if(!all.length){toast('解析する手がありません',2500);return;}
   stopThinking();toast('⚡ まず浅く全体を読みます',2500);ana.running=true;ana.cancel=false;let k=0;
   try{for(const i of all){if(ana.cancel) break;const n=S.hist[i];pullFromCache(n);if(movesOf(n.b,n.me).every(m=>n.vals[m]!==undefined)) continue;await request(n,250,600,{noLevel:true,exactLimit:16});k++;if(k%4===0){render();drawGraph();}}}
   finally{ana.running=false;}render();drawGraph();if(ana.cancel) return;toast('⚡ 全体が出ました。続けて深く読みます',3000);setTimeout(()=>runGameAnalysis(),600);}
 // ---- 🧰 解析ツールのシート（ボタンを1か所にまとめる） ----
-const TOOL_GROUPS=[['👀 盤の上に表示（オン/オフ）',['openBtn','replyBtn','thermoBtn','opwBtn','parBtn','confBtn']],['🔍 調べる',['explBtn','lineCmpBtn','novBtn','cmpPosBtn','posSearch','timeBtn','fastAnaBtn']],['🎮 練習・対局',['ifBtn','redoBtn','myqBtn']],['📁 記録・保存',['bmBtn','varBtn','repBtn','annImgBtn','shareKBtn']]];
+const TOOL_GROUPS=[['👀 盤の上に表示（オン/オフ）',['openBtn','replyBtn','thermoBtn','opwBtn','parBtn','confBtn']],['🔍 調べる',['explBtn','lineCmpBtn','novBtn','cmpPosBtn','posSearch','timeBtn']],['🎮 練習・対局',['ifBtn','redoBtn','myqBtn']],['📁 記録・保存',['bmBtn','varBtn','repBtn','annImgBtn','shareKBtn']]];
 $id('qTools').onclick=()=>$id('toolsBtn').click();
 $id('toolsBtn').onclick=()=>{const T=prLoad(TOOL_KEY,{hide:[]});const hid=new Set(T.hide||[]);const tg={openBtn:'openv',replyBtn:'reply',thermoBtn:'thermo',opwBtn:'opwarn',parBtn:'parity',confBtn:'conf'};
   const item=id=>{const b=$id(id);if(!b||hid.has(id)) return '';const t=b.textContent.trim();const m=/^(\S+)\s*(.*)$/.exec(t)||[0,'',t];const on=tg[id]&&cfg[tg[id]]==='on';
@@ -4996,7 +5045,7 @@ $id('toolOrdBtn').onclick=()=>{const row=document.querySelector('.cmprow');const
 setTimeout(toolsApply,0);
 // ---- 🧭 使い方ツアー ----
 const TOUR=[['👋 ようこそ','棋譜 Noteは、リバーシの解析・練習・棋譜整理がひとつになったアプリです。下の「次へ」で主な使い方を紹介します。'],
-  ['🔍 解析タブ','盤のマスに出る数字が、その手の評価値（石差）です。棋譜を読み込んで「全局解析」すると、悪手・疑問手が色で分かります。評価値パネルの下のボタンで、AIの解説や開放度なども見られます。'],
+  ['🔍 解析タブ','盤のマスに出る数字が、その手の評価値（石差）です。棋譜を読み込んで「解析」すると、悪手・疑問手が色で分かります。評価値パネルの下のボタンで、AIの解説や開放度なども見られます。'],
   ['🤖 AI対局','「AI対局」から強さや性格、持ち時間を選んで対局できます。「待った」や「3択ヒント」、指導対局もあります。'],
   ['📚 棋譜タブ','棋譜Boxの .kbz を取り込むと、何千局でもまとめて管理できます。並び順・しぼりこみ・成績・相手研究・カレンダーなどがあります。'],
   ['🎯 練習タブ','自分の悪手や終盤問題、定石クイズなどで練習できます。「🧰 いろいろな練習」にはパズルや段位別問題集もあります。毎日5問のミッションで連続記録を伸ばそう。'],
@@ -5093,7 +5142,7 @@ async function shapeSearch(){const req=[];SHP.m.forEach((v,i)=>{if(v!=='?') req.
   out.innerHTML=`<div class="sect">見つかった対局 ${hit.length}${hit.length>=100?'+':''}局（新しい順・最初にその形になった手）</div><div class="psl">${hit.map(h=>`<button class="psr" data-g="${idx.get(h.g)}" data-p="${h.i}"><span>${esc(h.g.black||'?')} vs ${esc(h.g.white||'?')}</span><small>${esc(h.g.date)} · ${h.i}手目のあと</small></button>`).join('')||'<p class="note">見つかりませんでした</p>'}</div>`;
   out.onclick=e=>{const bt=e.target.closest('[data-g]');if(!bt) return;const g=LIB.games[+bt.dataset.g];const want=+bt.dataset.p;closeSheet();stopPlay(true);
     applyKifu(g.moves,g.root||null);S.libId=g.id;if(g.ev){S.imp={ev:g.ev,bm:g.bm||''};S.impValid=S.hist.length-1;}anaRestore(g);let c=0,j=0;for(;j<S.hist.length-1&&c<want;j++) if(S.hist[j+1].mv>=0) c++;S.cur=j;setView('an');render();think();};}
-// ---- 📋 対局後すぐの振り返り（全局解析が終わると開く） ----
+// ---- 📋 対局後すぐの振り返り（解析が終わると開く） ----
 function gameStats(){const N=S.hist.length;const st={1:{bad:0,warn:0,best:0,n:0,loss:0},[-1]:{bad:0,warn:0,best:0,n:0,loss:0}};
   for(let i=0;i<N-1;i++){if(S.hist[i+1].mv<0) continue;const l=hideEv()?null:lossAt(i);if(l===null) continue;const x=st[S.hist[i].me];x.n++;x.loss+=l;const j=JUDGE(l);if(j==='bad') x.bad++;else if(j==='warn') x.warn++;else if(j==='best') x.best++;}
   return st;}
@@ -5621,12 +5670,12 @@ function renderOpBook(){const names=prMeNames();const esc=x=>String(x||'').repla
     br.sort((a,b)=>b.n-a.n);
     return `<div class="obk"><div class="obh"><b>${esc(G.op)}</b><span class="st">${G.side===1?'●黒':'○白'}番 ${G.games.length}局</span></div>
       <button class="obl" data-k="${kf}"><span class="n">${main.map(sqName).join(' ')}</span><small>本線 ${nd.n}局${rate!==null?` · 勝率 ${rate}%`:''} · タップで開く</small></button>
-      <button class="lk obchk" data-k="${kf}" data-chk="1">🔎 この本線の弱点チェック（全局解析）</button> <button class="lk obchk" data-line="${kf}" data-side="${G.side}" data-name="${esc(G.op)}">🧠 通し暗記テスト</button>
+      <button class="lk obchk" data-k="${kf}" data-chk="1">🔎 この本線の弱点チェック（解析）</button> <button class="lk obchk" data-line="${kf}" data-side="${G.side}" data-name="${esc(G.op)}">🧠 通し暗記テスト</button>
       ${br.slice(0,4).map(b=>`<button class="obv" data-k="${b.pre.map(sqName).join('')+sqName(b.m)}"><span>${b.ply}手目 <b class="n">${sqName(b.m)}</b>（本線は ${sqName(b.main)}）</span><small>${b.n}局${b.rate!==null?` · 勝率 ${Math.round(b.rate*100)}%`:''}</small></button>`).join('')}</div>`;}).join('');
   openSheet(`<h2>📒 定石帳</h2><p class="st" style="margin-top:-4px">自分の対局からよく使う定石の本線と、そこから分かれた変化（最初の手は f5 にそろえています）</p><div id="obList">${opWarnHTML()}${repHoles(L)}${sections||'<p class="note">まとめられる対局がありませんでした。</p>'}</div><div class="row"><button class="btn" data-x>閉じる</button></div>`);
   document.getElementById('obList').onclick=e=>{const lb=e.target.closest('[data-line]');if(lb){closeSheet();startLineTest(lb.dataset.line,+lb.dataset.side,lb.dataset.name);return;}
     const b=e.target.closest('[data-k]');if(!b||!b.dataset.k) return;closeSheet();stopPlay(true);applyKifu(b.dataset.k);S.title='定石帳';S.cur=S.hist.length-1;setView('an');render();
-    if(b.dataset.chk){toast('🔎 本線を全局解析しています。終わると損をしている手が色で分かります',4000);runGameAnalysis();}else think();};}
+    if(b.dataset.chk){toast('🔎 本線を解析しています。終わると損をしている手が色で分かります',4000);runGameAnalysis();}else think();};}
 $id('myTreeBtn').onclick=()=>{cfg.mytree=cfg.mytree==='on'?'off':'on';saveCfg();
   if(cfg.mytree==='on'&&!MYT.idx){if(!prMeNames().length){toast('棋譜タブの「👤 自分の名前」で自分の名前を設定してください',3000);cfg.mytree='off';return;}toast('👤 自分の対局を集計しています…',2500);setTimeout(()=>{myTreeBuild();$id('opList')._h='';renderOpTree();},60);}
   else{$id('opList')._h='';renderOpTree();}$id('myTreeBtn').classList.toggle('on',cfg.mytree==='on');};
@@ -6217,7 +6266,7 @@ function prNew(force){if(!force&&PR.queue&&PR.queue.length){force=PR.queue.shift
   const k=cfg.prk;prTimerStop();
   const rv=force?null:prRevPick();
   if(force) PR.q=force;else if(rv) PR.q=rv;else if(PR.next&&PR.next.sig===prSig()){PR.q=PR.next;PR.next=null;}else{PR.next=null;PR.q=prMakeTuned(k);}const pq=document.getElementById('pq'),pres=document.getElementById('pres');
-  if(!PR.q){pq.innerHTML=k==='mis'?`まだ問題がありません。棋譜帳に<b>棋譜Boxの .kbz</b> を取り込むと評価値からすぐ出題されます。または解析タブで<b>全局解析</b>すると、損失${cfg.prth}石以上の手が問題として貯まります。`:'問題を作れませんでした。';prDraw();pres.innerHTML='';return;}
+  if(!PR.q){pq.innerHTML=k==='mis'?`まだ問題がありません。棋譜帳に<b>棋譜Boxの .kbz</b> を取り込むと評価値からすぐ出題されます。または解析タブで<b>解析</b>すると、損失${cfg.prth}石以上の手が問題として貯まります。`:'問題を作れませんでした。';prDraw();pres.innerHTML='';return;}
   const q=PR.q;
   if(q.k==='x'){pq.innerHTML=q.text||'';pres.innerHTML='';prDraw();if(q.start) q.start(q);return;}
   if((q.verify||q.needBal)&&!q.res&&!q.rev){ // 条件（互角・最善の抵抗）を読んで確かめてから出す
@@ -6348,7 +6397,7 @@ $id('redoBtn').onclick=()=>{const names=prMeNames();const lib=S.libId&&typeof LI
     if(l!==null&&l>=200&&mine(n.me,side)&&movesOf(n.b,n.me).length>1){const q={k:'mis',b:n.b.slice(),me:n.me,played:nx.mv,loss:l/100,title:gameTitle(),ply:plyNo(i+1),kifu:isStdRoot()?kf:'',gid:S.libId||null};
       const ms=movesOf(n.b,n.me);if(ms.every(m=>n.vals[m]!==undefined)){q.res=Object.assign({},n.vals);q.exact=ms.every(m=>n.exact[m]);q.depth=Math.max(...ms.map(m=>n.depths[m]||0));}qs.push(q);}
     kf+=sqName(nx.mv);}
-  if(!qs.length){toast(S.hist.length>2?'2石以上損した手がありません（全局解析すると見つけやすいよ）':'棋譜を読み込んでね',3500);return;}
+  if(!qs.length){toast(S.hist.length>2?'2石以上損した手がありません（解析すると見つけやすいよ）':'棋譜を読み込んでね',3500);return;}
   qs.forEach((q,i)=>{q.reco='打ち直し';q.recoN=`${i+1}/${qs.length}`;});PR.ta=null;PR.queue=qs.slice(1);stopThinking();setView('pr');cfg.prk='mis';prSync();prNew(qs[0]);toast(`🔄 ${qs.length}か所を打ち直そう`,2500);};
 // ================= 🧰 いろいろな練習 =================
 function openPracticeMenu(){const due=srsDue().length,my=prLoad('oa_myq',[]).length;const D=prLoad('oa_dan',{});
@@ -6628,7 +6677,7 @@ function badgeList(){const s=prStat(),ok=k=>(s[k]&&s[k].ok)||0,n=k=>(s[k]&&s[k].
     ['⚡','5連続正解','チャレンジで5問連続',chMax>=5],['⚡','10連続正解','チャレンジで10問連続',chMax>=10],['👑','20連続正解','チャレンジで20問連続',chMax>=20],
     ['🧩','終盤マスター','終盤問題で50問正解（正解率70%以上）',ok('end')>=50&&ok('end')/Math.max(1,n('end'))>=.7],['📖','定石博士','定石クイズで50問正解',ok('op')>=50],
     ['🧠','暗記名人','定石の通し暗記をノーミスで5回',ok('line')>=5],['🎯','テーマ制覇','テーマ問題で20問正解',ok('theme')>=20],['🌗','中盤の目','中盤問題で30問正解',ok('mid')>=30],
-    ['📚','棋譜コレクター','棋譜帳に1000局',libN>=1000],['🔍','研究熱心','全局解析を保存した対局が10局',anaN>=10],['🔁','感想戦','AIと感想戦をする',!!F.replay],['🤖','AIに挑戦','AI対局を最後まで打つ',!!F.aigame],['🔮','読みの目','評価値当てで10問正解',ok('guess')>=10],['🏁','スピードスター','3分アタックで10問正解',(prLoad('oa_tabest',{ok:0}).ok||0)>=10],['🧩','弱点克服','弱点ドリルを完了',!!prLoad('oa_drill',{}).done]];}
+    ['📚','棋譜コレクター','棋譜帳に1000局',libN>=1000],['🔍','研究熱心','解析を保存した対局が10局',anaN>=10],['🔁','感想戦','AIと感想戦をする',!!F.replay],['🤖','AIに挑戦','AI対局を最後まで打つ',!!F.aigame],['🔮','読みの目','評価値当てで10問正解',ok('guess')>=10],['🏁','スピードスター','3分アタックで10問正解',(prLoad('oa_tabest',{ok:0}).ok||0)>=10],['🧩','弱点克服','弱点ドリルを完了',!!prLoad('oa_drill',{}).done]];}
 function badgeCheck(){const got=new Set(prLoad('oa_badges',[]));const L=badgeList();const nw=L.filter(b=>b[3]&&!got.has(b[1]));
   if(nw.length){for(const b of nw) got.add(b[1]);prSave('oa_badges',[...got]);toast(`🏅 バッジ獲得！ ${nw.map(b=>b[0]+' '+b[1]).join('、')}`,4000);}}
 function openBadges(){const L=badgeList();const n=L.filter(b=>b[3]).length;
