@@ -3136,7 +3136,7 @@ function onEngineMsg(e,m){
   }
   g.nodes[e.cur.id]=m.nodes;n.nodes=Object.values(g.nodes).reduce((a,b)=>a+b,0);
   (g.prog||(g.prog={}))[e.cur.id]=m.type==='done'?1:m.prog||0;(g.stage||(g.stage={}))[e.cur.id]=m.stage||'';
-  {const ps=Object.values(g.prog);n.prog=ps.reduce((a,b)=>a+b,0)/Math.max(1,g.k||ps.length);const sts=Object.values(g.stage).filter(Boolean);n.stage=sts.sort()[0]||'';}
+  if(n.stage!=='book'){const ps=Object.values(g.prog);n.prog=ps.reduce((a,b)=>a+b,0)/Math.max(1,g.k||ps.length);const sts=Object.values(g.stage).filter(Boolean);n.stage=sts.sort()[0]||'';} // 📖 book 表示のあとに届いた古い読みでは上書きしない
   const now=performance.now();if(m.type==='done'||now-propT>250){propT=now;const i=S.hist.indexOf(n);if(i>=0) propagateUp(i);else ecStore(n);}
   if(m.type==='done'){e.cur=null;if(--g.pending===0){if(curGroup===g) curGroup=null;g.resolve(m);}}
   if(n===node()){if(m.type==='done') render();else throttledRender();} else if(ana.running) throttledGraph();
@@ -3340,18 +3340,20 @@ function scheduleRender(){if(!bkRaf) bkRaf=requestAnimationFrame(()=>{bkRaf=0;re
 const umiFmt=x=>x>=100000?Math.round(x/1000)+'k':x>=10000?(x/1000).toFixed(1)+'k':String(x);
 async function bookMovesAsync(n){if(n.bkVer!==bookVer) await computeBook(n).catch(()=>{});return n.bkVer===bookVer?n.bk:null;}
 let aiTimer=null;
-async function think(){
+let thinkSeq=0;
+async function think(){const tq=++thinkSeq;
   clearTimeout(aiTimer);if(paused==='idle'||paused==='hidden') paused=false,renderPaused();
   if(ana.running||cfg.mode==='edit') return;
   const n=node();
   if(isOver(n)){render();return;}
   const ai=isAI(n.me);
+  // 打てる手がぜんぶ book にある局面は、読む意味がないので読まない（「📖 book」と表示）
+  if(!ai&&cfg.bookUse==='on'&&bookList.length){const bk=await bookMovesAsync(n);if(tq!==thinkSeq||n!==node()||ana.running) return;const ms=movesOf(n.b,n.me);
+    if(bk&&ms.length&&ms.every(m=>bk[m]!==undefined)){if(curGroup){const g=curGroup;curGroup=null;g.resolve(null);for(const e of pool) e.w.postMessage({type:'abort'});}n.stage='book';n.prog=1;render();return;}}
+
   if(ai&&cfg.mode==='play'&&cfg.pstyle&&cfg.pstyle!=='normal'){const sm=styleMove(n);if(sm>=0){render();aiTimer=setTimeout(()=>{if(n===node()&&isAI(n.me)) play(sm);},500);return;}}
   if(ai&&cfg.bookUse==='on'&&bookList.length){const bk=await bookMovesAsync(n);if(n!==node()||!isAI(n.me)) return;if(bk){render();const src={};for(const k in bk) src[k]=bk[k].v;
     aiTimer=setTimeout(()=>{if(n===node()&&isAI(n.me)) aiPlay(n,src);},450);return;}}
-  // 打てる手がぜんぶ book にある局面は、読む意味がないので読まない（「📖 book」と表示）
-  if(!ai&&cfg.bookUse==='on'&&bookList.length){const bk=await bookMovesAsync(n);if(n!==node()||ana.running) return;const ms=movesOf(n.b,n.me);
-    if(bk&&ms.length&&ms.every(m=>bk[m]!==undefined)){if(curGroup&&curGroup.node!==n){const g=curGroup;curGroup=null;g.resolve(null);}n.stage='book';n.prog=1;render();return;}}
   let t=ai?(cfg.phand==='fast'&&cfg.mode==='play'?Math.min(300,+cfg.aiTime):+cfg.aiTime):(cfg.hintTime==='inf'?3600000:+cfg.hintTime);
   if(ai&&cfg.mode==='play'&&cfg.pclockAI==='on'&&cfg.pclock!=='0'&&CLK.root===S.hist[0]) t=Math.max(150,Math.min(t,CLK.aiLeft/Math.max(5,emptiesOf(n.b)/2)));
   if(ai){ // AIの手番: 局面に合わせて考える時間を変える（1手しかない→すぐ / 最善がはっきり→早め / 拮抗→少し長め・上限あり）
@@ -3377,7 +3379,8 @@ async function think(){
   pullFromCache(n);
   {const lp=lvParams(n);if(lp&&levelDone(n,lp)){n.prog=1;n.stage=n.stage||'cache';render();return;}}
   // 前の局面の完全読みが途中のスレッドは abort が届かないので作り直す（すぐ今の局面の評価値を出すため）
-  if(await freeEngines(pool,150)){if(n!==node()||ana.running) return;}
+  if(await freeEngines(pool,150)){if(tq!==thinkSeq||n!==node()||ana.running) return;}
+  if(tq!==thinkSeq) return;
   const res=await request(n,t,3600000);
   if(!res||n!==node()) return;
   render();
@@ -3844,6 +3847,7 @@ function explainMove(p,mv,best,loss){const b=p.b,me=p.me,sq=sqName;
   const open=(m,f)=>{let n=0;for(const s of f){const r=s>>3,c=s&7;for(let dr=-1;dr<=1;dr++) for(let dc=-1;dc<=1;dc++){if(!dr&&!dc) continue;const rr=r+dr,cc=c+dc;if(rr<0||rr>7||cc<0||cc>7) continue;const y=rr*8+cc;if(!b[y]&&y!==m) n++;}}return n;};
   const fm=flipsOf(b,mv,me),fb=flipsOf(b,best,me);const om=open(mv,fm),obp=open(best,fb);
   if(om-obp>=4) return `返す石の周りに空きが多い手です（開放度 ${om}、${sq(best)} は ${obp}）`;
+  {const cm=cleanBack(b,mv,me),cbb=cleanBack(b,best,me);if(cm&&cm.open<=2&&(!cbb||cbb.open-cm.open>=2)) return `相手に ${sq(cm.sq)}（開放度${cm.open}）で、返した石を綺麗に返し戻されます${cbb?`（${sq(best)} なら開放度${cbb.open}の手が必要）`:`（${sq(best)} は返し戻しきれない）`}`;}
   if(fm.length-fb.length>=4) return `石を多く返しすぎています（${fm.length}枚、${sq(best)} は ${fb.length}枚）`;
   {const BP=bookPoints(b,me,best,mv);if(BP.N.length) return BP.N[0];}
   if(isEdge(mv)&&!isEdge(best)) return `急いで辺に打つより、${sq(best)} で中を固める場面でした`;
@@ -5428,9 +5432,18 @@ function bookPoints(b,me,best,other){const P=[],N=[];let E=0;for(const v of b) i
   // 局面のタイプ
   if(E>=16&&E<=48){const mA=movesOf(b,me).length,mB=movesOf(b,-me).length;if(Math.min(mA,mB)<=4) P.push(`どちらかの打てる場所が少ない「手数志向」の局面。形よりも、打てる手の数を確保することを優先します`);}
   return {P,N};}
+// 中央側に残せる手：打ったあと（もう一度自分の番だとして）中央側＝内側6×6（X打ちのマスを除く）で打てる手
+const CEN6=(()=>{const S=new Set();for(let r=1;r<=6;r++) for(let c=1;c<=6;c++){const i=r*8+c;if(i!==9&&i!==14&&i!==49&&i!==54) S.add(i);}return S;})();
+function centerLeft(b,m,me){const nb=applyMove(b,m,me);return movesOf(nb,me).filter(x=>CEN6.has(x));}
+// 綺麗な返し戻し：相手が「返した石をぜんぶ1手で返し戻す手」のうち、いちばん静かな手（開放度が小さい→返す枚数が少ない）
+function cleanBack(b,m,me){const f=flipsOf(b,m,me);const nb=applyMove(b,m,me);let best=null;
+  for(const r of movesOf(nb,-me)){const fl=flipsOf(nb,r,-me);const fs=new Set(fl);if(!f.every(x=>fs.has(x))) continue;const o=openness(nb,r,-me);
+    if(!best||o<best.open||(o===best.open&&fl.length<best.n)) best={sq:r,open:o,n:fl.length};}return best;}
+function backFlip(b,m,me){const f=flipsOf(b,m,me);const ch=new Set([m,...f]);const nb=applyMove(b,m,me);const U=new Set();let mx=0;
+  for(const r of movesOf(nb,-me)){let k=0;for(const x of flipsOf(nb,r,-me)) if(ch.has(x)){U.add(x);k++;}if(k>mx) mx=k;}return {n:U.size,max:mx,of:ch.size};}
 // ---- 🗣️ AIの解説: 最善手と実戦の手（または2番手）を、いくつかの観点で比べる ----
 function moveFacts(b,me,m){const nb=applyMove(b,m,me);const f=flipsOf(b,m,me).length;const st=stableOf(nb);let sme=0;for(let i=0;i<64;i++) if(st[i]&&nb[i]===me) sme++;let st0=0;const s0=stableOf(b);for(let i=0;i<64;i++) if(s0[i]&&b[i]===me) st0++;
-  const e=nb.filter(v=>!v).length;return {f,opMob:movesOf(nb,-me).length,myMob:movesOf(nb,me).length,open:openness(b,m,me),stab:sme-st0,corner:CORN.includes(m),x:XSQ[m]!==undefined&&!b[XSQ[m]],c:CSQ[m]!==undefined&&!b[CSQ[m]],edge:isEdge(m),odd:e<=20?regionOdd(b,m):null,pass:!movesOf(nb,-me).length&&movesOf(nb,me).length>0};}
+  const e=nb.filter(v=>!v).length;return {f,opMob:movesOf(nb,-me).length,myMob:movesOf(nb,me).length,open:openness(b,m,me),back:backFlip(b,m,me),cb:cleanBack(b,m,me),cen:centerLeft(b,m,me),stab:sme-st0,corner:CORN.includes(m),x:XSQ[m]!==undefined&&!b[XSQ[m]],c:CSQ[m]!==undefined&&!b[CSQ[m]],edge:isEdge(m),odd:e<=20?regionOdd(b,m):null,pass:!movesOf(nb,-me).length&&movesOf(nb,me).length>0};}
 // 解説で使う言葉 → 手筋ずかんの項目
 const EXK=[['ラストボックス','naka','sec:🎯'],['中割り','naka'],['境界の石','kyokai'],['散らか','chiraka'],['破り','yabure'],['二石割り','niseki'],['二重返し','nijuu'],['バカ六','baka6'],['TOF','tof'],['ストナー','stoner'],['余裕手','yoyuU'],['ブラックホール','hole'],['C取り','cTake'],['連打','tempo'],['偶数','par'],['三角空き','triX'],['X打ち','xsq'],['C打ち','csq'],['争点','sec:🎯'],['付け','sec:🎯'],['手数志向','sec:🎯'],['四辺確定','sec:📐'],['不安定','block','sec:🌱'],['セミウイング','wing','sec:🌱'],['ミニウイング','wing','sec:🌱'],['セミブロック','block','sec:🌱'],['ウイング','wing'],['余裕山','sec:🌱'],['余裕ウイング','sec:🌱'],['ブロック','block'],['山','yama'],['一石返し','one'],['手止まり','stop'],['パス','pass'],['隅','corner'],['開放度','one']];
 function exLinks(txts){const seen=new Set(),out=[];const t=txts.join(' ');for(const [w,k,sec] of EXK){if(!t.includes(w)) continue;const key=sec||k;if(seen.has(key)) continue;seen.add(key);out.push([w,k,sec]);if(out.length>=5) break;}return out;}
@@ -5438,8 +5451,16 @@ function exLinkHTML(L){return L.length?`<div class="exk">${L.map(([w,k,sec])=>`<
 function exBind(root){root.querySelectorAll('.exkb').forEach(e=>e.onclick=ev=>{ev.stopPropagation();openTesujiDoc([e.dataset.k],e.dataset.sec||null);});}
 function explData(n){if(!n||isOver(n)) return null;const vs=valsOf(n);if(!vs) return null;const ms=movesOf(n.b,n.me).filter(m=>vs[m]!==undefined).sort((x,y)=>vs[y]-vs[x]);if(!ms.length) return null;
   const best=ms[0];const nx=S.hist[S.cur+1];const real=nx&&nx.mv>=0&&nx.mv!==best&&vs[nx.mv]!==undefined;const other=real?nx.mv:ms[1];const A=moveFacts(n.b,n.me,best),B=other!=null?moveFacts(n.b,n.me,other):null;
-  const reasons=[];if(A.corner) reasons.push('隅を取れる');if(A.pass) reasons.push('相手をパスさせられる');if(B&&A.opMob<B.opMob) reasons.push(`相手の打てる場所が少なくなる（${A.opMob}か所 vs ${B.opMob}か所）`);
-  if(B&&A.open<B.open) reasons.push(`返す石のまわりの空きが少ない静かな手（開放度 ${A.open} vs ${B.open}）`);if(B&&A.stab>B.stab) reasons.push(`確定石が増える（+${A.stab}）`);if(B&&B.x) reasons.push(`${sqName(other)} はX打ちで隅を渡しやすい`);if(B&&B.c&&!A.c) reasons.push(`${sqName(other)} はC打ちで隅のまわりが危ない`);
+  const reasons=[];if(A.corner) reasons.push('隅を取れる');if(A.pass) reasons.push('相手をパスさせられる');
+  // 綺麗には返し戻せない手か（ミニラインの考え方）
+  const oppN=n.me===1?'白':'黒',cbT=c=>`${oppN} ${sqName(c.sq)}（開放度${c.open}・${c.n}枚返し）`;let cbR='';
+  if(B&&B.cb&&!A.cb) cbR=`返した石を、相手は1手でぜんぶ返し戻せない。${sqName(other)} は ${cbT(B.cb)}で返し戻される`;
+  else if(B&&B.cb&&A.cb&&A.cb.open-B.cb.open>=2) cbR=`${sqName(other)} は ${cbT(B.cb)}で綺麗に返し戻されるが、${sqName(best)} を返し戻すには ${cbT(A.cb)}が必要`;
+  if(cbR) reasons.push(cbR);
+  if(B&&A.cen.length-B.cen.length>=2) reasons.push(`中央側に自分の打てる手を残せる（${sqName(best)} のあと ${A.cen.length}か所：${A.cen.slice(0,4).map(sqName).join('・')} / ${sqName(other)} のあと ${B.cen.length}か所）`);
+  const backTxt=()=>A.back.n===0?`返した石を、相手が次の手で返し戻せない（${sqName(other)} は ${B.back.n}枚返されうる）`:`返した石が返し戻されにくい（相手が返せる石 ${A.back.n}枚 vs ${B.back.n}枚）`;
+  const bigBack=!cbR&&B&&B.back.n-A.back.n>=2;if(bigBack) reasons.push(backTxt());if(B&&A.opMob<B.opMob) reasons.push(`相手の打てる場所が少なくなる（${A.opMob}か所 vs ${B.opMob}か所）`);
+  if(B&&A.open<B.open) reasons.push(`返す石のまわりの空きが少ない静かな手（開放度 ${A.open} vs ${B.open}）`);if(B&&!cbR&&!bigBack&&A.back.n===0&&B.back.n>0) reasons.push(backTxt());if(B&&A.stab>B.stab) reasons.push(`確定石が増える（+${A.stab}）`);if(B&&B.x) reasons.push(`${sqName(other)} はX打ちで隅を渡しやすい`);if(B&&B.c&&!A.c) reasons.push(`${sqName(other)} はC打ちで隅のまわりが危ない`);
   if(A.odd===true&&B&&B.odd===false) reasons.push('奇数の空きに打つ（偶数理論）');if(B&&A.f<B.f&&!reasons.length) reasons.push('返す石が少なく、相手に手を与えにくい');
   const BP=bookPoints(n.b,n.me,best,other);const diff=B?(vs[best]-vs[other])/100:0;
   const E=n.b.filter(v=>!v).length;const ph=E>=44?'序盤':E>=20?'中盤':'終盤';const mA=movesOf(n.b,n.me).length,mB=movesOf(n.b,-n.me).length;const opp=new Set(movesOf(n.b,-n.me));const mut=movesOf(n.b,n.me).filter(x=>opp.has(x)).length;
@@ -5457,7 +5478,7 @@ function explSheet(){const n=node();const D=explData(n);if(!D){toast(isOver(n)?'
     <div class="sect">💡 なぜ ${sqName(best)}？</div>${why.length?`<ul class="exl">${why.map(r=>`<li>${r}</li>`).join('')}</ul>`:'<p class="st">上の「👉」がいちばんの理由です。ほかは深い読みで差がつく部分です。</p>'}
     ${bad.length&&B?`<div class="sect">⚠️ ${sqName(other)} の気になる点</div><ul class="exl">${bad.map(r=>`<li>${r}</li>`).join('')}</ul>`:''}
     ${exLinkHTML(L)}
-    <details class="adv"><summary>📊 数字で比べる（${sqName(best)} ${fmt2(vs[best])}${B?` / ${sqName(other)} ${fmt2(vs[other])}`:''}）</summary><table class="stt"><tr><th></th><th>${sqName(best)}</th>${B?`<th>${sqName(other)}</th>`:''}</tr>${row('返す石',A.f,B&&B.f)}${row('相手の打てる場所',A.opMob,B&&B.opMob)}${row('自分の次の打てる場所',A.myMob,B&&B.myMob)}${row('開放度',A.open,B&&B.open)}${row('確定石の増減',(A.stab>0?'+':'')+A.stab,B&&((B.stab>0?'+':'')+B.stab))}${row('隅',yn(A.corner),B&&yn(B.corner))}${row('X打ち / C打ち',A.x?'X':A.c?'C':'—',B&&(B.x?'X':B.c?'C':'—'))}</table></details>
+    <details class="adv"><summary>📊 数字で比べる（${sqName(best)} ${fmt2(vs[best])}${B?` / ${sqName(other)} ${fmt2(vs[other])}`:''}）</summary><table class="stt"><tr><th></th><th>${sqName(best)}</th>${B?`<th>${sqName(other)}</th>`:''}</tr>${row('返す石',A.f,B&&B.f)}${row('相手の打てる場所',A.opMob,B&&B.opMob)}${row('自分の次の打てる場所',A.myMob,B&&B.myMob)}${row('開放度',A.open,B&&B.open)}${row('中央側に残る自分の手',A.cen.length+'か所',B&&(B.cen.length+'か所'))}${row('綺麗な返し戻し',A.cb?sqName(A.cb.sq)+'（開'+A.cb.open+'）':'なし',B&&(B.cb?sqName(B.cb.sq)+'（開'+B.cb.open+'）':'なし'))}${row('確定石の増減',(A.stab>0?'+':'')+A.stab,B&&((B.stab>0?'+':'')+B.stab))}${row('隅',yn(A.corner),B&&yn(B.corner))}${row('X打ち / C打ち',A.x?'X':A.c?'C':'—',B&&(B.x?'X':B.c?'C':'—'))}</table></details>
     <p class="st" style="font-size:11.5px">理由は形から見た目安です。評価値はAIの読みの結果です。</p><div class="row">${B?'<button class="btn" id="exCmp">🪞 読み筋を並べる</button>':''}<button class="btn" id="exDoc">📖 手筋ずかん</button><button class="btn" data-x>閉じる</button></div>`);
   exBind($id('sb'));$id('exDoc').onclick=()=>openTesujiDoc(L.map(x=>x[1]));const cp=$id('exCmp');if(cp) cp.onclick=()=>pvCompare(n,best,other);}
 $id('explBtn').onclick=explSheet;
@@ -8111,5 +8132,5 @@ if(!restored) newGame(); else settle();
 libInit();
 loadEval();
 </script>
-<style>.knupd{position:fixed;left:12px;right:12px;bottom:calc(var(--tbh,0px) + 16px + env(safe-area-inset-bottom));z-index:60;display:flex;align-items:center;gap:10px;padding:10px 12px 10px 16px;border-radius:16px;background:#24443a;color:#fff;font-size:14px;box-shadow:0 6px 24px rgba(0,0,0,.25)}.knupd span{flex:1}.knupd button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:7px 14px;background:#27a77c;color:#fff}.knupd i{font-style:normal;padding:4px 6px;opacity:.7}</style><script>(function(){const KN_BUILD="a6344ab9d848";let shown=false,busy=false;async function chk(){if(shown||busy||!navigator.onLine)return;busy=true;try{const r=await fetch("./?u="+Date.now(),{cache:"no-store"});if(r.ok){const t=await r.text();const m=/KN_BUILD="([0-9a-f]{12})"/.exec(t);if(m&&m[1]!==KN_BUILD)show();}}catch(e){}busy=false;}function show(){shown=true;const d=document.createElement("div");d.className="knupd";d.innerHTML="<span>✨ 新しいバージョンがあります</span><button>更新する</button><i>✕</i>";d.querySelector("button").onclick=()=>{location.replace("./?v="+Date.now());};d.querySelector("i").onclick=()=>d.remove();document.body.appendChild(d);}setTimeout(chk,8000);setInterval(chk,30*60*1000);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")setTimeout(chk,1500);});})();</script></body>
+<style>.knupd{position:fixed;left:12px;right:12px;bottom:calc(var(--tbh,0px) + 16px + env(safe-area-inset-bottom));z-index:60;display:flex;align-items:center;gap:10px;padding:10px 12px 10px 16px;border-radius:16px;background:#24443a;color:#fff;font-size:14px;box-shadow:0 6px 24px rgba(0,0,0,.25)}.knupd span{flex:1}.knupd button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:7px 14px;background:#27a77c;color:#fff}.knupd i{font-style:normal;padding:4px 6px;opacity:.7}</style><script>(function(){const KN_BUILD="2dd02763196d";let shown=false,busy=false;async function chk(){if(shown||busy||!navigator.onLine)return;busy=true;try{const r=await fetch("./?u="+Date.now(),{cache:"no-store"});if(r.ok){const t=await r.text();const m=/KN_BUILD="([0-9a-f]{12})"/.exec(t);if(m&&m[1]!==KN_BUILD)show();}}catch(e){}busy=false;}function show(){shown=true;const d=document.createElement("div");d.className="knupd";d.innerHTML="<span>✨ 新しいバージョンがあります</span><button>更新する</button><i>✕</i>";d.querySelector("button").onclick=()=>{location.replace("./?v="+Date.now());};d.querySelector("i").onclick=()=>d.remove();document.body.appendChild(d);}setTimeout(chk,8000);setInterval(chk,30*60*1000);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")setTimeout(chk,1500);});})();</script></body>
 </html>
