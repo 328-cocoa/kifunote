@@ -6836,11 +6836,34 @@ function skQuizStart(){let b=null,dis=1;const G=typeof LIB!=='undefined'?LIB.gam
 // ---- 🪞 最善手とほかの手の読み筋を並べて見る ----
 function pvLine(b,me,m0,pv,k){let x=b.slice(),p=me;const seq=pv&&pv[0]===m0?pv:[m0,...(pv||[])];const t=[];let last=-1;
   for(const m of seq.slice(0,k)){let f=flipsOf(x,m,p);if(!f.length){p=-p;f=flipsOf(x,m,p);if(!f.length) break;}x=applyMove(x,m,p);t.push((p===1?'●':'○')+sqName(m));last=m;p=-p;}return {b:x,t:t.join(' '),last,n:t.length};}
-function pvCompare(n,a,c,k){k=k||6;const vs=valsOf(n);const A=pvLine(n.b,n.me,a,n.pv&&n.pv[a],k),C=pvLine(n.b,n.me,c,n.pv&&n.pv[c],k);
-  const col=(m,L)=>`<div class="pvc"><b>${sqName(m)}</b> <span class="n">${fmt2(vs[m])}</span>${miniBoard(L.b,L.last)}<p class="st n" style="font-size:12px">${L.t||'読み筋なし'}</p></div>`;
-  openSheet(`<h2>🪞 読み筋を並べて見る</h2><p class="st" style="margin-top:-4px">${plyNo(S.cur)}手目から、それぞれ ${k}手先まで進めた局面</p><div class="seg" id="pvK">${[2,4,6,8,10].map(x=>`<button data-k="${x}" class="${x===k?'on':''}">${x}手</button>`).join('')}</div><div class="pvcmp">${col(a,A)}${col(c,C)}</div>
-    <p class="st" style="font-size:12px">読み筋はAIの読みの結果です（ほかの手の読み筋は浅いことがあります）。</p><div class="row"><button class="btn" id="pvBack">← 解説に戻る</button><button class="btn" data-x>閉じる</button></div>`);
-  document.querySelectorAll('#pvK [data-k]').forEach(b=>b.onclick=()=>pvCompare(n,a,c,+b.dataset.k));$id('pvBack').onclick=explSheet;}
+// 読み筋が短いとき（book の局面では読み筋がない）は、book → AIの順で最善を足して、10手ぶんまで伸ばす
+async function pvExtend(b,me,m0,pv,K){let x=b.slice(),p=me;const seq=[];const src=[];
+  const play=m=>{if(m<0||x[m]) return false;let f=flipsOf(x,m,p);if(!f.length){p=-p;f=flipsOf(x,m,p);if(!f.length){p=-p;return false;}}x=applyMove(x,m,p);seq.push(m);p=-p;return true;};
+  for(const m of (pv&&pv[0]===m0?pv:[m0,...(pv||[])])){if(seq.length>=K||!play(m)) break;src.push('ai');}
+  let guard=0;while(seq.length<K&&guard++<K+4){
+    if(!movesOf(x,p).length){if(!movesOf(x,-p).length) break;p=-p;}
+    let mv=-1,more=[];
+    if(cfg.bookUse==='on'&&bookList.length){try{const bk=await bookMovesAsync(mkNode(x.slice(),p,null));if(bk){let bv=-1e9;for(const k in bk) if(bk[k].v>bv){bv=bk[k].v;mv=+k;}}}catch(e){}}
+    const fromBk=mv>=0;
+    if(!fromBk){const nd=mkNode(x.slice(),p,null);try{await (prChain=prChain.then(()=>request(nd,IOS?500:400,400,{noLevel:true,keep:true,engines:prEngines(),exactLimit:0})));}catch(e){}
+      let bv=-1e9;for(const k in nd.vals) if(nd.vals[k]>bv){bv=nd.vals[k];mv=+k;}if(mv>=0&&nd.pv[mv]) more=nd.pv[mv].slice(nd.pv[mv][0]===mv?1:0);}
+    if(mv<0||!play(mv)) break;src.push(fromBk?'bk':'ai');
+    for(const m of more){if(seq.length>=K||!play(m)) break;src.push('ai');}}
+  return {seq,src};}
+function pvCompare(n,a,c,k){k=k||6;const vs=valsOf(n);const X=n._pvx||(n._pvx={});
+  const line=m=>X[m]&&X[m].seq?{pv:X[m].seq,src:X[m].src}:{pv:n.pv&&n.pv[m],src:null};
+  const LA=line(a),LC=line(c);const A=pvLine(n.b,n.me,a,LA.pv,k),C=pvLine(n.b,n.me,c,LC.pv,k);
+  const busy=[a,c].some(m=>X[m]&&!X[m].seq);
+  const col=(m,L,s)=>`<div class="pvc"><b>${sqName(m)}</b> <span class="n">${vs[m]!==undefined?fmt2(vs[m]):'—'}</span>${miniBoard(L.b,L.last)}<p class="st n" style="font-size:12px">${L.t||'読み筋なし'}${L.n<k&&!busy&&X[m]&&X[m].seq?`<br><small>（${L.n}手で終わり）</small>`:''}${s&&s.slice(0,L.n).includes('bk')?'<br><small>📖 book の進行を含みます</small>':''}</p></div>`;
+  openSheet(`<h2>🪞 読み筋を並べて見る</h2><p class="st" style="margin-top:-4px">${plyNo(S.cur)}手目から、それぞれ ${k}手先まで進めた局面</p><div class="seg" id="pvK">${[2,4,6,8,10].map(x=>`<button data-k="${x}" class="${x===k?'on':''}">${x}手</button>`).join('')}</div>${busy?'<p class="st" style="font-size:12px"><span class="pulse"></span> 読み筋を伸ばしています…</p>':''}<div class="pvcmp" id="pvCmpBox">${col(a,A,LA.src)}${col(c,C,LC.src)}</div>
+    <p class="st" style="font-size:12px">読み筋はAIの読み（book の局面では book の最善）をつないだものです。相手の手もAIの予想です。</p><div class="row"><button class="btn" id="pvBack">← 解説に戻る</button><button class="btn" data-x>閉じる</button></div>`);
+  {const bx=$id('pvCmpBox');bx._n=n;bx._a=a;bx._c=c;bx._k=k;}
+  document.querySelectorAll('#pvK [data-k]').forEach(b=>b.onclick=()=>pvCompare(n,a,c,+b.dataset.k));$id('pvBack').onclick=explSheet;
+  // まだ伸ばしていない手は、10手ぶんまで伸ばしてから描き直す（いちど伸ばせば手数を切り替えても再計算しない）
+  const need=[a,c].filter(m=>!X[m]);if(!need.length) return;
+  for(const m of need) X[m]={};
+  Promise.all(need.map(async m=>{const nb=n.pv&&n.pv[m];try{X[m]=await pvExtend(n.b,n.me,m,nb,10);}catch(e){X[m]={seq:(nb&&nb.length?nb:[m]),src:null};}}))
+    .then(()=>{const bx=$id('pvCmpBox');if(bx&&bx._n===n&&bx._a===a&&bx._c===c) pvCompare(n,a,c,bx._k);});}
 const QUADOF=s=>((s>>3)>=4?2:0)+((s&7)>=4?1:0);
 // ---- ⏱️ タイムアタック（1問30秒） ----
 function prTimerStop(){clearInterval(PR.tmr);PR.tmr=0;}
