@@ -972,6 +972,7 @@ html[data-graph=off] #gDock,html[data-graph=off] .h2t:has(#gtt),html[data-graph=
 .anspd button{display:flex;flex-direction:column;align-items:center;gap:0;line-height:1.2;padding:6px 0}.anspd button small{font-size:11.5px;opacity:.85}
 .anaNum{display:flex;flex-wrap:wrap;gap:4px 14px;margin-bottom:2px}.anaNum b{font-size:18px}
 .ancks{display:flex;flex-direction:column;gap:10px;margin:8px 0 14px}.anck{align-items:flex-start!important}.anck span{display:flex;flex-direction:column}.anck small{font-size:11.5px;color:var(--mu)}
+.rpl{margin-top:6px;padding-top:6px;border-top:1px dashed var(--ln)}
 .anaInfo{background:var(--s2);border-radius:14px;padding:10px 14px;margin:6px 0 10px;font-size:14px;line-height:1.6}.anaInfo p{margin:0}.anaInfo small{color:var(--mu);font-size:12px}
 .sc-cks{display:flex;flex-wrap:wrap;gap:8px 14px;margin:6px 0 12px}.sc-ck{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--tx)}
 /* 縦向きスマホ：手送りは「盤 → Lv・ボタン → 手送り → グラフ」の位置に置き、スクロールしても上に固定 */
@@ -1052,7 +1053,7 @@ html[data-graph=off] #gDock,html[data-graph=off] .h2t:has(#gtt),html[data-graph=
       <div class="aiCard hide" id="aiCard"></div>
       <button class="tsjL hide" id="tsjL"></button>
       <div class="qchips"><button class="chip" id="pvAnim">▶ 読み筋を再生</button><button class="chip" id="explBtn">🗣️ AIの解説</button><button class="chip" id="docChip">📖 手筋ずかん</button><button class="chip pri" id="toolsBtn">🧰 ツール</button></div>
-      <div class="cmprow hide" id="toolStore"><button class="lk" id="novBtn">🔭 新手探し</button> <button class="lk" id="ifBtn">🎮 ここからAIと対局</button> <button class="lk" id="parBtn">🧮 偶数理論</button> <button class="lk" id="myqBtn">🧩 問題にする</button> <button class="lk" id="openBtn">🔓 開放度</button> <button class="lk" id="replyBtn">↩️ 相手の返し</button> <button class="lk" id="thermoBtn">🌡️ 温度計</button> <button class="lk" id="opwBtn">⚠️ 要注意定石の警告</button> <button class="lk" id="cmpPosBtn">🪞 局面を比べる</button> <button class="lk" id="timeBtn">⏱️ 考えた時間</button> <button class="lk" id="redoBtn">🔄 打ち直し</button> <button class="lk" id="repBtn">🖼️ レポート</button> <button class="lk" id="posSearch">🔍 同じ局面を探す</button> <button class="lk" id="bmBtn">📌 局面メモ帳</button> <button class="lk" id="varBtn">🌳 変化の木</button>  <button class="lk" id="confBtn">🎨 評価値の信頼度の色</button> <button class="lk" id="lineCmpBtn">📐 実戦と最善の手順</button> <button class="lk" id="annImgBtn">🖼️ 注釈つき盤面画像</button> <button class="lk" id="shareKBtn">📤 棋譜をテキストで共有</button> <button class="lk" id="fastAnaBtn">⚡ 速い解析</button></div>
+      <div class="cmprow hide" id="toolStore"><button class="lk" id="novBtn">🔭 新手探し</button> <button class="lk" id="ifBtn">🎮 ここからAIと対局</button> <button class="lk" id="parBtn">🧮 偶数理論</button> <button class="lk" id="myqBtn">🧩 問題にする</button> <button class="lk" id="openBtn">🔓 開放度</button> <button class="lk" id="replyBtn">↩️ 最善手のその先</button> <button class="lk" id="thermoBtn">🌡️ 温度計</button> <button class="lk" id="opwBtn">⚠️ 要注意定石の警告</button> <button class="lk" id="cmpPosBtn">🪞 局面を比べる</button> <button class="lk" id="timeBtn">⏱️ 考えた時間</button> <button class="lk" id="redoBtn">🔄 打ち直し</button> <button class="lk" id="repBtn">🖼️ レポート</button> <button class="lk" id="posSearch">🔍 同じ局面を探す</button> <button class="lk" id="bmBtn">📌 局面メモ帳</button> <button class="lk" id="varBtn">🌳 変化の木</button>  <button class="lk" id="confBtn">🎨 評価値の信頼度の色</button> <button class="lk" id="lineCmpBtn">📐 実戦と最善の手順</button> <button class="lk" id="annImgBtn">🖼️ 注釈つき盤面画像</button> <button class="lk" id="shareKBtn">📤 棋譜をテキストで共有</button> <button class="lk" id="fastAnaBtn">⚡ 速い解析</button></div>
       <div class="bkc hide" id="bkCount"></div>
       <div class="lastc hide" id="lastCard"></div>
     </div>
@@ -5351,8 +5352,11 @@ function cellExtra(n,legal){const op=cfg.openv==='on',h3=S.hint3&&S.hint3.node==
   return sq=>{if(!legal.has(sq)) return null;let c='',h='';if(h3&&h3.has(sq)) c+=' cand';if(op) h+=`<span class="opn">${openness(n.b,sq,n.me)}</span>`;return c||h?[c,h]:null;};}
 function sidePanels(n){
   {const tb=$id('opWarnBox');if(tb){let h='';if(cfg.mode!=='play'&&cfg.opwarn!=='off'&&OPWARN&&OPWARN.size!==undefined){try{const o=openingName(S.cur);const m=o?OPWARN.get(o):null;if(m&&m.g>=8&&m.n/m.g>=0.3) h=`⚠️ 「${escH(o)}」は、自分の対局の ${Math.round(m.n/m.g*100)}%（${m.g}局中${m.n}局）で、20手目までに2石以上損している定石です`;}catch(e){}}if(tb._h!==h){tb._h=h;tb.innerHTML=h;tb.classList.toggle('hide',!h);}}}
-  // ↩️ 相手の最善の返し
-  const rb=$id('replyBox');if(rb){const on=cfg.reply==='on'&&n.mv>=0&&!isOver(n);let h='';if(on){const b=bestOf(n);h=b?`↩️ ${sqName(n.mv)} への相手（${n.me===1?'●':'○'}）の最善の返しは <b class="n">${sqName(b.sq)}</b>（相手から見て ${fmt2(b.v)}）`:'↩️ 相手の返しを読んでいます…';}
+  // ↩️ 最善手のその先：最善手（同じ評価の手が複数あればぜんぶ）を打ったあとの相手の返しと、返し戻されるか
+  const rb=$id('replyBox');if(rb){const on=cfg.reply==='on'&&!isOver(n)&&!hideEv();let h='';if(on){const b=bestOf(n);
+    if(!b) h='↩️ 最善手を読んでいます…';else{const vs=valsOf(n);const ties=movesOf(n.b,n.me).filter(m=>vs[m]!==undefined&&Math.abs(vs[m]-b.v)<0.5).sort((x,y)=>x===b.sq?-1:y===b.sq?1:x-y);
+      const L=ties.slice(0,4).map(sq=>replyLine(n,sq));const more=ties.length>4?`<br><small>ほかに ${ties.slice(4).map(sqName).join('・')} も同じ評価</small>`:'';
+      h=(ties.length>1?`↩️ 最善が <b>${ties.length}つ</b>（${fmt2(b.v)}）あります`:'↩️ ')+(ties.length>1?L.map(x=>`<div class="rpl">${x}</div>`).join(''):L[0])+more;}}
     if(rb._h!==h){rb._h=h;rb.innerHTML=h;rb.classList.toggle('hide',!h);}}
   // 🌡️ 形勢の温度計
   const th=$id('thermo');if(th){const on=cfg.thermo==='on';th.classList.toggle('hide',!on);if(on){const v=blackEval(S.cur);const bar=$id('thermoBar'),tx=$id('thermoTx');
@@ -5365,7 +5369,7 @@ function sidePanels(n){
     if(at._h!==h){at._h=h;at.innerHTML=h;at.classList.toggle('hide',!h);}}}
 const tgl=(k,id,msg)=>{const b=$id(id);const sync=()=>b.classList.toggle('on',cfg[k]==='on');sync();b.onclick=()=>{cfg[k]=cfg[k]==='on'?'off':'on';saveCfg();sync();$id('board')&&render();if(cfg[k]==='on'&&msg) toast(msg,3500);};};
 tgl('openv','openBtn','🔓 合法手の右下の数字が開放度。小さいほど相手に打つ場所を与えにくい静かな手です');
-tgl('reply','replyBtn','↩️ 打った手に対する、相手のいちばん良い返しを盤の下に出します');
+tgl('reply','replyBtn','↩️ 最善手を打ったあと、相手がどう返してくるか（読み筋の次の手）と、返し戻されるかを盤の下に出します');
 tgl('thermo','thermoBtn','🌡️ 形勢を「互角・有利・優勢」のように盤の下に出します');
 tgl('opwarn','opwBtn','⚠️ 自分が損しやすい定石に入ったとき、盤の下に警告を出します');
 cfg.pvArrow='off'; // 読み筋の矢印は廃止
@@ -5432,6 +5436,25 @@ function bookPoints(b,me,best,other){const P=[],N=[];let E=0;for(const v of b) i
   // 局面のタイプ
   if(E>=16&&E<=48){const mA=movesOf(b,me).length,mB=movesOf(b,-me).length;if(Math.min(mA,mB)<=4) P.push(`どちらかの打てる場所が少ない「手数志向」の局面。形よりも、打てる手の数を確保することを優先します`);}
   return {P,N};}
+// 終盤（空き10以下）の小さな完全読み：手番 me から見た最終石差
+function miniSolve(b,me,a,bt,passed){const ms=movesOf(b,me);if(!ms.length){if(passed){let d=0;for(const v of b) d+=v*me;return d;}return -miniSolve(b,-me,-bt,-a,true);}
+  let best=-99;for(const m of ms){const v=-miniSolve(applyMove(b,m,me),-me,-bt,-a,false);if(v>best) best=v;if(v>a) a=v;if(a>=bt) break;}return best;}
+function miniBestReply(nb,op){if(emptiesOf(nb)>10) return -1;let bs=-1,bv=-99;for(const r of movesOf(nb,op)){const v=-miniSolve(applyMove(nb,r,op),-op,-99,99,false);if(v>bv){bv=v;bs=r;}}return bs;}
+// ↩️ 最善手のその先：1手ぶんの説明（相手の返し＝読み筋の次の手、なければ book から）
+function replyLine(n,sq){const me=n.me,op=me===1?'○':'●',pv=(n.pv&&n.pv[sq])||[];const nb=applyMove(n.b,sq,me);const oppCan=movesOf(nb,-me).length>0;
+  let r=oppCan&&pv.length>1&&pv[1]>=0&&!nb[pv[1]]&&flipsOf(nb,pv[1],-me).length?pv[1]:-1,fromBk=false;
+  if(r<0&&oppCan&&emptiesOf(nb)<=10){const rp=n._rq||(n._rq={});if(rp[sq]===undefined) rp[sq]=miniBestReply(nb,-me);r=rp[sq];}
+  if(r<0&&oppCan&&cfg.bookUse==='on'&&bookList.length){const rp=n._rp||(n._rp={});
+    if(rp[sq]===undefined){rp[sq]=-3;const tmp={b:nb,me:-me,vals:{},depths:{},exact:{},pv:{}};
+      bookMovesAsync(tmp).then(bk=>{let bs=-2;if(bk) for(const k in bk) if(bs<0||bk[k].v>bk[bs].v) bs=+k;rp[sq]=bs;if(n===node()) render();}).catch(()=>{rp[sq]=-2;});}
+    else if(rp[sq]>=0){r=rp[sq];fromBk=true;}}
+  const ch=new Set([sq,...flipsOf(n.b,sq,me)]);const cb=cleanBack(n.b,sq,me);
+  let t=`<b class="n">${sqName(sq)}</b> のあと、相手（${op}）の返しは `+(!oppCan?'なし（パス）':r>=0?`<b class="n">${sqName(r)}</b>${fromBk?'（book）':''}`:'（読み中）');
+  if(r>=0){const back=flipsOf(nb,r,-me).filter(x=>ch.has(x));const rest=pv.slice(2,5).filter(x=>x>=0).map(sqName);
+    t+=back.length?`。${sqName(sq)} で動いた石のうち ${back.map(sqName).join('・')} を返し戻してくる`:`。${sqName(sq)} で動いた石は返し戻さない手`;
+    if(rest.length&&!fromBk) t+=`<br><small>読み筋 ${[sq,r].map(sqName).join(' → ')} → ${rest.join(' → ')}</small>`;}
+  if(oppCan) t+=`<br><small>${cb?`💡 返し戻すなら最も静かなのは ${sqName(cb.sq)}（開放度${cb.open}）`:`💡 ${sqName(sq)} で返した石は、1手でぜんぶは返し戻せません`}</small>`;
+  return t;}
 // 中央側に残せる手：打ったあと（もう一度自分の番だとして）中央側＝内側6×6（X打ちのマスを除く）で打てる手
 const CEN6=(()=>{const S=new Set();for(let r=1;r<=6;r++) for(let c=1;c<=6;c++){const i=r*8+c;if(i!==9&&i!==14&&i!==49&&i!==54) S.add(i);}return S;})();
 function centerLeft(b,m,me){const nb=applyMove(b,m,me);return movesOf(nb,me).filter(x=>CEN6.has(x));}
@@ -8132,5 +8155,5 @@ if(!restored) newGame(); else settle();
 libInit();
 loadEval();
 </script>
-<style>.knupd{position:fixed;left:12px;right:12px;bottom:calc(var(--tbh,0px) + 16px + env(safe-area-inset-bottom));z-index:60;display:flex;align-items:center;gap:10px;padding:10px 12px 10px 16px;border-radius:16px;background:#24443a;color:#fff;font-size:14px;box-shadow:0 6px 24px rgba(0,0,0,.25)}.knupd span{flex:1}.knupd button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:7px 14px;background:#27a77c;color:#fff}.knupd i{font-style:normal;padding:4px 6px;opacity:.7}</style><script>(function(){const KN_BUILD="2dd02763196d";let shown=false,busy=false;async function chk(){if(shown||busy||!navigator.onLine)return;busy=true;try{const r=await fetch("./?u="+Date.now(),{cache:"no-store"});if(r.ok){const t=await r.text();const m=/KN_BUILD="([0-9a-f]{12})"/.exec(t);if(m&&m[1]!==KN_BUILD)show();}}catch(e){}busy=false;}function show(){shown=true;const d=document.createElement("div");d.className="knupd";d.innerHTML="<span>✨ 新しいバージョンがあります</span><button>更新する</button><i>✕</i>";d.querySelector("button").onclick=()=>{location.replace("./?v="+Date.now());};d.querySelector("i").onclick=()=>d.remove();document.body.appendChild(d);}setTimeout(chk,8000);setInterval(chk,30*60*1000);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")setTimeout(chk,1500);});})();</script></body>
+<style>.knupd{position:fixed;left:12px;right:12px;bottom:calc(var(--tbh,0px) + 16px + env(safe-area-inset-bottom));z-index:60;display:flex;align-items:center;gap:10px;padding:10px 12px 10px 16px;border-radius:16px;background:#24443a;color:#fff;font-size:14px;box-shadow:0 6px 24px rgba(0,0,0,.25)}.knupd span{flex:1}.knupd button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:7px 14px;background:#27a77c;color:#fff}.knupd i{font-style:normal;padding:4px 6px;opacity:.7}</style><script>(function(){const KN_BUILD="fb9c11f8f991";let shown=false,busy=false;async function chk(){if(shown||busy||!navigator.onLine)return;busy=true;try{const r=await fetch("./?u="+Date.now(),{cache:"no-store"});if(r.ok){const t=await r.text();const m=/KN_BUILD="([0-9a-f]{12})"/.exec(t);if(m&&m[1]!==KN_BUILD)show();}}catch(e){}busy=false;}function show(){shown=true;const d=document.createElement("div");d.className="knupd";d.innerHTML="<span>✨ 新しいバージョンがあります</span><button>更新する</button><i>✕</i>";d.querySelector("button").onclick=()=>{location.replace("./?v="+Date.now());};d.querySelector("i").onclick=()=>d.remove();document.body.appendChild(d);}setTimeout(chk,8000);setInterval(chk,30*60*1000);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")setTimeout(chk,1500);});})();</script></body>
 </html>
