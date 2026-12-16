@@ -5350,6 +5350,12 @@ function clockTick(){const n=node();const on=cfg.mode==='play'&&cfg.pclock!=='0'
   if(cfg.pclockAI==='on'&&CLK.aiLeft<=0&&!CLK.flag){CLK.flag=true;clearTimeout(aiTimer);stopThinking();const pm=aiRecord(1);stopPlay(true);render();openSheet(`<h2>⌛ AIの時間切れ</h2><p class="res2 ok">あなたの勝ち！🎉</p>${pm?`<p class="chmsg">${pm}</p>`:''}<div class="row"><button class="btn" data-x>閉じる</button></div>`);return;}
   if(CLK.left<=0&&!CLK.flag){CLK.flag=true;stopThinking&&stopThinking();clearTimeout(aiTimer);const pm=aiRecord(-1);stopPlay(true);render();
     openSheet(`<h2>⌛ 時間切れ</h2><p class="res2 ng">時間切れ負け…</p>${pm?`<p class="chmsg">${pm}</p>`:''}<p class="note">ここまでの棋譜は残っています。解析してどこで時間を使ったか振り返ろう。</p><div class="row"><button class="btn" data-x>閉じる</button></div>`);}}
+// ---- 盤の対称：局面（と手番）を変えない回転・反転で移り合う手は「同じ手」としてまとめる ----
+const SYM8=[(r,c)=>[r,c],(r,c)=>[c,r],(r,c)=>[7-c,7-r],(r,c)=>[7-r,7-c],(r,c)=>[r,7-c],(r,c)=>[7-r,c],(r,c)=>[c,7-r],(r,c)=>[7-c,r]].map(f=>{const t=new Int8Array(64);for(let s=0;s<64;s++){const [r,c]=f(s>>3,s&7);t[s]=r*8+c;}return t;});
+function symOf(b){return SYM8.filter((t,i)=>i===0||b.every((v,s)=>b[t[s]]===v));}
+// moves を対称で同じ手のグループに分ける（順番は moves の順を保つ）。代表は f5（慣例の初手）があればそれ、なければ先頭
+function symGroups(b,moves){const T=symOf(b),G=[],seen=new Map();for(const m of moves){let g=null;for(const t of T){const k=seen.get(t[m]);if(k!==undefined){g=k;break;}}if(g===null){g=G.length;G.push([]);}G[g].push(m);seen.set(m,g);}
+  return G.map(ms=>{const rep=ms.includes(37)?37:ms[0];return {rep,ms:[rep,...ms.filter(x=>x!==rep)]};});}
 // ---- 開放度（その手で返す石のまわりの空きマスの数。小さいほど静かな手） ----
 function openness(b,m,me){const f=flipsOf(b,m,me);const nb=applyMove(b,m,me);const seen=new Set();for(const s of f){const r=s>>3,c=s&7;for(let dr=-1;dr<=1;dr++) for(let dc=-1;dc<=1;dc++){if(!dr&&!dc) continue;const rr=r+dr,cc=c+dc;if(rr<0||rr>7||cc<0||cc>7) continue;const y=rr*8+cc;if(!nb[y]) seen.add(y);}}return seen.size;}
 function cellExtra(n,legal){const op=cfg.openv==='on',h3=S.hint3&&S.hint3.node===n?S.hint3.set:null;if(!op&&!h3) return null;
@@ -5359,8 +5365,10 @@ function sidePanels(n){
   // ↩️ 最善手のその先：最善手（同じ評価の手が複数あればぜんぶ）を打ったあとの相手の返しと、返し戻されるか
   const rb=$id('replyBox');if(rb){const on=cfg.reply==='on'&&!isOver(n)&&!hideEv();let h='';if(on){const b=bestOf(n);
     if(!b) h='↩️ 最善手を読んでいます…';else{const vs=valsOf(n);const ties=movesOf(n.b,n.me).filter(m=>vs[m]!==undefined&&Math.abs(vs[m]-b.v)<0.5).sort((x,y)=>x===b.sq?-1:y===b.sq?1:x-y);
-      const L=ties.slice(0,4).map(sq=>replyLine(n,sq));const more=ties.length>4?`<br><small>ほかに ${ties.slice(4).map(sqName).join('・')} も同じ評価</small>`:'';
-      h=(ties.length>1?`↩️ 最善が <b>${ties.length}つ</b>（${fmt2(b.v)}）あります`:'↩️ ')+(ties.length>1?L.map(x=>`<div class="rpl">${x}</div>`).join(''):L[0])+more;}}
+      const G=symGroups(n.b,ties),same=g=>g.ms.length>1?`<br><small>🪞 ${g.ms.slice(1).map(sqName).join('・')} も盤の対称で同じ手</small>`:'';
+      const L=G.slice(0,4).map(g=>replyLine(n,g.rep)+same(g));const more=G.length>4?`<br><small>ほかに ${G.slice(4).map(g=>sqName(g.rep)).join('・')} も同じ評価</small>`:'';
+      if(G.length===1&&ties.length>1) h=`↩️ ${ties.map(sqName).join('・')} は盤の対称で<b>どれも同じ手</b>（${fmt2(b.v)}）。${G[0].rep===37?'慣例どおり ':''}<b class="n">${sqName(G[0].rep)}</b> で見ると…<div class="rpl">${replyLine(n,G[0].rep)}</div>`;
+      else h=(G.length>1?`↩️ 最善が <b>${G.length}通り</b>（${fmt2(b.v)}）あります`:'↩️ ')+(G.length>1?L.map(x=>`<div class="rpl">${x}</div>`).join(''):L[0])+more;}}
     if(rb._h!==h){rb._h=h;rb.innerHTML=h;rb.classList.toggle('hide',!h);}}
   // 🌡️ 形勢の温度計
   const th=$id('thermo');if(th){const on=cfg.thermo==='on';th.classList.toggle('hide',!on);if(on){const v=blackEval(S.cur);const bar=$id('thermoBar'),tx=$id('thermoTx');
@@ -5494,11 +5502,11 @@ function explData(n){if(!n||isOver(n)) return null;const vs=valsOf(n);if(!vs) re
   const E=n.b.filter(v=>!v).length;const ph=E>=44?'序盤':E>=20?'中盤':'終盤';const mA=movesOf(n.b,n.me).length,mB=movesOf(n.b,-n.me).length;const opp=new Set(movesOf(n.b,-n.me));const mut=movesOf(n.b,n.me).filter(x=>opp.has(x)).length;
   const kind=Math.min(mA,mB)<=4&&E>=16?'手数志向の局面':mut===0&&E>=16?'争点のない局面':'';
   // ひとことで
-  const tieNames=ties.map(m=>`<b>${sqName(m)}</b>`).join('・');
-  let head;if(ties.length>1&&(!real||realTie)) head=(realTie?`実戦の <b>${sqName(nx.mv)}</b> も最善。`:'')+`ここは ${tieNames} が同じ評価で最善（${fmt2(vs[best])}）${B?`。次の ${sqName(other)} とは${diff.toFixed(1)}石差`:''}`;
+  const TG=symGroups(n.b,ties),tieNames=TG.map(g=>`<b>${sqName(g.rep)}</b>`+(g.ms.length>1?`（${g.ms.slice(1).map(sqName).join('・')} も対称で同じ）`:'')).join('・');
+  let head;if(ties.length>1&&(!real||realTie)) head=(realTie?`実戦の <b>${sqName(nx.mv)}</b> も最善。`:'')+(TG.length===1?`${ties.map(m=>`<b>${sqName(m)}</b>`).join('・')} は盤の対称で<b>どれも同じ手</b>（${fmt2(vs[best])}）`:`ここは ${tieNames} が同じ評価で最善（${fmt2(vs[best])}）`)+(B?`。次の ${sqName(other)} とは${diff.toFixed(1)}石差`:'');
   else if(real&&diff>=2) head=`実戦の <b>${sqName(other)}</b> は約${diff.toFixed(1)}石の損。<b>${sqName(best)}</b> が最善でした`;else if(real&&diff>=0.5) head=`実戦の <b>${sqName(other)}</b> は少し損（${diff.toFixed(1)}石）。<b>${sqName(best)}</b> の方が良い手`;else if(real) head=`実戦の <b>${sqName(other)}</b> もほぼ互角の手（最善 ${sqName(best)} と ${diff.toFixed(1)}石差）`;else head=`ここは <b>${sqName(best)}</b> が最善（2番手 ${sqName(other)} と ${diff.toFixed(1)}石差）`;
-  const key=other==null&&ties.length>1?'打てる手がぜんぶ同じ評価。どれを選んでも大丈夫です':((real||ties.length>1)&&diff>=0.5&&BP.N[0])||BP.P[0]||reasons[0]||'細かい読みで差がつく局面です';
-    const tieF=ties.length>1?ties.map(m=>{const F=m===best?A:moveFacts(n.b,n.me,m);const c=F.cb;return {m,t:`<b>${sqName(m)}</b>：返す石${F.f}・相手の打てる場所${F.opMob}か所・開放度${F.open}・${c?`静かな返し戻し ${sqName(c.sq)}（開${c.open}）`:'1手では返し戻せない'}`};}):[];
+  const key=other==null&&ties.length>1?(TG.length===1?'盤が対称なので、どこに打っても同じ局面になります':'打てる手がぜんぶ同じ評価。どれを選んでも大丈夫です'):((real||ties.length>1)&&diff>=0.5&&BP.N[0])||BP.P[0]||reasons[0]||'細かい読みで差がつく局面です';
+    const tieF=TG.length>1?TG.map(g=>g.rep).map(m=>{const F=m===best?A:moveFacts(n.b,n.me,m);const c=F.cb;return {m,t:`<b>${sqName(m)}</b>：返す石${F.f}・相手の打てる場所${F.opMob}か所・開放度${F.open}・${c?`静かな返し戻し ${sqName(c.sq)}（開${c.open}）`:'1手では返し戻せない'}`};}):[];
   return {n,vs,best,other,real,A,B,reasons,BP,diff,E,ph,mA,mB,mut,kind,head,key,ties,tieF};}
 function explSheet(){const n=node();const D=explData(n);if(!D){toast(isOver(n)?'終局しています':'読み終わるまで少し待ってね',2500);return;}
   const {vs,best,other,real,A,B,reasons,BP,diff}=D;const row=(lab,fa,fb)=>`<tr><td>${lab}</td><td class="n">${fa}</td>${B?`<td class="n">${fb}</td>`:''}</tr>`;const yn=v=>v?'○':'—';
