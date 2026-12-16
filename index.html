@@ -969,6 +969,14 @@ html[data-graph=off] #gDock,html[data-graph=off] .h2t:has(#gtt),html[data-graph=
 
 .sc-pv{background:var(--s2);border-radius:18px;padding:10px;margin:8px 0 12px;text-align:center;min-height:120px}.sc-pv img{width:100%;max-width:420px;border-radius:12px;box-shadow:0 4px 14px rgba(0,0,0,.15)}.sc-pv img:not([src]){display:none}
 .sc-cks{display:flex;flex-wrap:wrap;gap:8px 14px;margin:6px 0 12px}.sc-ck{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--tx)}
+/* 縦向きスマホ：手送りは「盤 → Lv・ボタン → 手送り → グラフ」の位置に置き、スクロールしても上に固定 */
+@media (orientation:portrait) and (max-width:899px){
+  body[data-view=an] .ctl{position:relative!important;top:auto!important;bottom:auto!important;left:auto!important;right:auto!important;margin:8px calc(-1 * max(4vw,14px)) 0!important;padding:6px max(4vw,14px)!important;border:0!important;z-index:6}
+  body[data-view=an] .ctl.pin{position:fixed!important;top:var(--toph,64px)!important;left:0!important;right:0!important;margin:0!important}
+  .ctlph{display:none}body[data-view=an] .ctlph.on{display:block}
+  body[data-view=an] main{padding-bottom:calc(var(--tbh,0px) + 24px)!important}
+  body[data-view=an] .gdock{margin-top:6px}
+}
 </style>
 </head>
 <body>
@@ -3944,11 +3952,17 @@ function drawGraph(){if(cfg.graph==='off'){try{renderSwings();}catch(e){}return;
   renderSwings();
   if(gsv._h!==h){gsv.innerHTML=h;gsv._h=h;}gsv._x=px=>{const sw=cfg.gmode!=='loss'&&gsv._sw||[];for(const [xx,i] of sw) if(Math.abs(px-xx)<=11) return i;return Math.round((px-L)/(W-L-R)*span);};}
 new ResizeObserver(()=>drawGraph()).observe(gsv);
-// 縦向きスマホ: グラフ（見出し＋図）を盤の直下へ移動。横向き・広い画面では元のパネルへ戻す
+{const tp=document.querySelector('header.top');if(tp){const f=()=>document.documentElement.style.setProperty('--toph',tp.offsetHeight+'px');f();new ResizeObserver(f).observe(tp);}}
+// 手送りをスクロールしても上に固定（縦向きスマホ）：元の位置が見出しの下に隠れたら固定表示に切りかえ
+{const c=$id('ctrl'),ph=document.createElement('div');ph.className='ctlph';c.before(ph);const mq=matchMedia('(orientation:portrait) and (max-width:899px)');
+  const upd=()=>{const on=mq.matches&&document.body.dataset.view==='an'&&!c.classList.contains('hide');const ref=c.classList.contains('pin')?ph:c;const t=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--toph'))||64;
+    const pin=on&&ref.getBoundingClientRect().top<t;if(pin&&!c.classList.contains('pin')){ph.style.height=c.offsetHeight+8+'px';ph.classList.add('on');c.classList.add('pin');}else if(!pin&&c.classList.contains('pin')){c.classList.remove('pin');ph.classList.remove('on');}};
+  addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);new MutationObserver(upd).observe(document.body,{attributes:true,attributeFilter:['data-view']});new MutationObserver(upd).observe(c,{attributes:true,attributeFilter:['class']});}
+// 縦向きスマホ: グラフ（見出し＋図）を手送り（固定）の直下へ移動。横向き・広い画面では元のパネルへ戻す
 (function(){const fig=gsv.closest('.fig'),pn=fig&&fig.closest('.pn');if(!pn) return;const hd=pn.querySelector('.h2t'),home=pn;
   const dock=document.createElement('div');dock.className='pn gdock hide';dock.id='gDock';
   const mq=matchMedia('(orientation:portrait) and (max-width:899px)');
-  function place(){const bb=$id('boardbox');if(mq.matches){if(fig.parentNode!==dock){dock.append(hd,fig);bb.after(dock);}dock.classList.remove('hide');}
+  function place(){const bb=$id('boardbox');if(mq.matches){if(fig.parentNode!==dock||dock.previousElementSibling!==$id('ctrl')){if(fig.parentNode!==dock) dock.append(hd,fig);$id('ctrl').after(dock);}dock.classList.remove('hide');}
     else if(fig.parentNode===dock){home.prepend(hd,fig);hd.after(fig);dock.classList.add('hide');}
     try{drawGraph();}catch(e){}}
   try{mq.addEventListener('change',place);}catch(e){mq.addListener&&mq.addListener(place);}place();})();
