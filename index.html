@@ -978,11 +978,12 @@ html[data-graph=off] #gDock,html[data-graph=off] .h2t:has(#gtt),html[data-graph=
 .sc-cks{display:flex;flex-wrap:wrap;gap:8px 14px;margin:6px 0 12px}.sc-ck{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--tx)}
 /* 縦向きスマホ：手送りは「盤 → Lv・ボタン → 手送り → グラフ」の位置に置き、スクロールしても上に固定 */
 @media (orientation:portrait) and (max-width:899px){
-  body[data-view=an] .ctl{position:relative!important;top:auto!important;bottom:auto!important;left:auto!important;right:auto!important;margin:8px calc(-1 * max(4vw,14px)) 0!important;padding:6px max(4vw,14px)!important;border:0!important;z-index:6}
-  body[data-view=an] .ctl.pin{position:fixed!important;top:var(--toph,64px)!important;left:0!important;right:0!important;margin:0!important}
+  body[data-view=an]:not([data-nav=bottom]) .ctl{position:relative!important;top:auto!important;bottom:auto!important;left:auto!important;right:auto!important;margin:8px calc(-1 * max(4vw,14px)) 0!important;padding:6px max(4vw,14px)!important;border:0!important;z-index:6}
+  body[data-view=an]:not([data-nav=bottom]) .ctl.pin{position:fixed!important;top:var(--toph,64px)!important;left:0!important;right:0!important;margin:0!important}
   .ctlph{display:none}body[data-view=an] .ctlph.on{display:block}
-  body[data-view=an] main{padding-bottom:calc(var(--tbh,0px) + 24px)!important}
+  body[data-view=an]:not([data-nav=bottom]) main{padding-bottom:calc(var(--tbh,0px) + 24px)!important}
   body[data-view=an] .gdock{margin-top:6px}
+  body[data-view=an] #mvChips{margin-top:4px}body[data-view=an] .bfoot{margin-top:24px!important}
 }
 </style>
 </head>
@@ -1197,6 +1198,7 @@ html[data-graph=off] #gDock,html[data-graph=off] .h2t:has(#gtt),html[data-graph=
     <div class="set"><label>合法手に評価値を表示</label><div class="seg" data-k="hints"><button class="jp" data-v="on">表示</button><button class="jp" data-v="off">隠す</button></div></div>
     <div class="set"><label>評価値グラフ<small>オフにすると、グラフのぶん下の情報が上に詰まります</small></label><div class="seg" data-k="graph"><button class="jp" data-v="on">表示</button><button class="jp" data-v="off">かくす</button></div></div>
     <div class="set"><label>評価値の表し方<small>マスや評価値の数字を、整数か小数で表示します</small></label><div class="seg" data-k="evDec"><button class="jp" data-v="0">整数</button><button class="jp" data-v="1">小数1けた</button><button class="jp" data-v="2">小数2けた</button></div></div>
+    <div class="set"><label>◀ ▶ のバーの動き<small>手を進める・戻すバーを、スクロールしたときどうするか（縦向きのスマホ）</small></label><div class="seg wrap" data-k="navPin"><button class="jp" data-v="top">上にくっつく</button><button class="jp" data-v="bottom">画面の下に固定</button><button class="jp" data-v="off">動かない</button></div></div>
     <div class="set"><label>評価値を出す手</label><div class="seg" data-k="topn"><button class="jp" data-v="0">すべて</button><button class="jp" data-v="3">上位3手</button><button class="jp" data-v="1">最善のみ</button></div></div>
     <div class="set"><label>確定石に印を付ける</label><div class="seg" data-k="stab"><button class="jp" data-v="on">付ける</button><button class="jp" data-v="off">付けない</button></div></div>
     <details class="adv"><summary>詳細設定</summary>
@@ -2886,7 +2888,7 @@ const isOver=n=>!movesOf(n.b,n.me).length&&!movesOf(n.b,-n.me).length;
 const count=b=>{let x=0,o=0;for(const v of b){if(v===1)x++;else if(v===-1)o++;}return [x,o];};
 
 // ================= config / state =================
-const cfg={cfgv:6,evDec:'2',evc:'std',evw:'500',pal:'mint',bookDeep:'on',prswap:'off',lvOp:'same',lvMid:'same',lvEnd:'same',pclockAI:'off',conf:'on',anim:'normal',coords:'on',pvArrow:'off',klver:'2',calib:'on',sound:'off',vib:'off',speak:'off',fz:'1',openv:'off',reply:'off',thermo:'off',opwarn:'on',pchar:'normal',teach:'off',begin:'off',promo:'off',pclock:'0',parity:'off',bskin:'def',sskin:'def',lvNum:'21',mode:'play',black:'human',white:'ai',level:'max',aiTime:'1000',hintTime:'inf',exact:'24',anaTime:'1000',hints:'on',detail:'on',round:'2',flip:'off',bookUse:'on',bookAI:'on',bookDepth:'39',umigame:'on',bookFmt:'dat',bkExact:'24',umiB:'best',umiW:'best',stage:'on',exactAll:'all',lvMode:'21',threads:'auto',prune:'2',halfGap:'4',myTime:'auto',lrnD:'30',lrnE1:'2',lrnEs:'4',topn:'0',stab:'off',bmode:'ev',pcolor:'1',pstart:'init',pguard:'3',phide:'on',gmode:'ev',prk:'mis',prth:'4',pre:'12',prmid:'28',propen:'40',prpre:'20',prbal:'on',prrs:'all',prrg:'4',pthm:'pass',me:'',prsrc:'me',premis:'on',theme:'hwl',pauto:'on',phand:'0',popen:'',evalSrc:'kl',eco:'off',idleStop:'90000',pstyle:'normal',popp:''};
+const cfg={cfgv:6,navPin:'top',evDec:'2',evc:'std',evw:'500',pal:'mint',bookDeep:'on',prswap:'off',lvOp:'same',lvMid:'same',lvEnd:'same',pclockAI:'off',conf:'on',anim:'normal',coords:'on',pvArrow:'off',klver:'2',calib:'on',sound:'off',vib:'off',speak:'off',fz:'1',openv:'off',reply:'off',thermo:'off',opwarn:'on',pchar:'normal',teach:'off',begin:'off',promo:'off',pclock:'0',parity:'off',bskin:'def',sskin:'def',lvNum:'21',mode:'play',black:'human',white:'ai',level:'max',aiTime:'1000',hintTime:'inf',exact:'24',anaTime:'1000',hints:'on',detail:'on',round:'2',flip:'off',bookUse:'on',bookAI:'on',bookDepth:'39',umigame:'on',bookFmt:'dat',bkExact:'24',umiB:'best',umiW:'best',stage:'on',exactAll:'all',lvMode:'21',threads:'auto',prune:'2',halfGap:'4',myTime:'auto',lrnD:'30',lrnE1:'2',lrnEs:'4',topn:'0',stab:'off',bmode:'ev',pcolor:'1',pstart:'init',pguard:'3',phide:'on',gmode:'ev',prk:'mis',prth:'4',pre:'12',prmid:'28',propen:'40',prpre:'20',prbal:'on',prrs:'all',prrg:'4',pthm:'pass',me:'',prsrc:'me',premis:'on',theme:'hwl',pauto:'on',phand:'0',popen:'',evalSrc:'kl',eco:'off',idleStop:'90000',pstyle:'normal',popp:''};
 try{Object.assign(cfg,JSON.parse(localStorage.getItem('oa_cfg')||'{}'));}catch(e){}
 cfg.mode='study'; // v3: always open in analysis (AI対局 is started from its sheet)
 if((cfg.cfgv||1)<2){cfg.hintTime='inf';cfg.exact='24';cfg.cfgv=2;}
@@ -3638,6 +3640,9 @@ function renderMoveChips(){const el=$id('mvChips'),vt=$id('vTree');if(!el) retur
   for(let i=1;i<S.hist.length;i++){const mv=S.hist[i].mv;const l=hid||mv<0?null:lossAt(i-1);k+=(l==null?'.':l>=400?'b':l>=200?'w':'o');L.push([i,mv,l]);}
   if(el._k!==k){el._k=k;el.innerHTML=L.map(([i,mv,l])=>`<button data-i="${i}" class="${i===S.cur?'cur':''}${l!=null&&l>=400?' bad':l!=null&&l>=200?' warn':''}"><i class="${S.hist[i-1].me===1?'B':'W'}"></i>${mv<0?'パス':sqName(mv)}<small>${plyNo(i)}</small></button>`).join('');
     const c=el.querySelector('.cur');if(c){el.style.scrollBehavior='auto';el.scrollLeft=Math.max(0,c.offsetLeft-el.clientWidth/2+c.offsetWidth/2);el.style.scrollBehavior='';}}
+  // 🌿 分かれた手順の一覧はやめて、変化中だけ小さな「本譜に戻す」を出す
+  {const M=S.main;const on=!!(M&&M.hist&&cfg.mode!=='play'&&!S.hist._main);let bp=1;if(on) while(bp<M.hist.length&&bp<S.hist.length&&M.hist[bp].mv===S.hist[bp].mv) bp++;
+    const vk=on?'m'+bp:'';if(vt._k!==vk){vt._k=vk;vt.innerHTML=on?`<button class="lk" data-main>↩️ 本譜に戻す</button><small>（${plyNo(bp)}手目から変化中）</small>`:'';}vt.classList.toggle('hide',!on);return;}
   const M=S.main;if(!M||!M.hist||cfg.mode==='play'){vt.classList.add('hide');vt._k='';return;}
   let bp=1;while(bp<M.hist.length&&bp<S.hist.length&&M.hist[bp].mv===S.hist[bp].mv) bp++;
   if(bp>=M.hist.length&&bp>=S.hist.length){vt.classList.add('hide');vt._k='';return;}
@@ -3987,15 +3992,22 @@ new ResizeObserver(()=>drawGraph()).observe(gsv);
 {const tp=document.querySelector('header.top');if(tp){const f=()=>document.documentElement.style.setProperty('--toph',tp.offsetHeight+'px');f();new ResizeObserver(f).observe(tp);}}
 // 手送りをスクロールしても上に固定（縦向きスマホ）：元の位置が見出しの下に隠れたら固定表示に切りかえ
 {const c=$id('ctrl'),ph=document.createElement('div');ph.className='ctlph';c.before(ph);const mq=matchMedia('(orientation:portrait) and (max-width:899px)');
-  const upd=()=>{const on=mq.matches&&document.body.dataset.view==='an'&&!c.classList.contains('hide');const ref=c.classList.contains('pin')?ph:c;const t=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--toph'))||64;
+  const upd=()=>{const on=mq.matches&&document.body.dataset.view==='an'&&!c.classList.contains('hide')&&(cfg.navPin||'top')==='top';const ref=c.classList.contains('pin')?ph:c;const t=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--toph'))||64;
     const pin=on&&ref.getBoundingClientRect().top<t;if(pin&&!c.classList.contains('pin')){ph.style.height=c.offsetHeight+8+'px';ph.classList.add('on');c.classList.add('pin');}else if(!pin&&c.classList.contains('pin')){c.classList.remove('pin');ph.classList.remove('on');}};
   addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);new MutationObserver(upd).observe(document.body,{attributes:true,attributeFilter:['data-view']});new MutationObserver(upd).observe(c,{attributes:true,attributeFilter:['class']});}
 // 縦向きスマホ: グラフ（見出し＋図）を手送り（固定）の直下へ移動。横向き・広い画面では元のパネルへ戻す
 (function(){const fig=gsv.closest('.fig'),pn=fig&&fig.closest('.pn');if(!pn) return;const hd=pn.querySelector('.h2t'),home=pn;
   const dock=document.createElement('div');dock.className='pn gdock hide';dock.id='gDock';
   const mq=matchMedia('(orientation:portrait) and (max-width:899px)');
-  function place(){const bb=$id('boardbox');if(mq.matches){if(fig.parentNode!==dock||dock.previousElementSibling!==$id('ctrl')){if(fig.parentNode!==dock) dock.append(hd,fig);$id('ctrl').after(dock);}dock.classList.remove('hide');}
-    else if(fig.parentNode===dock){home.prepend(hd,fig);hd.after(fig);dock.classList.add('hide');}
+  // 縦向きスマホ：盤 → 手順チップ → ◀▶バー → Lv・ボタン → グラフ
+  function place(){const bb=$id('boardbox'),c=$id('ctrl'),ph=document.querySelector('.ctlph'),qb=$id('qbar');
+    const bf=document.querySelector('#boardbox ~ .bfoot, .bfoot'),mc=$id('mvChips');
+    if(mq.matches&&bf&&mc&&bf.nextElementSibling!==mc) mc.before(bf); // 深さ・Lv の行を手順チップの上へ
+    if(!mq.matches&&bf&&qb&&bf.nextElementSibling!==qb) qb.before(bf);
+    if(mq.matches){const vt=$id('vTree');if(vt&&(ph||c).previousElementSibling!==vt){if(ph) vt.after(ph,c);else vt.after(c);}
+      if(fig.parentNode!==dock||dock.previousElementSibling!==qb){if(fig.parentNode!==dock) dock.append(hd,fig);qb.after(dock);}dock.classList.remove('hide');}
+    else{if(fig.parentNode===dock){home.prepend(hd,fig);hd.after(fig);dock.classList.add('hide');}
+      if(ph) qb.after(ph,c);else qb.after(c);}
     try{drawGraph();}catch(e){}}
   try{mq.addEventListener('change',place);}catch(e){mq.addListener&&mq.addListener(place);}place();})();
 {let down=false;const pick=e=>{if(cfg.mode==='edit'||ana.running||!gsv._x) return;const r=gsv.getBoundingClientRect();const i=Math.max(0,Math.min(S.hist.length-1,gsv._x(e.clientX-r.left)));if(i!==S.cur) stepTo(i);};
@@ -4272,7 +4284,7 @@ document.querySelectorAll('.seg[data-k]').forEach(seg=>{
     if(k==='eco'){applyEco();evalReady=false;setThreads();return;}
     if(k==='idleStop') return;
     if(k==='pstyle'){aiStyleUI();return;}
-    if(k==='fz'){applyFz();return;}if(k==='anim'||k==='coords'){applyAnim();return;}if(k==='graph'){applyAnim();try{lsPlace();}catch(_){}try{drawGraph();}catch(_){}return;}if(k==='evDec'){applyAnim();render();try{drawGraph();}catch(_){}if(typeof PR!=='undefined'&&PR.q) try{prDraw();}catch(_){}return;}
+    if(k==='navPin'){applyNav();return;}if(k==='fz'){applyFz();return;}if(k==='anim'||k==='coords'){applyAnim();return;}if(k==='graph'){applyAnim();try{lsPlace();}catch(_){}try{drawGraph();}catch(_){}return;}if(k==='evDec'){applyAnim();render();try{drawGraph();}catch(_){}if(typeof PR!=='undefined'&&PR.q) try{prDraw();}catch(_){}return;}
     if(k==='klver'){(async()=>{let x=await idbGet(klKey()).catch(()=>null);if(!(x&&x.w&&x.w.length===KL_LEN)){try{x=await klLoadBundled();}catch(e){x=null;}}if(x){klW=x;klSend();if(cfg.evalSrc==='kl') evalSwitched();toast(cfg.klver==='1'?'もとの Kifu Lab 評価関数にしました':'🧠 学習版の Kifu Lab 評価関数にしました',3000);}klStatus();calInfo();})();return;}if(k==='sound'&&cfg.sound==='on'){snd('ok');return;}if(k==='vib'&&cfg.vib==='on'){buzz(30);return;}if(k==='speak'&&cfg.speak==='on'){sayMove(37);return;}
     if(k==='promo'){if(cfg.promo==='on'){const P=prLoad('oa_promo',{lv:'k10',lose:0});cfg.level=P.lv;saveCfg();if(typeof syncLevelUI==='function') syncLevelUI();toast(`🥋 昇段モード: いまのAIは${LVNAME[P.lv]}`,3000);}return;}
     if(k==='pclock') return;
@@ -4445,7 +4457,7 @@ const lsPlace=(function(){const mq=matchMedia('(orientation:landscape) and (max-
 function setGraph(on){cfg.graph=on?'on':'off';saveCfg();applyAnim();try{lsPlace();}catch(e){}try{drawGraph();}catch(e){}try{const b=document.querySelector('#setBox .seg[data-k="graph"]');if(b) b.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===cfg.graph));}catch(e){}toast(on?'📈 評価値グラフを表示しました':'評価値グラフをかくしました（⚡クイック設定か「もっと」でまた表示できます）',2600);}
 $id('hmOff').onclick=()=>{cfg.heat='off';saveCfg();render();toast('ヒートマップをオフにしました（クイック設定でまたオンにできます）',2600);};
 $id('mvChips').onclick=e=>{const b=e.target.closest('[data-i]');if(b) stepTo(+b.dataset.i);};
-$id('vTree').onclick=e=>{const b=e.target.closest('[data-i]');if(!b) return;const i=+b.dataset.i;if(b.dataset.l==='o') swapLine(i);else stepTo(i);};
+$id('vTree').onclick=e=>{if(e.target.closest('[data-main]')){$id('mainb').click();return;}const b=e.target.closest('[data-i]');if(!b) return;const i=+b.dataset.i;if(b.dataset.l==='o') swapLine(i);else stepTo(i);};
 function setFlip(on){try{if(typeof ZM!=='undefined'&&ZM.s>1) zoomReset();}catch(e){}cfg.flip=on?'on':'off';saveCfg();labels();const bd=$id('board');if(cfg.anim!=='off'){bd.classList.remove('spin');void bd.offsetWidth;bd.classList.add('spin');setTimeout(()=>bd.classList.remove('spin'),520);}render();}
 // ⚡ クイック設定
 function openQuick(){const seg=(k,opts,cur)=>`<div class="seg" data-q="${k}">${opts.map(([v,l])=>`<button class="jp" data-v="${v}" aria-pressed="${String(cur)===v}">${l}</button>`).join('')}</div>`;
@@ -5037,8 +5049,10 @@ let AC=null;function snd(t,n){try{AC=AC||new (window.AudioContext||window.webkit
 let HAP=null;function buzz(p){try{if(navigator.vibrate){navigator.vibrate(p);return;}if(!HAP){const l=document.createElement('label');l.style.cssText='position:fixed;left:-9999px;opacity:0';const i=document.createElement('input');i.type='checkbox';i.setAttribute('switch','');l.appendChild(i);document.body.appendChild(l);HAP=l;}HAP.click();}catch(e){}}
 const SAY_L={a:'エー',b:'ビー',c:'シー',d:'ディー',e:'イー',f:'エフ',g:'ジー',h:'エイチ'},SAY_N=['','いち','に','さん','よん','ご','ろく','なな','はち'];
 function sayMove(sq){try{if(!window.speechSynthesis) return;const s=sqName(sq);const u=new SpeechSynthesisUtterance(SAY_L[s[0]]+' '+SAY_N[+s[1]]);u.lang='ja-JP';u.rate=1.1;speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){}}
+function applyNav(){document.body.dataset.nav=cfg.navPin||'top';try{dispatchEvent(new Event('scroll'));}catch(_){}}
 function applyAnim(){const R=document.documentElement;R.dataset.anim=cfg.anim||'normal';R.dataset.coords=cfg.coords||'on';R.dataset.cellv=cfg.cellv||'all';R.dataset.evdec=String(evD());R.dataset.graph=cfg.graph==='off'?'off':'on';}setTimeout(applyAnim,0);
 function applyFz(){try{document.body.style.zoom=cfg.fz&&cfg.fz!=='1'?cfg.fz:'';}catch(e){}}
+try{applyNav();}catch(_){}
 setTimeout(applyFz,0);
 // ---- 🧰 解析ボタンの並べ替え ----
 const TOOL_KEY='oa_tools';
@@ -5350,12 +5364,6 @@ function clockTick(){const n=node();const on=cfg.mode==='play'&&cfg.pclock!=='0'
   if(cfg.pclockAI==='on'&&CLK.aiLeft<=0&&!CLK.flag){CLK.flag=true;clearTimeout(aiTimer);stopThinking();const pm=aiRecord(1);stopPlay(true);render();openSheet(`<h2>⌛ AIの時間切れ</h2><p class="res2 ok">あなたの勝ち！🎉</p>${pm?`<p class="chmsg">${pm}</p>`:''}<div class="row"><button class="btn" data-x>閉じる</button></div>`);return;}
   if(CLK.left<=0&&!CLK.flag){CLK.flag=true;stopThinking&&stopThinking();clearTimeout(aiTimer);const pm=aiRecord(-1);stopPlay(true);render();
     openSheet(`<h2>⌛ 時間切れ</h2><p class="res2 ng">時間切れ負け…</p>${pm?`<p class="chmsg">${pm}</p>`:''}<p class="note">ここまでの棋譜は残っています。解析してどこで時間を使ったか振り返ろう。</p><div class="row"><button class="btn" data-x>閉じる</button></div>`);}}
-// ---- 盤の対称：局面（と手番）を変えない回転・反転で移り合う手は「同じ手」としてまとめる ----
-const SYM8=[(r,c)=>[r,c],(r,c)=>[c,r],(r,c)=>[7-c,7-r],(r,c)=>[7-r,7-c],(r,c)=>[r,7-c],(r,c)=>[7-r,c],(r,c)=>[c,7-r],(r,c)=>[7-c,r]].map(f=>{const t=new Int8Array(64);for(let s=0;s<64;s++){const [r,c]=f(s>>3,s&7);t[s]=r*8+c;}return t;});
-function symOf(b){return SYM8.filter((t,i)=>i===0||b.every((v,s)=>b[t[s]]===v));}
-// moves を対称で同じ手のグループに分ける（順番は moves の順を保つ）。代表は f5（慣例の初手）があればそれ、なければ先頭
-function symGroups(b,moves){const T=symOf(b),G=[],seen=new Map();for(const m of moves){let g=null;for(const t of T){const k=seen.get(t[m]);if(k!==undefined){g=k;break;}}if(g===null){g=G.length;G.push([]);}G[g].push(m);seen.set(m,g);}
-  return G.map(ms=>{const rep=ms.includes(37)?37:ms[0];return {rep,ms:[rep,...ms.filter(x=>x!==rep)]};});}
 // ---- 開放度（その手で返す石のまわりの空きマスの数。小さいほど静かな手） ----
 function openness(b,m,me){const f=flipsOf(b,m,me);const nb=applyMove(b,m,me);const seen=new Set();for(const s of f){const r=s>>3,c=s&7;for(let dr=-1;dr<=1;dr++) for(let dc=-1;dc<=1;dc++){if(!dr&&!dc) continue;const rr=r+dr,cc=c+dc;if(rr<0||rr>7||cc<0||cc>7) continue;const y=rr*8+cc;if(!nb[y]) seen.add(y);}}return seen.size;}
 function cellExtra(n,legal){const op=cfg.openv==='on',h3=S.hint3&&S.hint3.node===n?S.hint3.set:null;if(!op&&!h3) return null;
@@ -5365,10 +5373,8 @@ function sidePanels(n){
   // ↩️ 最善手のその先：最善手（同じ評価の手が複数あればぜんぶ）を打ったあとの相手の返しと、返し戻されるか
   const rb=$id('replyBox');if(rb){const on=cfg.reply==='on'&&!isOver(n)&&!hideEv();let h='';if(on){const b=bestOf(n);
     if(!b) h='↩️ 最善手を読んでいます…';else{const vs=valsOf(n);const ties=movesOf(n.b,n.me).filter(m=>vs[m]!==undefined&&Math.abs(vs[m]-b.v)<0.5).sort((x,y)=>x===b.sq?-1:y===b.sq?1:x-y);
-      const G=symGroups(n.b,ties),same=g=>g.ms.length>1?`<br><small>🪞 ${g.ms.slice(1).map(sqName).join('・')} も盤の対称で同じ手</small>`:'';
-      const L=G.slice(0,4).map(g=>replyLine(n,g.rep)+same(g));const more=G.length>4?`<br><small>ほかに ${G.slice(4).map(g=>sqName(g.rep)).join('・')} も同じ評価</small>`:'';
-      if(G.length===1&&ties.length>1) h=`↩️ ${ties.map(sqName).join('・')} は盤の対称で<b>どれも同じ手</b>（${fmt2(b.v)}）。${G[0].rep===37?'慣例どおり ':''}<b class="n">${sqName(G[0].rep)}</b> で見ると…<div class="rpl">${replyLine(n,G[0].rep)}</div>`;
-      else h=(G.length>1?`↩️ 最善が <b>${G.length}通り</b>（${fmt2(b.v)}）あります`:'↩️ ')+(G.length>1?L.map(x=>`<div class="rpl">${x}</div>`).join(''):L[0])+more;}}
+      const L=ties.slice(0,4).map(sq=>replyLine(n,sq));const more=ties.length>4?`<br><small>ほかに ${ties.slice(4).map(sqName).join('・')} も同じ評価</small>`:'';
+      h=(ties.length>1?`↩️ 最善が <b>${ties.length}つ</b>（${fmt2(b.v)}）あります`:'↩️ ')+(ties.length>1?L.map(x=>`<div class="rpl">${x}</div>`).join(''):L[0])+more;}}
     if(rb._h!==h){rb._h=h;rb.innerHTML=h;rb.classList.toggle('hide',!h);}}
   // 🌡️ 形勢の温度計
   const th=$id('thermo');if(th){const on=cfg.thermo==='on';th.classList.toggle('hide',!on);if(on){const v=blackEval(S.cur);const bar=$id('thermoBar'),tx=$id('thermoTx');
@@ -5502,11 +5508,11 @@ function explData(n){if(!n||isOver(n)) return null;const vs=valsOf(n);if(!vs) re
   const E=n.b.filter(v=>!v).length;const ph=E>=44?'序盤':E>=20?'中盤':'終盤';const mA=movesOf(n.b,n.me).length,mB=movesOf(n.b,-n.me).length;const opp=new Set(movesOf(n.b,-n.me));const mut=movesOf(n.b,n.me).filter(x=>opp.has(x)).length;
   const kind=Math.min(mA,mB)<=4&&E>=16?'手数志向の局面':mut===0&&E>=16?'争点のない局面':'';
   // ひとことで
-  const TG=symGroups(n.b,ties),tieNames=TG.map(g=>`<b>${sqName(g.rep)}</b>`+(g.ms.length>1?`（${g.ms.slice(1).map(sqName).join('・')} も対称で同じ）`:'')).join('・');
-  let head;if(ties.length>1&&(!real||realTie)) head=(realTie?`実戦の <b>${sqName(nx.mv)}</b> も最善。`:'')+(TG.length===1?`${ties.map(m=>`<b>${sqName(m)}</b>`).join('・')} は盤の対称で<b>どれも同じ手</b>（${fmt2(vs[best])}）`:`ここは ${tieNames} が同じ評価で最善（${fmt2(vs[best])}）`)+(B?`。次の ${sqName(other)} とは${diff.toFixed(1)}石差`:'');
+  const tieNames=ties.map(m=>`<b>${sqName(m)}</b>`).join('・');
+  let head;if(ties.length>1&&(!real||realTie)) head=(realTie?`実戦の <b>${sqName(nx.mv)}</b> も最善。`:'')+`ここは ${tieNames} が同じ評価で最善（${fmt2(vs[best])}）${B?`。次の ${sqName(other)} とは${diff.toFixed(1)}石差`:''}`;
   else if(real&&diff>=2) head=`実戦の <b>${sqName(other)}</b> は約${diff.toFixed(1)}石の損。<b>${sqName(best)}</b> が最善でした`;else if(real&&diff>=0.5) head=`実戦の <b>${sqName(other)}</b> は少し損（${diff.toFixed(1)}石）。<b>${sqName(best)}</b> の方が良い手`;else if(real) head=`実戦の <b>${sqName(other)}</b> もほぼ互角の手（最善 ${sqName(best)} と ${diff.toFixed(1)}石差）`;else head=`ここは <b>${sqName(best)}</b> が最善（2番手 ${sqName(other)} と ${diff.toFixed(1)}石差）`;
-  const key=other==null&&ties.length>1?(TG.length===1?'盤が対称なので、どこに打っても同じ局面になります':'打てる手がぜんぶ同じ評価。どれを選んでも大丈夫です'):((real||ties.length>1)&&diff>=0.5&&BP.N[0])||BP.P[0]||reasons[0]||'細かい読みで差がつく局面です';
-    const tieF=TG.length>1?TG.map(g=>g.rep).map(m=>{const F=m===best?A:moveFacts(n.b,n.me,m);const c=F.cb;return {m,t:`<b>${sqName(m)}</b>：返す石${F.f}・相手の打てる場所${F.opMob}か所・開放度${F.open}・${c?`静かな返し戻し ${sqName(c.sq)}（開${c.open}）`:'1手では返し戻せない'}`};}):[];
+  const key=other==null&&ties.length>1?'打てる手がぜんぶ同じ評価。どれを選んでも大丈夫です':((real||ties.length>1)&&diff>=0.5&&BP.N[0])||BP.P[0]||reasons[0]||'細かい読みで差がつく局面です';
+    const tieF=ties.length>1?ties.map(m=>{const F=m===best?A:moveFacts(n.b,n.me,m);const c=F.cb;return {m,t:`<b>${sqName(m)}</b>：返す石${F.f}・相手の打てる場所${F.opMob}か所・開放度${F.open}・${c?`静かな返し戻し ${sqName(c.sq)}（開${c.open}）`:'1手では返し戻せない'}`};}):[];
   return {n,vs,best,other,real,A,B,reasons,BP,diff,E,ph,mA,mB,mut,kind,head,key,ties,tieF};}
 function explSheet(){const n=node();const D=explData(n);if(!D){toast(isOver(n)?'終局しています':'読み終わるまで少し待ってね',2500);return;}
   const {vs,best,other,real,A,B,reasons,BP,diff}=D;const row=(lab,fa,fb)=>`<tr><td>${lab}</td><td class="n">${fa}</td>${B?`<td class="n">${fb}</td>`:''}</tr>`;const yn=v=>v?'○':'—';
@@ -6836,34 +6842,11 @@ function skQuizStart(){let b=null,dis=1;const G=typeof LIB!=='undefined'?LIB.gam
 // ---- 🪞 最善手とほかの手の読み筋を並べて見る ----
 function pvLine(b,me,m0,pv,k){let x=b.slice(),p=me;const seq=pv&&pv[0]===m0?pv:[m0,...(pv||[])];const t=[];let last=-1;
   for(const m of seq.slice(0,k)){let f=flipsOf(x,m,p);if(!f.length){p=-p;f=flipsOf(x,m,p);if(!f.length) break;}x=applyMove(x,m,p);t.push((p===1?'●':'○')+sqName(m));last=m;p=-p;}return {b:x,t:t.join(' '),last,n:t.length};}
-// 読み筋が短いとき（book の局面では読み筋がない）は、book → AIの順で最善を足して、10手ぶんまで伸ばす
-async function pvExtend(b,me,m0,pv,K){let x=b.slice(),p=me;const seq=[];const src=[];
-  const play=m=>{if(m<0||x[m]) return false;let f=flipsOf(x,m,p);if(!f.length){p=-p;f=flipsOf(x,m,p);if(!f.length){p=-p;return false;}}x=applyMove(x,m,p);seq.push(m);p=-p;return true;};
-  for(const m of (pv&&pv[0]===m0?pv:[m0,...(pv||[])])){if(seq.length>=K||!play(m)) break;src.push('ai');}
-  let guard=0;while(seq.length<K&&guard++<K+4){
-    if(!movesOf(x,p).length){if(!movesOf(x,-p).length) break;p=-p;}
-    let mv=-1,more=[];
-    if(cfg.bookUse==='on'&&bookList.length){try{const bk=await bookMovesAsync(mkNode(x.slice(),p,null));if(bk){let bv=-1e9;for(const k in bk) if(bk[k].v>bv){bv=bk[k].v;mv=+k;}}}catch(e){}}
-    const fromBk=mv>=0;
-    if(!fromBk){const nd=mkNode(x.slice(),p,null);try{await (prChain=prChain.then(()=>request(nd,IOS?500:400,400,{noLevel:true,keep:true,engines:prEngines(),exactLimit:0})));}catch(e){}
-      let bv=-1e9;for(const k in nd.vals) if(nd.vals[k]>bv){bv=nd.vals[k];mv=+k;}if(mv>=0&&nd.pv[mv]) more=nd.pv[mv].slice(nd.pv[mv][0]===mv?1:0);}
-    if(mv<0||!play(mv)) break;src.push(fromBk?'bk':'ai');
-    for(const m of more){if(seq.length>=K||!play(m)) break;src.push('ai');}}
-  return {seq,src};}
-function pvCompare(n,a,c,k){k=k||6;const vs=valsOf(n);const X=n._pvx||(n._pvx={});
-  const line=m=>X[m]&&X[m].seq?{pv:X[m].seq,src:X[m].src}:{pv:n.pv&&n.pv[m],src:null};
-  const LA=line(a),LC=line(c);const A=pvLine(n.b,n.me,a,LA.pv,k),C=pvLine(n.b,n.me,c,LC.pv,k);
-  const busy=[a,c].some(m=>X[m]&&!X[m].seq);
-  const col=(m,L,s)=>`<div class="pvc"><b>${sqName(m)}</b> <span class="n">${vs[m]!==undefined?fmt2(vs[m]):'—'}</span>${miniBoard(L.b,L.last)}<p class="st n" style="font-size:12px">${L.t||'読み筋なし'}${L.n<k&&!busy&&X[m]&&X[m].seq?`<br><small>（${L.n}手で終わり）</small>`:''}${s&&s.slice(0,L.n).includes('bk')?'<br><small>📖 book の進行を含みます</small>':''}</p></div>`;
-  openSheet(`<h2>🪞 読み筋を並べて見る</h2><p class="st" style="margin-top:-4px">${plyNo(S.cur)}手目から、それぞれ ${k}手先まで進めた局面</p><div class="seg" id="pvK">${[2,4,6,8,10].map(x=>`<button data-k="${x}" class="${x===k?'on':''}">${x}手</button>`).join('')}</div>${busy?'<p class="st" style="font-size:12px"><span class="pulse"></span> 読み筋を伸ばしています…</p>':''}<div class="pvcmp" id="pvCmpBox">${col(a,A,LA.src)}${col(c,C,LC.src)}</div>
-    <p class="st" style="font-size:12px">読み筋はAIの読み（book の局面では book の最善）をつないだものです。相手の手もAIの予想です。</p><div class="row"><button class="btn" id="pvBack">← 解説に戻る</button><button class="btn" data-x>閉じる</button></div>`);
-  {const bx=$id('pvCmpBox');bx._n=n;bx._a=a;bx._c=c;bx._k=k;}
-  document.querySelectorAll('#pvK [data-k]').forEach(b=>b.onclick=()=>pvCompare(n,a,c,+b.dataset.k));$id('pvBack').onclick=explSheet;
-  // まだ伸ばしていない手は、10手ぶんまで伸ばしてから描き直す（いちど伸ばせば手数を切り替えても再計算しない）
-  const need=[a,c].filter(m=>!X[m]);if(!need.length) return;
-  for(const m of need) X[m]={};
-  Promise.all(need.map(async m=>{const nb=n.pv&&n.pv[m];try{X[m]=await pvExtend(n.b,n.me,m,nb,10);}catch(e){X[m]={seq:(nb&&nb.length?nb:[m]),src:null};}}))
-    .then(()=>{const bx=$id('pvCmpBox');if(bx&&bx._n===n&&bx._a===a&&bx._c===c) pvCompare(n,a,c,bx._k);});}
+function pvCompare(n,a,c,k){k=k||6;const vs=valsOf(n);const A=pvLine(n.b,n.me,a,n.pv&&n.pv[a],k),C=pvLine(n.b,n.me,c,n.pv&&n.pv[c],k);
+  const col=(m,L)=>`<div class="pvc"><b>${sqName(m)}</b> <span class="n">${fmt2(vs[m])}</span>${miniBoard(L.b,L.last)}<p class="st n" style="font-size:12px">${L.t||'読み筋なし'}</p></div>`;
+  openSheet(`<h2>🪞 読み筋を並べて見る</h2><p class="st" style="margin-top:-4px">${plyNo(S.cur)}手目から、それぞれ ${k}手先まで進めた局面</p><div class="seg" id="pvK">${[2,4,6,8,10].map(x=>`<button data-k="${x}" class="${x===k?'on':''}">${x}手</button>`).join('')}</div><div class="pvcmp">${col(a,A)}${col(c,C)}</div>
+    <p class="st" style="font-size:12px">読み筋はAIの読みの結果です（ほかの手の読み筋は浅いことがあります）。</p><div class="row"><button class="btn" id="pvBack">← 解説に戻る</button><button class="btn" data-x>閉じる</button></div>`);
+  document.querySelectorAll('#pvK [data-k]').forEach(b=>b.onclick=()=>pvCompare(n,a,c,+b.dataset.k));$id('pvBack').onclick=explSheet;}
 const QUADOF=s=>((s>>3)>=4?2:0)+((s&7)>=4?1:0);
 // ---- ⏱️ タイムアタック（1問30秒） ----
 function prTimerStop(){clearInterval(PR.tmr);PR.tmr=0;}
@@ -8195,5 +8178,5 @@ if(!restored) newGame(); else settle();
 libInit();
 loadEval();
 </script>
-<style>.knupd{position:fixed;left:12px;right:12px;bottom:calc(var(--tbh,0px) + 16px + env(safe-area-inset-bottom));z-index:60;display:flex;align-items:center;gap:10px;padding:10px 12px 10px 16px;border-radius:16px;background:#24443a;color:#fff;font-size:14px;box-shadow:0 6px 24px rgba(0,0,0,.25)}.knupd span{flex:1}.knupd button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:7px 14px;background:#27a77c;color:#fff}.knupd i{font-style:normal;padding:4px 6px;opacity:.7}</style><script>(function(){const KN_BUILD="f99c4da682fc";let shown=false,busy=false;async function chk(){if(shown||busy||!navigator.onLine)return;busy=true;try{const r=await fetch("./?u="+Date.now(),{cache:"no-store"});if(r.ok){const t=await r.text();const m=/KN_BUILD="([0-9a-f]{12})"/.exec(t);if(m&&m[1]!==KN_BUILD)show();}}catch(e){}busy=false;}function show(){shown=true;const d=document.createElement("div");d.className="knupd";d.innerHTML="<span>✨ 新しいバージョンがあります</span><button>更新する</button><i>✕</i>";d.querySelector("button").onclick=()=>{location.replace("./?v="+Date.now());};d.querySelector("i").onclick=()=>d.remove();document.body.appendChild(d);}setTimeout(chk,8000);setInterval(chk,30*60*1000);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")setTimeout(chk,1500);});})();</script></body>
+<style>.knupd{position:fixed;left:12px;right:12px;bottom:calc(var(--tbh,0px) + 16px + env(safe-area-inset-bottom));z-index:60;display:flex;align-items:center;gap:10px;padding:10px 12px 10px 16px;border-radius:16px;background:#24443a;color:#fff;font-size:14px;box-shadow:0 6px 24px rgba(0,0,0,.25)}.knupd span{flex:1}.knupd button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:7px 14px;background:#27a77c;color:#fff}.knupd i{font-style:normal;padding:4px 6px;opacity:.7}</style><script>(function(){const KN_BUILD="51e8cbf35a89";let shown=false,busy=false;async function chk(){if(shown||busy||!navigator.onLine)return;busy=true;try{const r=await fetch("./?u="+Date.now(),{cache:"no-store"});if(r.ok){const t=await r.text();const m=/KN_BUILD="([0-9a-f]{12})"/.exec(t);if(m&&m[1]!==KN_BUILD)show();}}catch(e){}busy=false;}function show(){shown=true;const d=document.createElement("div");d.className="knupd";d.innerHTML="<span>✨ 新しいバージョンがあります</span><button>更新する</button><i>✕</i>";d.querySelector("button").onclick=()=>{location.replace("./?v="+Date.now());};d.querySelector("i").onclick=()=>d.remove();document.body.appendChild(d);}setTimeout(chk,8000);setInterval(chk,30*60*1000);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")setTimeout(chk,1500);});})();</script></body>
 </html>
