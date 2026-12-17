@@ -1202,7 +1202,7 @@ html[data-graph=off] #gDock,html[data-graph=off] .h2t:has(#gtt),html[data-graph=
       <div class="note" id="benchOut" style="margin-top:0"></div>
     </details>
     <details class="adv"><summary>盤面の見方</summary>
-      <p class="note">各マスの数字は、そこに打ったときの最終石差の予想（手番側から見た値）です。枠つきのマス＝最善手、黄色の印＝book の値、薄い色＝読み途中。2行目は読みの種類で、✓＝完全読みの確定値、「≤✓」＝最善手を上回らないことだけ確定、87%・98%＝終盤の確率つき読み、dN＝中盤でN手先まで読んだ値です。3行目は探索した局面数。点線の丸は棋譜の次の手、黄色い点は確定石です。<br>中盤の評価には <b>Kifu Lab</b> の評価関数（このアプリ用に学習した重み）を使っています。評価のしくみ（パターン評価）と探索のプログラムは Egaroucid（© Takuto Yamana, GPL-3.0）を移植したものです。参考: <a href="https://github.com/Nyanyan/Egaroucid">Egaroucid</a> / <a href="https://github.com/borassi/othello-sensei">Othello Sensei</a><br>評価エンジンを <b>Othello Sensei</b> にしたとき（GitHub 版のみ）は、<a href="https://github.com/borassi/othello-sensei">Othello Sensei</a>（© Michele Borassi ほか, Apache License 2.0）の WebAssembly 版と評価関数をそのまま使います（book と棋譜データベースは取り除いています。ライセンス全文は同梱の LICENSE-othello-sensei.txt）。</p>
+      <p class="note">各マスの数字は、そこに打ったときの最終石差の予想（手番側から見た値）です。枠つきのマス＝最善手、黄色の印＝book の値、薄い色＝読み途中。2行目は読みの種類で、✓＝完全読みの確定値、「≤✓」＝最善手を上回らないことだけ確定、87%・98%＝終盤の確率つき読み、dN＝中盤でN手先まで読んだ値です。3行目は探索した局面数。点線の丸は棋譜の次の手、黄色い点は確定石です。<br>中盤の評価には <b>Kifu Lab</b> の評価関数（このアプリ用に学習した重み）を使っています。評価のしくみ（パターン評価）と探索のプログラムは Egaroucid（© Takuto Yamana, GPL-3.0）を移植したものです。参考: <a href="https://github.com/Nyanyan/Egaroucid">Egaroucid</a> / <a href="https://github.com/borassi/othello-sensei">Othello Sensei</a><br>評価エンジンを <b>Othello Sensei</b> にしたとき（GitHub 版のみ）は、<a href="https://github.com/borassi/othello-sensei">Othello Sensei</a>（© Michele Borassi ほか, Apache License 2.0）の WebAssembly 版と評価関数をそのまま使います。Sensei は決まった深さでは読まないので、このときの dN は「探索した局面数から見積もった深さの目安」です（book と棋譜データベースは取り除いています。ライセンス全文は同梱の LICENSE-othello-sensei.txt）。</p>
     </details>
     <div class="row"><button class="btn pri" data-x>完了</button></div>
   </div>
@@ -3066,11 +3066,11 @@ const SEN={st:'off',E:null,p:0,cur:null,err:'',pr:null};
 const senOn=()=>cfg.eng==='sensei'&&SEN.st==='ready';
 const senSq=s=>63-s;
 const SEN_SYM=[(r,c)=>[r,c],(r,c)=>[c,r],(r,c)=>[7-r,7-c],(r,c)=>[7-c,7-r],(r,c)=>[r,7-c],(r,c)=>[7-r,c],(r,c)=>[c,7-r],(r,c)=>[7-c,r]].map(f=>q=>{const [r,c]=f(q>>3,q&7);return r*8+c;}); // Sensei のマス番号 ⇄ このアプリのマス番号
-function senParams(maxPos){return {lower:-63,upper:63,max_positions:BigInt(Math.round(maxPos)),max_time_first_eval:0.05,max_time_next_evals:IOS?0.4:0.3,max_time_analysis:1.0,max_time_play:1.0,error_play:20.0,max_error_move_play:6.0,
+function senParams(maxPos,nextT){return {lower:-63,upper:63,max_positions:BigInt(Math.round(maxPos)),max_time_first_eval:0.05,max_time_next_evals:nextT||(IOS?0.4:0.3),max_time_analysis:1.0,max_time_play:1.0,error_play:20.0,max_error_move_play:6.0,
   n_threads:cfg.eco==='on'?1:IOS?2:Math.max(1,Math.min(4,(navigator.hardwareConcurrency||4)-1)),delta:6.0,approx:false,use_book:false,reevaluate_during_analysis:false,
   thor_filters:{max_games:100,start_year:1900,end_year:3000},sensei_action:SEN.E.SenseiAction.Evaluates,evaluate_only_starting_position:false};}
 const senCap=()=>IOS?3e6:8e6; // 1回に覚えておく局面数の上限（メモリ）
-function senBudget(L){return L?Math.min(senCap(),Math.round(1.5e5*Math.pow(1.28,L-10))):senCap();} // 読みのレベル → 読む局面数
+function senBudget(L){return L?Math.round(2e5*Math.pow(1.4,L-10)):Infinity;} // 読みのレベル → 読む局面数（Sensei が数える「探索した局面数」の単位。メモリの上限 senCap とは別）
 function senLoad(){if(SEN.pr&&SEN.st!=='fail') return SEN.pr;SEN.st='loading';
   SEN.pr=(async()=>{try{
     if(!window.KN_SENSEI) throw new Error('GitHub 版でのみ使えます');
@@ -3109,7 +3109,7 @@ function mkSensei(){
     if(j.kind==='pv'){j.res(null);return;}
     j.out.type='done';j.out.prog=1;j.out.ms=performance.now()-j.t0;send(j.out);
     if(!fromAbort&&j.wantPV) pvRun(j);};
-  const start=(b,me,budget)=>{SEN.cur=w;stopEng();SEN.E.setEvaluateParams(SEN.p,senParams(budget));
+  const start=(b,me,budget)=>{SEN.cur=w;stopEng();SEN.E.setEvaluateParams(SEN.p,senParams(Math.min(budget,senCap())));
     if(!SEN.E.pasteBoard(SEN.p,senBoardStr(b,me))) throw new Error('pasteBoard');SEN.E.evaluate(SEN.p);};
   // 🧭 最善筋: 最善手のあとを1手ずつ、少ない局面数で読んで「その局面の最善手」をつないでいく（Sensei は読みの木を使い回すので速い）
   function pick(b,me,tok){return new Promise(res=>{
@@ -3131,7 +3131,7 @@ function mkSensei(){
       if(m.type!=='analyze') return;
       pvTok++;if(job) finish(true);
       const legal=movesOf(m.board,m.me);let ms=legal;if(m.moves) ms=ms.filter(x=>m.moves.includes(x));
-      job={kind:'main',legal,b:m.board,me:m.me,ms,id:m.id,t0:performance.now(),end:performance.now()+(m.timeMs||1000),budget:m.senB||senCap(),emp:emptiesOf(m.board),wantPV:!!m.senPV,best:null,
+      job={kind:'main',legal,b:m.board,me:m.me,ms,id:m.id,t0:performance.now(),end:performance.now()+(m.timeMs||1000),budget:m.senB||Infinity,emp:emptiesOf(m.board),wantPV:!!m.senPV,best:null,
         out:{type:'progress',id:m.id,vals:{},depths:{},exact:{},pv:{},sel:{},bound:{},mnodes:{},nodes:0,ms:0,prog:0,stage:'sensei',raw:true,senB:m.senB||0}};
       if(!ms.length){finish(true);return;}
       try{start(m.board,m.me,job.budget);}catch(err){console.error(err);finish(true);}
@@ -3155,6 +3155,8 @@ function mkSensei(){
       o.prog=allEx?1:Math.min(.99,Math.log(Math.max(1,o.nodes))/Math.log(Math.max(10,j.budget)));
       if(fin||allEx||now>=j.end||o.nodes>=j.budget){o.senFin=o.senB||0;finish(false);return;}
       o.type='progress';o.ms=now-j.t0;send(Object.assign({},o));
+      // 次のひと区切りの時間を、残りの局面数に合わせて短くする（大きく読みすぎてレベルの差が出なくなるのを防ぐ）
+      if(isFinite(j.budget)){const rate=o.nodes/Math.max(.05,(now-j.t0)/1000);const t=Math.max(.02,Math.min(IOS?0.4:0.3,(j.budget-o.nodes)/Math.max(1,rate)));try{SEN.E.setEvaluateParams(SEN.p,senParams(Math.min(j.budget,senCap()),t));}catch(_){}}
       try{SEN.E.evaluate(SEN.p);}catch(_){finish(true);}
     }};
   e.w=w;w.onmessage=ev=>onEngineMsg(e,ev.data);setTimeout(()=>send({type:'weights',ok:true}),0);
