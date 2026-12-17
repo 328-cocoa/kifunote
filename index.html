@@ -1164,13 +1164,13 @@ html[data-graph=off] #gDock,html[data-graph=off] .h2t:has(#gtt),html[data-graph=
     
     <div class="set"><label>石のデザイン</label><div class="seg" data-k="sskin"><button class="jp" data-v="def">つやつや</button><button class="jp" data-v="flat">フラット</button><button class="jp" data-v="pastel">パステル</button><button class="jp" data-v="ring">ふちどり</button></div></div>
     <div class="sect">読み</div>
-    <div class="set"><label>読み方<small>連続＝止めずに深く読み続ける（Sensei 風）</small></label><div class="seg" id="lvModeSeg"><button class="jp" data-v="inf">連続</button><button class="jp" data-v="lv">レベル指定</button></div></div>
+    <div class="set"><label>読み方<small>連続＝その局面にいるあいだ読み続ける／レベル指定＝決めた量を読んだら止まる</small></label><div class="seg" id="lvModeSeg"><button class="jp" data-v="inf">連続</button><button class="jp" data-v="lv">レベル指定</button></div></div>
     <div id="lvBox" class="lvbox"><div class="lvh"><span>レベル <b class="n" id="lvNum">21</b> <span class="lvc" id="lvCat">標準</span></span></div>
       <input type="range" min="1" max="30" step="1" id="lvRange">
       <div class="hint" id="lvDesc"></div></div>
     <div class="set"><label>終盤読み<small>この空きマス以下で終局まで読む</small></label><div class="seg" data-k="exact"><button data-v="18">18</button><button data-v="20">20</button><button data-v="22">22</button><button data-v="24">24</button><button data-v="26">26</button></div></div>
     <div class="set"><label>スレッド数<small>多いほど速く、電池を多く使う</small></label><div class="seg" data-k="threads"><button class="jp" data-v="auto">自動</button><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button><button data-v="4">4</button><button data-v="6">6</button></div></div>
-    <div class="set"><label>解析の時間<small>1局面あたり</small></label><div class="seg" data-k="anaTime"><button data-v="500">0.5秒</button><button data-v="1000">1秒</button><button data-v="3000">3秒</button><button data-v="10000">10秒</button></div></div>
+    <div class="set"><label>まとめて解析の時間<small>「解析」で棋譜をまるごと解析するときの1手あたりの時間（盤の読みには関係しません）</small></label><div class="seg" data-k="anaTime"><button data-v="500">0.5秒</button><button data-v="1000">1秒</button><button data-v="3000">3秒</button><button data-v="10000">10秒</button></div></div>
     <div class="set"><label>🔋 省電力モード<small>読みは1スレッド・止まるまでの時間を短く・画面の更新を控えめに・装飾を省略</small></label><div class="seg" data-k="eco"><button class="jp" data-v="off">オフ</button><button class="jp" data-v="on">オン</button></div></div>
     <div class="set"><label>連続の読みを自動で止める<small>この時間さわらないと一時停止（タップで再開）</small></label><div class="seg" data-k="idleStop"><button data-v="30000">30秒</button><button data-v="90000">90秒</button><button data-v="300000">5分</button><button class="jp" data-v="0">止めない</button></div></div>
     <div class="sect">評価関数</div>
