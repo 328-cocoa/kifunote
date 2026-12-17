@@ -1171,9 +1171,9 @@ html[data-graph=off] #gDock,html[data-graph=off] .h2t:has(#gtt),html[data-graph=
     <div class="set"><label>🔋 省電力モード<small>読みは1スレッド・止まるまでの時間を短く・画面の更新を控えめに・装飾を省略</small></label><div class="seg" data-k="eco"><button class="jp" data-v="off">オフ</button><button class="jp" data-v="on">オン</button></div></div>
     <div class="set"><label>連続の読みを自動で止める<small>この時間さわらないと一時停止（タップで再開）</small></label><div class="seg" data-k="idleStop"><button data-v="30000">30秒</button><button data-v="90000">90秒</button><button data-v="300000">5分</button><button class="jp" data-v="0">止めない</button></div></div>
     <div class="sect">評価関数</div>
-    <div class="set"><label>🧠 評価エンジン<small>Othello Sensei は GitHub 版だけ（book は使いません）</small></label><div class="seg wrap" data-k="eng"><button class="jp" data-v="kl">Kifu Lab（標準）</button><button class="jp" data-v="sensei">Othello Sensei</button></div></div>
+    <div class="set"><label>🧠 評価エンジン</label><div class="seg wrap" data-k="eng"><button class="jp" data-v="kl">Kifu Lab（標準）</button><button class="jp" data-v="sensei">Othello Sensei</button></div></div>
     <div class="hint" id="senSt" style="margin-top:4px"></div>
-    <div class="hint" style="margin-top:4px">Kifu Lab の評価関数はアプリに同梱しています（最初からこれで読みます）。Kifu Lab 側で評価関数を更新したときだけ、下のボタンで読み込み直してください。</div>
+    <div class="hint" style="margin-top:4px">Kifu Lab の評価関数を更新したときだけ、下から読み込み直します。</div>
     <div class="row" style="margin-top:8px"><button class="btn" id="klPaste">クリップボードから読み込む</button></div><div class="row" style="margin-top:8px"><label class="btn fileBtn">ファイル（.json / Kifu Lab の .html）から読み込む<input type="file" id="klFile" accept=".json,.html,.htm,text/html,application/json"></label></div>
     <div class="set" style="margin-top:8px"><label>Kifu Lab の版<small>学習版＝WTHOR・自分の対局・cocoa book で学習し直したもの</small></label><div class="seg" data-k="klver"><button class="jp" data-v="2">学習版</button><button class="jp" data-v="1">もとの版</button></div></div>
     <div class="hint" id="klSt" style="margin-top:6px"></div>
@@ -2884,7 +2884,7 @@ const count=b=>{let x=0,o=0;for(const v of b){if(v===1)x++;else if(v===-1)o++;}r
 // ================= config / state =================
 // HTML に入れる文字を安全にする（共通）
 function escH(x){return String(x||'').replace(/[<&>"]/g,c=>'&#'+c.charCodeAt(0)+';');}
-const cfg={cfgv:6,eng:'kl',navPin:'top',evDec:'2',evc:'std',evw:'500',pal:'mint',bookDeep:'on',prswap:'off',lvOp:'same',lvMid:'same',lvEnd:'same',pclockAI:'off',conf:'on',anim:'normal',coords:'on',pvArrow:'off',klver:'2',calib:'on',sound:'off',vib:'off',speak:'off',fz:'1',openv:'off',reply:'off',thermo:'off',opwarn:'on',pchar:'normal',teach:'off',begin:'off',promo:'off',pclock:'0',parity:'off',bskin:'def',sskin:'def',lvNum:'21',mode:'play',black:'human',white:'ai',level:'max',aiTime:'1000',hintTime:'inf',exact:'24',anaTime:'1000',hints:'on',detail:'on',round:'2',flip:'off',bookUse:'on',bookAI:'on',bookDepth:'39',umigame:'on',bookFmt:'dat',bkExact:'24',umiB:'best',umiW:'best',stage:'on',exactAll:'all',lvMode:'21',threads:'auto',prune:'2',halfGap:'4',myTime:'auto',lrnD:'30',lrnE1:'2',lrnEs:'4',topn:'0',stab:'off',bmode:'ev',pcolor:'1',pstart:'init',pguard:'3',phide:'on',gmode:'ev',prk:'mis',prth:'4',pre:'12',prmid:'28',propen:'40',prpre:'20',prbal:'on',prrs:'all',prrg:'4',pthm:'pass',me:'',prsrc:'me',premis:'on',theme:'hwl',pauto:'on',phand:'0',popen:'',evalSrc:'kl',eco:'off',idleStop:'90000',pstyle:'normal',popp:''};
+const cfg={cfgv:6,eng:'kl',navPin:'top',evDec:'2',evc:'std',evw:'500',pal:'mint',bookDeep:'on',prswap:'off',lvOp:'same',lvMid:'same',lvEnd:'same',pclockAI:'off',conf:'on',anim:'normal',coords:'on',klver:'2',calib:'on',sound:'off',vib:'off',speak:'off',fz:'1',openv:'off',reply:'off',thermo:'off',opwarn:'on',pchar:'normal',teach:'off',begin:'off',promo:'off',pclock:'0',parity:'off',bskin:'def',sskin:'def',lvNum:'21',mode:'play',black:'human',white:'ai',level:'max',aiTime:'1000',hintTime:'inf',exact:'24',anaTime:'1000',hints:'on',detail:'on',round:'2',flip:'off',bookUse:'on',bookAI:'on',bookDepth:'39',umigame:'on',bookFmt:'dat',bkExact:'24',umiB:'best',umiW:'best',stage:'on',exactAll:'all',lvMode:'21',threads:'auto',prune:'2',halfGap:'4',myTime:'auto',lrnD:'30',lrnE1:'2',lrnEs:'4',topn:'0',stab:'off',bmode:'ev',pcolor:'1',pstart:'init',pguard:'3',phide:'on',gmode:'ev',prk:'mis',prth:'4',pre:'12',prmid:'28',propen:'40',prpre:'20',prbal:'on',prrs:'all',prrg:'4',pthm:'pass',me:'',prsrc:'me',premis:'on',theme:'hwl',pauto:'on',phand:'0',popen:'',evalSrc:'kl',eco:'off',idleStop:'90000',pstyle:'normal',popp:''};
 try{Object.assign(cfg,JSON.parse(localStorage.getItem('oa_cfg')||'{}'));}catch(e){}
 cfg.mode='study'; // v3: always open in analysis (AI対局 is started from its sheet)
 if((cfg.cfgv||1)<2){cfg.hintTime='inf';cfg.exact='24';cfg.cfgv=2;}
@@ -3046,20 +3046,17 @@ let propT=0;
 // ================= engine worker pool =================
 const engineURL=URL.createObjectURL(new Blob([document.getElementById('engineSrc').textContent],{type:'text/javascript'}));
 const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1); // iPhone・iPad（Claudeアプリの中も含む）
-const pool=[];let reqId=0,curGroup=null,evalReady=false,evalBuf=null,evalLoadedOnce=false,evalDropped=false;
-// 評価関数（約20MB）を各スレッドへ「コピーせず渡す」。iPhoneでは画面側の控えを捨てて、必要なときだけ端末の保存領域から読み直す
-function sendWeights(w){
-  if(evalBuf){const c=evalBuf.slice(0);w.postMessage({type:'weights',buf:c},[c]);}
-  else if(evalDropped){idbGet(EVAL_KEY).then(b=>{if(b) w.postMessage({type:'weights',buf:b},[b]);}).catch(()=>{});}
-}
-const hasEval=()=>!!(evalBuf||evalDropped);
+const pool=[];let reqId=0,curGroup=null,evalReady=false,evalLoadedOnce=false;
+// いま待っている読み（curGroup）を「結果なし」で終わらせる / すべてのスレッドに中断を送る
+function dropGroup(){if(curGroup){const g=curGroup;curGroup=null;g.resolve(null);}}
+const clearVals=n=>{n.vals={};n.depths={};n.exact={};n.pv={};};
+function abortPool(){for(const e of pool) e.w.postMessage({type:'abort'});}
 const maxThreads=Math.max(1,Math.min(8,navigator.hardwareConcurrency||4));
 function mkEngine(small){
   if(!small&&senOn()) return mkSensei();
   const tb=small?19:((cfg.threads==='auto'?autoThreads():+cfg.threads)>1?20:21);
   const w=new Worker(engineURL,{name:'tt'+tb});const e={w,cur:null,ready:false};
   w.onmessage=ev=>onEngineMsg(e,ev.data);
-  sendWeights(w);
   if(klW) w.postMessage({type:'klweights',...klW});
   return e;
 }
@@ -3081,8 +3078,9 @@ function senLoad(){if(SEN.pr&&SEN.st!=='fail') return SEN.pr;SEN.st='loading';
     window.onUpdateAnnotations=(tid,fin)=>{const w=SEN.cur;if(w) try{w.upd(tid,fin);}catch(e){console.error(e);}};
     window.onSetBoard=()=>{};window.onUpdateTimers=()=>{};
     setChip('Othello Sensei 読み込み中…',false);
-    const mod=await import(new URL('sensei_wasm_generated.js',location.href).href);
-    SEN.E=await mod.default();
+    const to=new Promise((_,rej)=>setTimeout(()=>rej(new Error('読み込みに時間がかかりすぎました（この端末ではメモリが足りないかもしれません）')),IOS?25000:40000));
+    const mod=await Promise.race([import(new URL('sensei_wasm_generated.js',location.href).href),to]);
+    SEN.E=await Promise.race([mod.default(),to]);
     SEN.p=SEN.E.mainInit('assets/pattern_evaluator.dat','assets/book','assets/archive','','assets/xot');
     SEN.E.setEvaluateParams(SEN.p,senParams(senCap()));SEN.E.newGame(SEN.p);
     SEN.st='ready';return true;
@@ -3165,13 +3163,14 @@ function senPvApply(m){const same=n=>n&&n.me===m.me&&n.b.length===64&&n.b.every(
   const cn=node();const list=same(cn)?[cn]:S.hist.filter(same);
   for(const n of list){if(!n.vals||n.vals[m.sq]===undefined) continue;(n.pv||(n.pv={}))[m.sq]=m.pv;if(n===cn) throttledRender();}}
 function senStatus(){const el=document.getElementById('senSt');if(!el) return;
-  el.textContent=cfg.eng!=='sensei'?(window.KN_SENSEI?'Othello Sensei に切り替えると、Sensei の評価関数（約23MB・book は使いません）で読みます。':'Othello Sensei は GitHub 版（328-cocoa.github.io/kifunote）だけで使えます。')
-    :SEN.st==='ready'?'🧠 Othello Sensei の評価関数で読んでいます（book は使いません）。© Michele Borassi ほか・Apache-2.0'
-    :SEN.st==='loading'?'Othello Sensei を読み込み中…（初回は約23MBのダウンロード）':SEN.st==='fail'?'Sensei を起動できませんでした：'+SEN.err:'';}
+  const t=cfg.eng!=='sensei'?(window.KN_SENSEI?'':'Othello Sensei は GitHub 版で使えます。')
+    :SEN.st==='ready'?'🧠 Othello Sensei で読んでいます（© Michele Borassi ほか・Apache-2.0）'
+    :SEN.st==='loading'?'Othello Sensei を読み込み中…':SEN.st==='fail'?'Sensei を起動できませんでした：'+SEN.err:'';
+  el.textContent=t;el.classList.toggle('hide',!t);}
 function senCoi(){const k=+(sessionStorage.getItem('knCoi')||0);if(k>=2) return false;sessionStorage.setItem('knCoi',String(k+1));
   window.coi={coepCredentialless:()=>false,coepDegrade:()=>false,quiet:true,doReload:()=>{navigator.serviceWorker.ready.then(()=>setTimeout(()=>location.reload(),300));}};
   const s=document.createElement('script');s.src='coi-serviceworker.js';document.head.appendChild(s);return true;}
-function senCoiOff(){try{navigator.serviceWorker&&navigator.serviceWorker.getRegistrations().then(rs=>{for(const r of rs){const u=(r.active||r.installing||r.waiting||{}).scriptURL||'';if(/coi-serviceworker/.test(u)) r.unregister();}});}catch(e){}}
+function senCoiOff(){try{if(!navigator.serviceWorker) return Promise.resolve();return navigator.serviceWorker.getRegistrations().then(rs=>Promise.all(rs.filter(r=>/coi-serviceworker/.test((r.active||r.installing||r.waiting||{}).scriptURL||'')).map(r=>r.unregister()))).catch(()=>{});}catch(e){return Promise.resolve();}}
 async function engSwitch(boot){
   if(cfg.eng==='sensei'){
     if(!window.KN_SENSEI){cfg.eng='kl';saveCfg();syncSegs();if(!boot) toast('Othello Sensei は GitHub 版（328-cocoa.github.io/kifunote）だけで使えます',4500);senStatus();return;}
@@ -3179,10 +3178,14 @@ async function engSwitch(boot){
       cfg.eng='kl';saveCfg();syncSegs();toast('このブラウザでは Sensei を使えませんでした（Kifu Lab に戻しました）',5000);senStatus();return;}
     sessionStorage.removeItem('knCoi');
     senStatus();const ok=await senLoad();
-    if(!ok){cfg.eng='kl';saveCfg();syncSegs();toast('Sensei を起動できませんでした：'+SEN.err,5000);}
+    if(!ok){cfg.eng='kl';saveCfg();syncSegs();toast('Sensei を起動できませんでした：'+SEN.err+'（Kifu Lab に戻します）',5000);if(senReset()) return;}
     else if(!boot) toast('🧠 Othello Sensei で読みます',2500);
-  }else{if(SEN.st==='ready'){try{SEN.E.stop(SEN.p);}catch(e){}}if(!boot) senCoiOff();}
+  }else{if(SEN.st==='ready'){try{SEN.E.stop(SEN.p);}catch(e){}}if(senReset()) return;}
   senStatus();evalReady=false;setThreads();evalSwitched();}
+// Kifu Lab に戻すときは Sensei 用の準備（Service Worker）を外し、Sensei を動かしていたら1回だけ読み込み直してふつうの状態に戻す
+function senReset(){const off=senCoiOff();sessionStorage.removeItem('knCoi');
+  if(window.crossOriginIsolated&&window.KN_SENSEI&&!sessionStorage.getItem('knRst')){sessionStorage.setItem('knRst','1');Promise.race([off,sleepMs(3000)]).then(()=>setTimeout(()=>location.replace(location.pathname+'?r='+Date.now()),600));return true;}
+  sessionStorage.removeItem('knRst');return false;}
 function syncSegs(){document.querySelectorAll('.seg[data-k=eng] button').forEach(b=>b.classList.toggle('on',b.dataset.v===cfg.eng));}
 // ---- Kifu Lab evaluation (weights read from Kifu Lab's page or its exported file) ----
 let klW=null;const KL_LEN=167265*10;const KLV=()=>cfg.klver==='1'?'1':'5';const klKey=()=>'kifulab-eval-v'+KLV();
@@ -3204,7 +3207,7 @@ async function klParse(text){
   const w=await klInflate(b64);if(w.length!==KL_LEN) throw new Error(`評価関数の大きさが違います（${w.length}）`);
   return {w,wb:Int16Array.from(wb),wm:wm?Int16Array.from(wm):null,wh:wh?Int32Array.from(wh):null};}
 function klSend(){for(const e of pool.concat(typeof prEng!=='undefined'&&prEng?prEng:[])) e.w.postMessage({type:'klweights',...klW});}
-function evalSwitched(){EC.clear();ecLoad().then(()=>{if(!ana.running) render();});for(const n of S.hist){n.vals={};n.depths={};n.exact={};n.pv={};n.sel={};n.bound={};n.mn={};n.prog=undefined;n.stage='';}
+function evalSwitched(){EC.clear();ecLoad().then(()=>{if(!ana.running) render();});for(const n of S.hist){clearVals(n);n.sel={};n.bound={};n.mn={};n.prog=undefined;n.stage='';}
   chipReady();klStatus();if(!ana.running){render();think();}}
 function klStatus(){const el=document.getElementById('klSt');if(!el) return;
   el.textContent=klW?(klW.bundled?(cfg.klver==='1'?'アプリ同梱の Kifu Lab 評価関数（もとの版）を使っています':'アプリ同梱の Kifu Lab 評価関数（学習版：WTHOR・自分の対局・cocoa book で学習）を使っています'):'Kifu Lab から読み込んだ評価関数を使っています')+'（46パターン×10フェーズ＋着手可能数＋手作り評価・WASMで高速に読みます）':'まだ読み込まれていません。Kifu Lab の設定にある「評価関数をコピー（Othello Analyzer 用）」を押してから、ここで「クリップボードから読み込む」を押してください（Kifu Lab のページの .html ファイルからも読み込めます）';}
@@ -3215,27 +3218,25 @@ async function klImportText(text){const st=document.getElementById('klSt');st.te
     evalSwitched();toast('Kifu Lab の評価関数に切り替えました',3000);}
   catch(err){st.textContent='読み込めませんでした：'+(err.message||err);}}
 
-function chipReady(){if(senOn()){setChip('Othello Sensei 評価関数',true);return;}const r=pool.filter(e=>e.ready).length;if(!r&&!evalBuf&&!evalDropped&&klW&&cfg.evalSrc==='kl'){setChip('Kifu Lab 評価関数',true);return;}
+function chipReady(){if(senOn()){setChip('Othello Sensei 評価関数',true);return;}const r=pool.filter(e=>e.ready).length;if(!r&&klW&&cfg.evalSrc==='kl'){setChip('Kifu Lab 評価関数',true);return;}
   if(r===pool.length) setChip((klActive()?'Kifu Lab':'Egaroucid')+' 評価関数'+(pool.length>1?` · ${pool.length}スレッド`:''),true);
   else setChip(`評価関数 展開中 ${r}/${pool.length}`,false);}
 const autoThreads=()=>IOS?2:Math.max(1,Math.min(3,(navigator.hardwareConcurrency||4)-2)); // iPhoneは速いコア2つ分（メモリと電池に配慮）。ほかは最大3
 function setThreads(){
   const n=senOn()?1:cfg.eco==='on'?1:cfg.threads==='auto'?autoThreads():Math.max(1,Math.min(maxThreads,+cfg.threads||1));
   for(const e of pool) e.w.terminate();pool.length=0;
-  if(curGroup){const g=curGroup;curGroup=null;g.resolve(null);}
+  dropGroup();
   for(let i=0;i<n;i++) pool.push(mkEngine());
-  if(hasEval()) chipReady();
 }
 // 長い完全読みの途中（同期処理）では abort が届かないので、手番が来ても終わらないスレッドは作り直す
 const sleepMs=ms=>new Promise(r=>setTimeout(r,ms));
-function engWaitReady(e,ms){return new Promise(res=>{if(e.ready||!hasEval()) return res(true);const t0=performance.now();const iv=setInterval(()=>{if(e.ready||performance.now()-t0>ms){clearInterval(iv);res(e.ready);}},30);});}
 async function freeEngines(list,wait=250){
   if(!list.some(e=>e.cur)) return false;
   for(const e of list) if(e.cur) e.w.postMessage({type:'abort'});
   const t0=performance.now();while(list.some(e=>e.cur)&&performance.now()-t0<wait) await sleepMs(25);
   let re=false;
   for(let i=0;i<list.length;i++){const e=list[i];if(!e.cur) continue;e.w.terminate();e.cur=null;list[i]=mkEngine();re=true;}
-  if(re){if(list===pool&&curGroup){const g=curGroup;curGroup=null;g.resolve(null);}await Promise.all(list.map(e=>engWaitReady(e,6000)));}
+  if(re&&list===pool) dropGroup();
   return re;
 }
 // 読みが得られなかったときの保険: 隅 > 相手の打てる場所が少ない手
@@ -3244,7 +3245,7 @@ function aiQuick(n){const ms=movesOf(n.b,n.me);let best=ms[0],bs=-1e9;for(const 
 function onEngineMsg(e,m){
   if(m.type==='weights'){
     if(m.ok){e.ready=true;chipReady();
-      if(pool.every(x=>x.ready)&&!evalReady){evalReady=true;if(!evalLoadedOnce){evalLoadedOnce=true;for(const n of S.hist){n.vals={};n.depths={};n.exact={};n.pv={};}}if(!ana.running) think();}}
+      if(pool.every(x=>x.ready)&&!evalReady){evalReady=true;if(!evalLoadedOnce){evalLoadedOnce=true;for(const n of S.hist) clearVals(n);}if(!ana.running) think();}}
     else setChip('評価関数エラー（簡易評価で動作中）',false);
     return;
   }
@@ -3301,7 +3302,7 @@ let BK_SLEEP=false; // 大きいbookの取り込み中は、読み（エンジ�
 function request(n,timeMs,exactMs,opt={}){
   return new Promise(resolve=>{
     if(BK_SLEEP){resolve(null);return;}
-    if(!opt.keep&&curGroup){const g=curGroup;curGroup=null;g.resolve(null);}
+    if(!opt.keep) dropGroup();
     const engines=opt.engines||pool;
     const moves=movesOf(n.b,n.me).sort((a,b)=>(n.vals[b]??-1e9)-(n.vals[a]??-1e9));
     const k=Math.min(engines.length,moves.length);
@@ -3474,7 +3475,7 @@ async function think(){const tq=++thinkSeq;
   const ai=isAI(n.me);
   // 打てる手がぜんぶ book にある局面は、読む意味がないので読まない（「📖 book」と表示）
   if(!ai&&cfg.bookUse==='on'&&bookList.length){const bk=await bookMovesAsync(n);if(tq!==thinkSeq||n!==node()||ana.running) return;const ms=movesOf(n.b,n.me);
-    if(bk&&ms.length&&ms.every(m=>bk[m]!==undefined)){if(curGroup){const g=curGroup;curGroup=null;g.resolve(null);for(const e of pool) e.w.postMessage({type:'abort'});}n.stage='book';n.prog=1;render();return;}}
+    if(bk&&ms.length&&ms.every(m=>bk[m]!==undefined)){dropGroup();abortPool();n.stage='book';n.prog=1;render();return;}}
 
   if(ai&&cfg.mode==='play'&&cfg.pstyle&&cfg.pstyle!=='normal'){const sm=styleMove(n);if(sm>=0){render();aiTimer=setTimeout(()=>{if(n===node()&&isAI(n.me)) play(sm);},500);return;}}
   if(ai&&cfg.bookUse==='on'&&bookList.length){const bk=await bookMovesAsync(n);if(n!==node()||!isAI(n.me)) return;if(bk){render();const src={};for(const k in bk) src[k]=bk[k].v;
@@ -3494,7 +3495,7 @@ async function think(){const tq=++thinkSeq;
       if(el>t*0.7&&gap>=250&&dep>=10) break;
       if(el>t&&(gap>=80||dep>=12)) break;
       if(el>cap) break;}
-    if(!done){for(const e of pool) e.w.postMessage({type:'abort'});if(curGroup){const g=curGroup;curGroup=null;g.resolve(null);}}
+    if(!done){abortPool();dropGroup();}
     if(n!==node()) return;render();
     if(!isAI(n.me)) return;
     if(Object.keys(valsOf(n)).length){n.aiTry=0;aiTimer=setTimeout(()=>{if(n===node()&&isAI(n.me)) aiPlay(n);},120);}
@@ -3556,30 +3557,7 @@ async function idbDel(k){try{const db=await idb();db.transaction('kv','readwrite
 async function idbPut(k,v){const db=await idb();return new Promise((res,rej)=>{const t=db.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=()=>res();t.onerror=()=>rej(t.error);});}
 const EVAL_KEY='egaroucid-eval-v1';
 async function loadEval(){
-  // 評価関数は Kifu Lab のみ（Egaroucid の重み約20MBは読み込まない・保存済みなら消して容量を空ける）
-  idbDel(EVAL_KEY);setChip('Kifu Lab 評価関数',true);return;
-  if(typeof DecompressionStream==='undefined'){setChip('この端末は非対応（簡易評価）',false);return;}
-  let buf=null;
-  try{buf=await idbGet(EVAL_KEY);}catch(e){}
-  if(!buf){
-    try{
-      // 自分のサイトに置いたとき：1ファイルにまとめた egaroucid.bin があればそれを使う
-      try{const r1=await fetch(new URL('egaroucid.bin',location.href));if(r1.ok){const ab=await r1.arrayBuffer();if(ab.byteLength>1e7){buf=ab;try{await idbPut(EVAL_KEY,buf);}catch(e){}}}}catch(e){}
-      if(!buf){
-      const parts=[];const sizes=[6857367,6857367,6857366];const total=sizes.reduce((a,b)=>a+b);let got=0;
-      for(let i=0;i<3;i++){
-        const r=await fetch(new URL('eval/w'+i+'.wasm',location.href));if(!r.ok) throw new Error('HTTP '+r.status);
-        const rd=r.body.getReader();
-        for(;;){const {done,value}=await rd.read();if(done) break;parts.push(value);got+=value.length;setChip('評価関数 DL '+Math.min(99,Math.floor(got/total*100))+'%',false);}
-      }
-      buf=await new Blob(parts).arrayBuffer();
-      try{await idbPut(EVAL_KEY,buf);}catch(e){}
-      }
-    }catch(e){if(cfg.evalSrc==='kl'){setChip('Kifu Lab 評価関数',true);return;}setChip('評価関数を取得できません（簡易評価）',false);return;}
-  }
-  evalBuf=buf;chipReady();
-  for(const e of pool) sendWeights(e.w);
-  if(IOS) setTimeout(()=>{if(pool.every(e=>e.ready)){evalBuf=null;evalDropped=true;}},20000);
+  idbDel(EVAL_KEY);setChip('Kifu Lab 評価関数',true); // 評価関数は Kifu Lab のみ（Egaroucid の重み約20MBは読み込まない・保存済みなら消して容量を空ける）
 }
 
 // ================= game analysis (Sensei-like) =================
@@ -3613,7 +3591,7 @@ async function runGameAnalysis(opts){
   if(cfg.mode==='play'){cfg.mode='study';saveCfg();}
   ana.running=true;ana.cancel=false;ana.fin=0;ana.total=idx.length;clearTimeout(aiTimer);
   const prog=document.getElementById('anaProg');prog.classList.remove('hide');document.getElementById('anaBar').style.width='0%';
-  if(curGroup){const g=curGroup;curGroup=null;g.resolve(null);}
+  dropGroup();
   renderAnalysis();
   let next=0;
   await Promise.all(pool.map(async e=>{
@@ -4176,7 +4154,7 @@ function setHdrVar(){try{const h=document.querySelector('header.top');if(h) docu
 addEventListener('resize',setHdrVar);addEventListener('orientationchange',()=>setTimeout(setHdrVar,300));setTimeout(setHdrVar,0);
 // ---- 省電力: 必要のないときは読みを止める ----
 let paused=false,lastTouch=Date.now();
-function stopThinking(){clearTimeout(aiTimer);if(ana.running) return;for(const e of pool) e.w.postMessage({type:'abort'});if(curGroup){const g=curGroup;curGroup=null;g.resolve(null);}}
+function stopThinking(){clearTimeout(aiTimer);if(ana.running) return;abortPool();dropGroup();}
 function pauseThinking(reason){if(ana.running||cfg.mode==='play') return;stopThinking();paused=reason||true;renderPaused();}
 function resumeThinking(){if(!paused) return;paused=false;renderPaused();if(curView==='an') think();}
 function renderPaused(){const el=$id('pauseNote');if(el) el.classList.toggle('hide',!paused);}
@@ -4287,7 +4265,7 @@ function syncEditSeg(){
   document.querySelectorAll('#brush button').forEach(x=>x.classList.toggle('on',+x.dataset.v===ed.brush));
   document.querySelectorAll('#editSide button').forEach(x=>x.classList.toggle('on',+x.dataset.v===ed.me));
 }
-$id('eStart').onclick=()=>{closeSheet();stopPlay(true);clearTimeout(aiTimer);if(curGroup){const g=curGroup;curGroup=null;g.resolve(null);}
+$id('eStart').onclick=()=>{closeSheet();stopPlay(true);clearTimeout(aiTimer);dropGroup();
   ed.b=node().b.slice();ed.me=node().me;cfg.mode='edit';syncEditSeg();render();toast('マスをタップして石を置きます');};
 $id('brush').onclick=e=>{const b=e.target.closest('button');if(!b) return;ed.brush=+b.dataset.v;syncEditSeg();};
 $id('editSide').onclick=e=>{const b=e.target.closest('button');if(!b) return;ed.me=+b.dataset.v;syncEditSeg();render();};
@@ -4353,7 +4331,7 @@ document.querySelectorAll('.seg[data-k]').forEach(seg=>{
     if(k==='pclock') return;
     if(k==='pstart'){aiOpenUI();return;}
     if(k==='eng'){engSwitch(false);return;}
-    if(k==='evalSrc'){if(cfg.evalSrc==='kl'&&!klW){klLoadBundled().then(()=>{klSend();evalSwitched();klStatus();}).catch(()=>{cfg.evalSrc='eg';saveCfg();sync();toast('Kifu Lab の評価関数を読み込めませんでした',4000);});return;}evalSwitched();return;} if(k==='threads'){evalReady=false;setThreads();if(!evalBuf) think();return;}
+    if(k==='evalSrc'){if(cfg.evalSrc==='kl'&&!klW){klLoadBundled().then(()=>{klSend();evalSwitched();klStatus();}).catch(()=>{cfg.evalSrc='eg';saveCfg();sync();toast('Kifu Lab の評価関数を読み込めませんでした',4000);});return;}evalSwitched();return;} if(k==='threads'){evalReady=false;setThreads();think();return;}
     if(k==='umiB'||k==='umiW'){const b=cfg.umiB==='best'?null:+cfg.umiB,w=cfg.umiW==='best'?null:+cfg.umiW;if(b!==null&&w!==null&&b>-w) toast('黒番と白番の条件に共通する範囲がありません（黒の下限 ≤ −白の下限 にしてください）。最善進行で計算します',5000);render();return;}
     if(['bookUse','umigame','bkExact','hints','topn','stab'].includes(k)){render();return;}
     if(!ana.running){render();think();}};
@@ -4929,7 +4907,7 @@ function regSheet(){opnPos();const L=prLoad('oa_aiops',[]);const top=OPN.filter(
   $id('regAdd').onclick=()=>{const e=top[+$id('regSel').value];const L2=prLoad('oa_aiops',[]);L2.push({kf:toF5(e[0]),name:e[1],w:3});save(L2);};
   $id('regCur').onclick=()=>{let k='';for(let j=1;j<=S.cur&&k.length<60;j++){const m=S.hist[j].mv;if(m>=0) k+=sqName(m);}if(!k||!isStdRoot()){toast('初期局面からの手順で使ってね',2500);return;}const L2=prLoad('oa_aiops',[]);L2.push({kf:k,name:openingName(S.cur)||('手順 '+k.slice(0,12)+'…'),w:3});save(L2);};}
 // ---- 💾 設定のプロファイル ----
-const PROF_KEYS=['level','aiTime','pstyle','pchar','teach','promo','pclock','pclockAI','lvOp','lvMid','lvEnd','phand','pcolor','pstart','begin','pguard','phide','pauto','evalSrc','klver','calib','theme','sskin','openv','reply','thermo','opwarn','parity','fz','sound','vib','speak','bookUse','umigame','anim','coords','pvArrow','conf','hintTime'];
+const PROF_KEYS=['level','aiTime','pstyle','pchar','teach','promo','pclock','pclockAI','lvOp','lvMid','lvEnd','phand','pcolor','pstart','begin','pguard','phide','pauto','evalSrc','klver','calib','theme','sskin','openv','reply','thermo','opwarn','parity','fz','sound','vib','speak','bookUse','umigame','anim','coords','conf','hintTime'];
 function profSheet(){const L=prLoad('oa_profiles',[]);
   openSheet(`<h2>💾 設定のプロファイル</h2><p class="st" style="margin-top:-4px">AI対局と表示の設定をまとめて保存・切り替え</p><div class="psl">${L.map((x,i)=>`<div class="psr bmr"><button class="bmo" data-ld="${i}"><span>${escH(x.name)}</span><small>${LVNAME[x.c.level]||''} · ${x.c.aiTime/1000}秒 · ${new Date(x.t).toLocaleDateString('ja-JP')}</small></button><button class="lk" data-rm="${i}">削除</button></div>`).join('')||'<p class="note">まだありません</p>'}</div>
     <div class="row"><input id="pfName" class="linp" placeholder="名前（例: 練習用・観戦用）"><button class="btn pri" id="pfSave" style="flex:0 0 auto">今の設定を保存</button></div><div class="row"><button class="btn" data-x>閉じる</button></div>`);
@@ -7062,7 +7040,7 @@ let wakeLk=null;async function wakeOn(){try{if(navigator.wakeLock&&!wakeLk){wake
 function wakeOff(){try{wakeLk&&wakeLk.release();}catch(e){}wakeLk=null;}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&bkBusy) wakeOn();});
 const bkSameFile=(r,f)=>r&&r.name===f.name&&r.size===f.size&&(r.lm||0)===(f.lastModified||0);
-function bkEnginesSleep(){BK_SLEEP=true;try{if(curGroup){const g=curGroup;curGroup=null;g.resolve(null);}for(const e of pool) e.w.terminate();pool.length=0;
+function bkEnginesSleep(){BK_SLEEP=true;try{dropGroup();for(const e of pool) e.w.terminate();pool.length=0;
   if(prEng){for(const e of prEng) e.w.terminate();prEng=null;PR.next=null;prChain=Promise.resolve();}if(poEng){for(const e of poEng) e.w.terminate();poEng=null;}}catch(e){}}
 function bkEnginesWake(){if(!BK_SLEEP) return;BK_SLEEP=false;try{setThreads();}catch(e){}try{render();think();}catch(e){}}
 async function bkBigImport(f,id,depth){
@@ -7251,7 +7229,7 @@ function myBtns(running,which){
 async function myBegin(which){
   if(myRun){myRun.stop=true;return null;}
   if(ana.running||bkBusy) return null;
-  myRun={stop:false};bkBusy=true;ana.running=true;clearTimeout(aiTimer);if(curGroup){const g=curGroup;curGroup=null;g.resolve(null);}
+  myRun={stop:false};bkBusy=true;ana.running=true;clearTimeout(aiTimer);dropGroup();
   myBtns(true,which);document.getElementById('myBkLog').innerHTML='';
   return myRun;
 }
@@ -7369,7 +7347,7 @@ document.getElementById('myBkLearn').onclick=async()=>{
 document.getElementById('benchBtn').onclick=async()=>{
   if(ana.running||!pool.length) return;
   const out=document.getElementById('benchOut');out.textContent='測定中…（10〜30秒）';
-  ana.running=true;clearTimeout(aiTimer);if(curGroup){const g=curGroup;curGroup=null;g.resolve(null);}
+  ana.running=true;clearTimeout(aiTimer);dropGroup();
   const base='e6f6f5f4g5e7e3c5d3f3g6g4c4h5h6h4h3g3e2c2c3b4f7f1d6b3c6d2f8f2h2e8d7c7d8g8b8g2b6g7h8c8b7a8b5a7h7a6d1e1b1c1a5a1a4a3g1h1a2b2';
   let ms=0,nodes=0;
   for(const cut of [42,43,44]){
@@ -8213,7 +8191,7 @@ async function klLoadBundled(){const r=await fetch(new URL(cfg.klver==='1'?'kl.j
   if(k&&k.w&&k.w.length===KL_LEN){klW=k;klSend();if(cfg.evalSrc==='kl') evalSwitched();}}catch(e){}klStatus();
   if(!klActive()) ecLoad().then(()=>render());})();
 setThreads();
-if(cfg.eng==='sensei') engSwitch(true);else senStatus();
+if(cfg.eng==='sensei') engSwitch(true);else{senStatus();if(window.crossOriginIsolated&&window.KN_SENSEI) senReset();else sessionStorage.removeItem('knRst');}
 labels();
 let restored=false;
 try{const g=JSON.parse(localStorage.getItem('oa_game')||'null');
@@ -8223,5 +8201,5 @@ if(!restored) newGame(); else settle();
 libInit();
 loadEval();
 </script>
-<style>.knupd{position:fixed;left:12px;right:12px;bottom:calc(var(--tbh,0px) + 16px + env(safe-area-inset-bottom));z-index:60;display:flex;align-items:center;gap:10px;padding:10px 12px 10px 16px;border-radius:16px;background:#24443a;color:#fff;font-size:14px;box-shadow:0 6px 24px rgba(0,0,0,.25)}.knupd span{flex:1}.knupd button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:7px 14px;background:#27a77c;color:#fff}.knupd i{font-style:normal;padding:4px 6px;opacity:.7}</style><script>(function(){const KN_BUILD="d2aba00a47b4";let shown=false,busy=false;async function chk(){if(shown||busy||!navigator.onLine)return;busy=true;try{const r=await fetch("./?u="+Date.now(),{cache:"no-store"});if(r.ok){const t=await r.text();const m=/KN_BUILD="([0-9a-f]{12})"/.exec(t);if(m&&m[1]!==KN_BUILD)show();}}catch(e){}busy=false;}function show(){shown=true;const d=document.createElement("div");d.className="knupd";d.innerHTML="<span>✨ 新しいバージョンがあります</span><button>更新する</button><i>✕</i>";d.querySelector("button").onclick=()=>{location.replace("./?v="+Date.now());};d.querySelector("i").onclick=()=>d.remove();document.body.appendChild(d);}setTimeout(chk,8000);setInterval(chk,30*60*1000);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")setTimeout(chk,1500);});})();</script></body>
+<style>.knupd{position:fixed;left:12px;right:12px;bottom:calc(var(--tbh,0px) + 16px + env(safe-area-inset-bottom));z-index:60;display:flex;align-items:center;gap:10px;padding:10px 12px 10px 16px;border-radius:16px;background:#24443a;color:#fff;font-size:14px;box-shadow:0 6px 24px rgba(0,0,0,.25)}.knupd span{flex:1}.knupd button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:7px 14px;background:#27a77c;color:#fff}.knupd i{font-style:normal;padding:4px 6px;opacity:.7}</style><script>(function(){const KN_BUILD="158bc451ae19";let shown=false,busy=false;async function chk(){if(shown||busy||!navigator.onLine)return;busy=true;try{const r=await fetch("./?u="+Date.now(),{cache:"no-store"});if(r.ok){const t=await r.text();const m=/KN_BUILD="([0-9a-f]{12})"/.exec(t);if(m&&m[1]!==KN_BUILD)show();}}catch(e){}busy=false;}function show(){shown=true;const d=document.createElement("div");d.className="knupd";d.innerHTML="<span>✨ 新しいバージョンがあります</span><button>更新する</button><i>✕</i>";d.querySelector("button").onclick=()=>{location.replace("./?v="+Date.now());};d.querySelector("i").onclick=()=>d.remove();document.body.appendChild(d);}setTimeout(chk,8000);setInterval(chk,30*60*1000);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")setTimeout(chk,1500);});})();</script></body>
 </html>
