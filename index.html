@@ -322,6 +322,8 @@ html[data-th^=hw] .kb i{background:repeating-linear-gradient(-45deg,#1c2722 0 5p
 .lvinfo b{color:var(--tx);font-weight:600}
 .lvinfo .bar{display:inline-block;width:48px;height:4px;border-radius:2px;background:var(--s3);vertical-align:2px;margin-left:6px;overflow:hidden}
 .lvinfo .bar i{display:block;height:100%;background:var(--ac)}
+.lvinfo .bar.inf i{width:35%;animation:lvinf 1.6s ease-in-out infinite}@keyframes lvinf{0%{transform:translateX(-100%)}100%{transform:translateX(290%)}}
+html[data-anim=off] .lvinfo .bar.inf i{animation:none;width:100%;opacity:.5}
 
 /* nav (fixed bottom bar on phones, as Kifu Lab) */
 .ctl{display:flex;align-items:center;gap:6px;margin-top:10px}
@@ -1108,14 +1110,11 @@ html[data-graph=off] #gDock,html[data-graph=off] .h2t:has(#gtt),html[data-graph=
       <div class="row" style="margin:0 0 6px"><input id="bkQ" class="linp" placeholder="手順で探す（例: f5d6c3d3c4）" autocapitalize="off"><button class="btn" id="bkQGo" style="flex:0 0 auto">🔍 探す</button></div>
       <div class="row" style="margin:0 0 6px"><button class="btn" id="bkHole">🧩 bookの穴探し（自分の対局から）</button></div>
       </details>
-      <div class="row" style="margin:0 0 6px"><button class="btn" id="preBtn">⚡ よく行く局面を先に読む</button></div>
-      <div hidden><!-- 評価をきたえる（校正・学習用書き出し）は画面から外した -->
       <details class="bkgrp"><summary>🧪 bookと棋譜で評価をきたえる</summary>
-      <div class="row" style="margin:0 0 6px"><button class="btn" id="calBtn2">📏 bookで評価値を校正</button></div>
+      <div class="row" style="margin:0 0 6px"><button class="btn" id="calBtn2">📏 bookで評価値を校正</button></div><div class="row" style="margin:0 0 6px"><button class="btn" id="preBtn">⚡ よく行く局面を先に読む</button></div>
       <div id="calInfo" class="st" style="font-size:12px"></div>
       <div class="row" style="margin:6px 0"><button class="btn" id="trExp">📦 学習用にbookを小さく書き出す</button></div>
       </details>
-      </div>
       <div class="set"><label>bookを使う<small>盤の評価値とAIの着手</small></label><div class="seg" data-k="bookUse"><button class="jp" data-v="on">使う</button><button class="jp" data-v="off">使わない</button></div></div>
       <div class="set"><label>bookより深く読めたら<small>AIの読みがbookの深さを超えた手はAIの値を使う</small></label><div class="seg" data-k="bookDeep"><button class="jp" data-v="on">AIの値</button><button class="jp" data-v="off">bookの値</button></div></div>
       <div class="set"><label>うみがめ数</label><div class="seg" data-k="umigame"><button class="jp" data-v="on">表示</button><button class="jp" data-v="off">非表示</button></div></div>
@@ -1164,24 +1163,23 @@ html[data-graph=off] #gDock,html[data-graph=off] .h2t:has(#gtt),html[data-graph=
     
     <div class="set"><label>石のデザイン</label><div class="seg" data-k="sskin"><button class="jp" data-v="def">つやつや</button><button class="jp" data-v="flat">フラット</button><button class="jp" data-v="pastel">パステル</button><button class="jp" data-v="ring">ふちどり</button></div></div>
     <div class="sect">読み</div>
-    <div class="set"><label>読み方<small>連続＝その局面にいるあいだ読み続ける／レベル指定＝決めた量を読んだら止まる</small></label><div class="seg" id="lvModeSeg"><button class="jp" data-v="inf">連続</button><button class="jp" data-v="lv">レベル指定</button></div></div>
+    <div class="set"><label>読み方<small>連続＝止めずに深く読み続ける（Sensei 風）</small></label><div class="seg" id="lvModeSeg"><button class="jp" data-v="inf">連続</button><button class="jp" data-v="lv">レベル指定</button></div></div>
     <div id="lvBox" class="lvbox"><div class="lvh"><span>レベル <b class="n" id="lvNum">21</b> <span class="lvc" id="lvCat">標準</span></span></div>
       <input type="range" min="1" max="30" step="1" id="lvRange">
       <div class="hint" id="lvDesc"></div></div>
     <div class="set"><label>終盤読み<small>この空きマス以下で終局まで読む</small></label><div class="seg" data-k="exact"><button data-v="18">18</button><button data-v="20">20</button><button data-v="22">22</button><button data-v="24">24</button><button data-v="26">26</button></div></div>
     <div class="set"><label>スレッド数<small>多いほど速く、電池を多く使う</small></label><div class="seg" data-k="threads"><button class="jp" data-v="auto">自動</button><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button><button data-v="4">4</button><button data-v="6">6</button></div></div>
-    <div class="set"><label>まとめて解析の時間<small>「解析」で棋譜をまるごと解析するときの1手あたりの時間（盤の読みには関係しません）</small></label><div class="seg" data-k="anaTime"><button data-v="500">0.5秒</button><button data-v="1000">1秒</button><button data-v="3000">3秒</button><button data-v="10000">10秒</button></div></div>
+    <div class="set"><label>解析の時間<small>1局面あたり</small></label><div class="seg" data-k="anaTime"><button data-v="500">0.5秒</button><button data-v="1000">1秒</button><button data-v="3000">3秒</button><button data-v="10000">10秒</button></div></div>
     <div class="set"><label>🔋 省電力モード<small>読みは1スレッド・止まるまでの時間を短く・画面の更新を控えめに・装飾を省略</small></label><div class="seg" data-k="eco"><button class="jp" data-v="off">オフ</button><button class="jp" data-v="on">オン</button></div></div>
     <div class="set"><label>連続の読みを自動で止める<small>この時間さわらないと一時停止（タップで再開）</small></label><div class="seg" data-k="idleStop"><button data-v="30000">30秒</button><button data-v="90000">90秒</button><button data-v="300000">5分</button><button class="jp" data-v="0">止めない</button></div></div>
+    <div class="set"><label>🧠 Sensei の連続の上限<small>評価エンジンが Othello Sensei のとき、この局面数まで読んだら止める</small></label><div class="seg" data-k="senMax"><button data-v="1e8">1億</button><button data-v="5e8">5億</button><button data-v="2e9">20億</button><button data-v="0">なし</button></div></div>
     <div class="sect">評価関数</div>
-    <div class="set"><label>🧠 評価エンジン</label><div class="seg wrap" data-k="eng"><button class="jp" data-v="kl">Kifu Lab（標準）</button><button class="jp" data-v="sensei">Othello Sensei</button></div></div>
+    <div class="set"><label>🧠 評価エンジン</label><div class="seg wrap" data-k="eng"><button class="jp" data-v="kl">棋譜 Note（標準）</button><button class="jp" data-v="sensei">Othello Sensei</button></div></div>
     <div class="hint" id="senSt" style="margin-top:4px"></div>
-    <div hidden><!-- 評価関数の読み込み・版の切り替え（画面からは外した。学習版に固定） -->
-    <div class="hint" style="margin-top:4px">Kifu Lab の評価関数を更新したときだけ、下から読み込み直します。</div>
-    <div class="row" style="margin-top:8px"><button class="btn" id="klPaste">クリップボードから読み込む</button></div><div class="row" style="margin-top:8px"><label class="btn fileBtn">ファイル（.json / Kifu Lab の .html）から読み込む<input type="file" id="klFile" accept=".json,.html,.htm,text/html,application/json"></label></div>
-    <div class="set" style="margin-top:8px"><label>Kifu Lab の版<small>学習版＝WTHOR・自分の対局・cocoa book で学習し直したもの</small></label><div class="seg" data-k="klver"><button class="jp" data-v="2">学習版</button><button class="jp" data-v="1">もとの版</button></div></div>
+    <div class="hint" style="margin-top:4px">評価関数を更新したときだけ、下から読み込み直します。</div>
+    <div class="row" style="margin-top:8px"><button class="btn" id="klPaste">クリップボードから読み込む</button></div><div class="row" style="margin-top:8px"><label class="btn fileBtn">ファイル（.json / .html）から読み込む<input type="file" id="klFile" accept=".json,.html,.htm,text/html,application/json"></label></div>
+    <div class="set" style="margin-top:8px"><label>評価関数の版<small>学習版＝WTHOR・自分の対局・cocoa book で学習し直したもの</small></label><div class="seg" data-k="klver"><button class="jp" data-v="2">学習版</button><button class="jp" data-v="1">もとの版</button></div></div>
     <div class="hint" id="klSt" style="margin-top:6px"></div>
-    </div>
     <div class="sect">使いやすさ</div>
     <div class="set"><label>効果音<small>石を置く音・正解／不正解の音</small></label><div class="seg" data-k="sound"><button class="jp" data-v="off">なし</button><button class="jp" data-v="on">あり</button></div></div>
     <div class="set"><label>振動<small>打ったとき・正解のときに手ごたえ（対応している端末だけ）</small></label><div class="seg" data-k="vib"><button class="jp" data-v="off">なし</button><button class="jp" data-v="on">あり</button></div></div>
@@ -1207,7 +1205,7 @@ html[data-graph=off] #gDock,html[data-graph=off] .h2t:has(#gtt),html[data-graph=
       <div class="note" id="benchOut" style="margin-top:0"></div>
     </details>
     <details class="adv"><summary>盤面の見方</summary>
-      <p class="note">各マスの数字は、そこに打ったときの最終石差の予想（手番側から見た値）です。枠つきのマス＝最善手、黄色の印＝book の値、薄い色＝読み途中。2行目は読みの種類で、✓＝完全読みの確定値、「≤✓」＝最善手を上回らないことだけ確定、87%・98%＝終盤の確率つき読み、dN＝中盤でN手先まで読んだ値です。3行目は探索した局面数。点線の丸は棋譜の次の手、黄色い点は確定石です。<br>中盤の評価には <b>Kifu Lab</b> の評価関数（このアプリ用に学習した重み）を使っています。評価のしくみ（パターン評価）と探索のプログラムは Egaroucid（© Takuto Yamana, GPL-3.0）を移植したものです。参考: <a href="https://github.com/Nyanyan/Egaroucid">Egaroucid</a> / <a href="https://github.com/borassi/othello-sensei">Othello Sensei</a><br>評価エンジンを <b>Othello Sensei</b> にしたとき（GitHub 版のみ）は、<a href="https://github.com/borassi/othello-sensei">Othello Sensei</a>（© Michele Borassi ほか, Apache License 2.0）の WebAssembly 版と評価関数をそのまま使います。Sensei は決まった深さでは読まないので、このときの dN は「探索した局面数から見積もった深さの目安」です（book と棋譜データベースは取り除いています。ライセンス全文は同梱の LICENSE-othello-sensei.txt）。</p>
+      <p class="note">各マスの数字は、そこに打ったときの最終石差の予想（手番側から見た値）です。枠つきのマス＝最善手、黄色の印＝book の値、薄い色＝読み途中。2行目は読みの種類で、✓＝完全読みの確定値、「≤✓」＝最善手を上回らないことだけ確定、87%・98%＝終盤の確率つき読み、dN＝中盤でN手先まで読んだ値です。3行目は探索した局面数。点線の丸は棋譜の次の手、黄色い点は確定石です。<br>中盤の評価には <b>棋譜 Note</b> の評価関数（このアプリ用に学習した重み）を使っています。評価のしくみ（パターン評価）と探索のプログラムは Egaroucid（© Takuto Yamana, GPL-3.0）を移植したものです。参考: <a href="https://github.com/Nyanyan/Egaroucid">Egaroucid</a> / <a href="https://github.com/borassi/othello-sensei">Othello Sensei</a><br>評価エンジンを <b>Othello Sensei</b> にしたとき（GitHub 版のみ）は、<a href="https://github.com/borassi/othello-sensei">Othello Sensei</a>（© Michele Borassi ほか, Apache License 2.0）の WebAssembly 版と評価関数をそのまま使います（book と棋譜データベースは取り除いています。ライセンス全文は同梱の LICENSE-othello-sensei.txt）。</p>
     </details>
     <div class="row"><button class="btn pri" data-x>完了</button></div>
   </div>
@@ -2889,7 +2887,7 @@ const count=b=>{let x=0,o=0;for(const v of b){if(v===1)x++;else if(v===-1)o++;}r
 // ================= config / state =================
 // HTML に入れる文字を安全にする（共通）
 function escH(x){return String(x||'').replace(/[<&>"]/g,c=>'&#'+c.charCodeAt(0)+';');}
-const cfg={cfgv:6,eng:'kl',navPin:'top',evDec:'2',evc:'std',evw:'500',pal:'mint',bookDeep:'on',prswap:'off',lvOp:'same',lvMid:'same',lvEnd:'same',pclockAI:'off',conf:'on',anim:'normal',coords:'on',klver:'2',calib:'on',sound:'off',vib:'off',speak:'off',fz:'1',openv:'off',reply:'off',thermo:'off',opwarn:'on',pchar:'normal',teach:'off',begin:'off',promo:'off',pclock:'0',parity:'off',bskin:'def',sskin:'def',lvNum:'21',mode:'play',black:'human',white:'ai',level:'max',aiTime:'1000',hintTime:'inf',exact:'24',anaTime:'1000',hints:'on',detail:'on',round:'2',flip:'off',bookUse:'on',bookAI:'on',bookDepth:'39',umigame:'on',bookFmt:'dat',bkExact:'24',umiB:'best',umiW:'best',stage:'on',exactAll:'all',lvMode:'21',threads:'auto',prune:'2',halfGap:'4',myTime:'auto',lrnD:'30',lrnE1:'2',lrnEs:'4',topn:'0',stab:'off',bmode:'ev',pcolor:'1',pstart:'init',pguard:'3',phide:'on',gmode:'ev',prk:'mis',prth:'4',pre:'12',prmid:'28',propen:'40',prpre:'20',prbal:'on',prrs:'all',prrg:'4',pthm:'pass',me:'',prsrc:'me',premis:'on',theme:'hwl',pauto:'on',phand:'0',popen:'',evalSrc:'kl',eco:'off',idleStop:'90000',pstyle:'normal',popp:''};
+const cfg={cfgv:6,eng:'kl',senMax:'1e8',navPin:'top',evDec:'2',evc:'std',evw:'500',pal:'mint',bookDeep:'on',prswap:'off',lvOp:'same',lvMid:'same',lvEnd:'same',pclockAI:'off',conf:'on',anim:'normal',coords:'on',klver:'2',calib:'on',sound:'off',vib:'off',speak:'off',fz:'1',openv:'off',reply:'off',thermo:'off',opwarn:'on',pchar:'normal',teach:'off',begin:'off',promo:'off',pclock:'0',parity:'off',bskin:'def',sskin:'def',lvNum:'21',mode:'play',black:'human',white:'ai',level:'max',aiTime:'1000',hintTime:'inf',exact:'24',anaTime:'1000',hints:'on',detail:'on',round:'2',flip:'off',bookUse:'on',bookAI:'on',bookDepth:'39',umigame:'on',bookFmt:'dat',bkExact:'24',umiB:'best',umiW:'best',stage:'on',exactAll:'all',lvMode:'21',threads:'auto',prune:'2',halfGap:'4',myTime:'auto',lrnD:'30',lrnE1:'2',lrnEs:'4',topn:'0',stab:'off',bmode:'ev',pcolor:'1',pstart:'init',pguard:'3',phide:'on',gmode:'ev',prk:'mis',prth:'4',pre:'12',prmid:'28',propen:'40',prpre:'20',prbal:'on',prrs:'all',prrg:'4',pthm:'pass',me:'',prsrc:'me',premis:'on',theme:'hwl',pauto:'on',phand:'0',popen:'',evalSrc:'kl',eco:'off',idleStop:'90000',pstyle:'normal',popp:''};
 try{Object.assign(cfg,JSON.parse(localStorage.getItem('oa_cfg')||'{}'));}catch(e){}
 cfg.mode='study'; // v3: always open in analysis (AI対局 is started from its sheet)
 if((cfg.cfgv||1)<2){cfg.hintTime='inf';cfg.exact='24';cfg.cfgv=2;}
@@ -2907,7 +2905,7 @@ if(cfg.cfgv<12){if(![24,28,32].includes(+cfg.prmid)) cfg.prmid='28';cfg.cfgv=12;
 // 見た目は「いつもの」に固定（テーマのシンプル・色・盤のデザインは選べなくしました）
 if(cfg.theme==='cool') cfg.theme='hwl';cfg.pal='mint';cfg.bskin='def';
 // v3: options that were removed from the settings are fixed to their recommended values
-Object.assign(cfg,{klver:'2',calib:'off',hintTime:'inf',exactAll:'all',round:'2',stage:'on',detail:'on'});
+Object.assign(cfg,{hintTime:'inf',exactAll:'all',round:'2',stage:'on',detail:'on'});
 if(!['500','1000','3000','10000'].includes(cfg.anaTime)) cfg.anaTime='1000';
 if(!['18','20','22','24','26'].includes(cfg.exact)) cfg.exact='24';
 const saveCfg=()=>{try{localStorage.setItem('oa_cfg',JSON.stringify(cfg));}catch(e){}};
@@ -2932,7 +2930,7 @@ const LVNAME={max:'最強',d7:'七段',d5:'五段',d3:'三段',d1:'初段',k3:'3
 const S={root:{b:startBoard(),me:1},hist:[],cur:0,libId:null,libLine:0,main:null,title:'',endShown:false,imp:null,impValid:-1};
 const evD=()=>{const d=+(cfg.evDec??2);return d>=0&&d<=2?d:2;};
 const fmt=(v)=>{const d=evD();const a=Math.abs(v/100);const s=a.toFixed(d);return (+s===0?'±':v>0?'+':'−')+s;};
-const nodeFmt=x=>x>=1e9?(x/1e9).toFixed(1)+'G':x>=1e6?(x/1e6).toFixed(1)+'M':x>=1e3?Math.round(x/1e3)+'k':String(x);
+const nodeFmt=x=>x>=1e8?(x/1e8).toFixed(x>=1e9?0:1)+'億':x>=1e5?Math.round(x/1e4)+'万':x>=1e4?(x/1e4).toFixed(1)+'万':String(x); // 局面数を日本語の数え方で（4530万・1.2億）
 const CORN=[0,7,56,63],XSQ={9:0,14:7,49:56,54:63},CSQ={1:0,8:0,6:7,15:7,48:56,57:56,55:63,62:63};
 const isEdge=s=>{const r=s>>3,c=s&7;return r===0||r===7||c===0||c===7;};
 const fmt2=v=>{const s=Math.abs(v/100).toFixed(evD());return (+s===0?'±':v>0?'+':'−')+s;};
@@ -3067,20 +3065,24 @@ function mkEngine(small){
 }
 // ---- 🧠 Othello Sensei（評価エンジンの切り替え・GitHub 版だけ）: Apache-2.0, © Michele Borassi ほか ----
 // Sensei は1つで複数スレッドを使うので、読みのスレッド（pool）は1つ。ワーカーと同じ形のメッセージを返す「代役」をつくる
-const SEN={st:'off',E:null,p:0,cur:null,err:'',pr:null};
+const SEN={st:'off',E:null,p:0,cur:null,err:'',pr:null,run:false,pend:null};
+function senGo(){SEN.run=true;SEN.E.evaluate(SEN.p);} // 続きを読む（読み中の印をつけてから）
 const senOn=()=>cfg.eng==='sensei'&&SEN.st==='ready';
 const senSq=s=>63-s;
 const SEN_SYM=[(r,c)=>[r,c],(r,c)=>[c,r],(r,c)=>[7-r,7-c],(r,c)=>[7-c,7-r],(r,c)=>[r,7-c],(r,c)=>[7-r,c],(r,c)=>[c,7-r],(r,c)=>[7-c,r]].map(f=>q=>{const [r,c]=f(q>>3,q&7);return r*8+c;}); // Sensei のマス番号 ⇄ このアプリのマス番号
-function senParams(maxPos,nextT){return {lower:-63,upper:63,max_positions:BigInt(Math.round(maxPos)),max_time_first_eval:0.05,max_time_next_evals:nextT||(IOS?0.4:0.3),max_time_analysis:1.0,max_time_play:1.0,error_play:20.0,max_error_move_play:6.0,
+function senParams(maxPos){return {lower:-63,upper:63,max_positions:BigInt(Math.round(maxPos)),max_time_first_eval:0.05,max_time_next_evals:IOS?0.4:0.3,max_time_analysis:1.0,max_time_play:1.0,error_play:20.0,max_error_move_play:6.0,
   n_threads:cfg.eco==='on'?1:IOS?2:Math.max(1,Math.min(4,(navigator.hardwareConcurrency||4)-1)),delta:6.0,approx:false,use_book:false,reevaluate_during_analysis:false,
   thor_filters:{max_games:100,start_year:1900,end_year:3000},sensei_action:SEN.E.SenseiAction.Evaluates,evaluate_only_starting_position:false};}
 const senCap=()=>IOS?3e6:8e6; // 1回に覚えておく局面数の上限（メモリ）
-function senBudget(L){return L?Math.round(2e5*Math.pow(1.4,L-10)):Infinity;} // 読みのレベル → 読む局面数（Sensei が数える「探索した局面数」の単位。メモリの上限 senCap とは別）
+function senBudget(L){return L?Math.min(senCap(),Math.round(1.5e5*Math.pow(1.28,L-10))):senCap();} // 読みのレベル → 読む局面数
 function senLoad(){if(SEN.pr&&SEN.st!=='fail') return SEN.pr;SEN.st='loading';
   SEN.pr=(async()=>{try{
     if(!window.KN_SENSEI) throw new Error('GitHub 版でのみ使えます');
     if(!window.crossOriginIsolated||typeof SharedArrayBuffer==='undefined') throw new Error('この画面では Sensei の準備（複数スレッド）ができませんでした');
-    window.onUpdateAnnotations=(tid,fin)=>{const w=SEN.cur;if(w) try{w.upd(tid,fin);}catch(e){console.error(e);}};
+    // Sensei は evaluate 1回ごとに1回この知らせを返す。読んでいる最中に局面を差し替えると固まることがあるので、
+    // 差し替えは「知らせが来て止まったあと」に行う（SEN.pend）
+    window.onUpdateAnnotations=(tid,fin)=>{SEN.run=false;if(SEN.pend){const g=SEN.pend;SEN.pend=null;try{g();}catch(e){console.error(e);}return;}
+      const w=SEN.cur;if(w) try{w.upd(tid,fin);}catch(e){console.error(e);}};
     window.onSetBoard=()=>{};window.onUpdateTimers=()=>{};
     setChip('Othello Sensei 読み込み中…',false);
     const to=new Promise((_,rej)=>setTimeout(()=>rej(new Error('読み込みに時間がかかりすぎました（この端末ではメモリが足りないかもしれません）')),IOS?25000:40000));
@@ -3107,49 +3109,65 @@ function senKids(ch,b,me,legal){
     r[got[i]]={v,ex,dn};}
   r._nodes=nodes;return r;}
 function mkSensei(){
-  const e={cur:null,ready:true,sen:true};let job=null,pvTok=0;
+  const e={cur:null,ready:true,sen:true};
+  let job=null;  // いま Sensei が読んでいるもの（本読み main か、最善筋づくりの pv）
+  let main=null; // アプリから頼まれている本読み（最善筋づくりで一時停止中も残る）
+  let pvTok=0;
   const send=d=>{try{e.w.onmessage({data:d});}catch(err){console.error(err);}};
   const stopEng=()=>{try{SEN.E.stop(SEN.p);}catch(_){}};
-  const finish=(fromAbort)=>{if(!job) return;const j=job;job=null;if(SEN.cur===w) SEN.cur=null;stopEng();
-    if(j.kind==='pv'){j.res(null);return;}
+  const start=(b,me,budget)=>{SEN.cur=w;
+    const go=()=>{SEN.cur=w;SEN.E.setEvaluateParams(SEN.p,senParams(Math.min(budget,senCap())));
+      if(!SEN.E.pasteBoard(SEN.p,senBoardStr(b,me))) throw new Error('pasteBoard');senGo();};
+    w._go=go;w._t=performance.now();
+    if(SEN.run){SEN.pend=go;stopEng();setTimeout(()=>{if(SEN.pend===go){SEN.pend=null;SEN.run=false;go();}},500);} // 読み中なら止まるのを待つ（知らせが来なければ0.5秒後）
+    else go();};
+  const dropPick=()=>{if(job&&job.kind==='pv'){const p=job;job=null;p.res(null);}};
+  // 本読みを終える（done を返す）。止めた理由が中断でなく、Lv の読みなら、そのあと最善筋をつくる
+  const finishMain=(fromAbort)=>{const j=main;if(!j) return;main=null;pvTok++;dropPick();if(job===j) job=null;if(SEN.cur===w) SEN.cur=null;stopEng();
     j.out.type='done';j.out.prog=1;j.out.ms=performance.now()-j.t0;send(j.out);
-    if(!fromAbort&&j.wantPV) pvRun(j);};
-  const start=(b,me,budget)=>{SEN.cur=w;stopEng();SEN.E.setEvaluateParams(SEN.p,senParams(Math.min(budget,senCap())));
-    if(!SEN.E.pasteBoard(SEN.p,senBoardStr(b,me))) throw new Error('pasteBoard');SEN.E.evaluate(SEN.p);};
+    if(!fromAbort&&j.wantPV) pvRun(j,null);};
   // 🧭 最善筋: 最善手のあとを1手ずつ、少ない局面数で読んで「その局面の最善手」をつないでいく（Sensei は読みの木を使い回すので速い）
   function pick(b,me,tok){return new Promise(res=>{
     if(tok!==pvTok){res(null);return;}
     const legal=movesOf(b,me);if(legal.length===1){res(legal[0]);return;}
     job={kind:'pv',b,me,legal,res,budget:IOS?15000:30000,end:performance.now()+1500,best:null};
     try{start(b,me,job.budget);}catch(err){console.error(err);job=null;res(null);}});}
-  async function pvRun(j){const tok=++pvTok;const sq=j.best;if(sq==null) return;
-    let b=applyMove(j.b,sq,j.me),me=-j.me;const pv=[sq];const PLIES=IOS?7:9;
-    for(let k=0;k<PLIES;k++){
-      if(!movesOf(b,me).length){me=-me;if(!movesOf(b,me).length) break;}
-      const m=await pick(b,me,tok);if(m==null||tok!==pvTok) return;
-      pv.push(m);b=applyMove(b,m,me);me=-me;
-      send({type:'senpv',b:j.b,me:j.me,sq,pv:pv.slice()});}}
+  async function pvRun(j,then){const tok=++pvTok;const sq=j.best;
+    if(sq!=null){let b=applyMove(j.b,sq,j.me),me=-j.me;const pv=[sq];const PLIES=IOS?7:9;
+      for(let k=0;k<PLIES;k++){
+        if(!movesOf(b,me).length){me=-me;if(!movesOf(b,me).length) break;}
+        const m=await pick(b,me,tok);if(m==null||tok!==pvTok) break;
+        pv.push(m);b=applyMove(b,m,me);me=-me;
+        if(j.out) j.out.pv[sq]=pv.slice(); // 次の途中経過でも最善筋が消えないように
+        send({type:'senpv',b:j.b,me:j.me,sq,pv:pv.slice()});}}
+    if(then&&tok===pvTok) then();}
   const w={onmessage:null,
-    terminate(){pvTok++;if(job){const j=job;job=null;stopEng();if(j.kind==='pv') j.res(null);}if(SEN.cur===w) SEN.cur=null;},
+    terminate(){pvTok++;dropPick();job=null;main=null;stopEng();if(SEN.cur===w) SEN.cur=null;},
     postMessage(m){
-      if(m.type==='abort'){pvTok++;finish(true);return;}
+      if(m.type==='abort'){finishMain(true);return;}
       if(m.type!=='analyze') return;
-      pvTok++;if(job) finish(true);
+      finishMain(true);
       const legal=movesOf(m.board,m.me);let ms=legal;if(m.moves) ms=ms.filter(x=>m.moves.includes(x));
-      job={kind:'main',legal,b:m.board,me:m.me,ms,id:m.id,t0:performance.now(),end:performance.now()+(m.timeMs||1000),budget:m.senB||Infinity,emp:emptiesOf(m.board),wantPV:!!m.senPV,best:null,
-        out:{type:'progress',id:m.id,vals:{},depths:{},exact:{},pv:{},sel:{},bound:{},mnodes:{},nodes:0,ms:0,prog:0,stage:'sensei',raw:true,senB:m.senB||0}};
-      if(!ms.length){finish(true);return;}
-      try{start(m.board,m.me,job.budget);}catch(err){console.error(err);finish(true);}
+      const inf=!m.senB; // 連続: 上限（設定）まで読み続け、局面数が4倍になるたびに最善筋を作り直す
+      const cap=inf&&m.senPV&&+cfg.senMax>0?+cfg.senMax:Infinity;
+      main={kind:'main',legal,b:m.board,me:m.me,ms,id:m.id,t0:performance.now(),end:performance.now()+(m.timeMs||1000),budget:inf?cap:m.senB,inf,
+        emp:emptiesOf(m.board),wantPV:!!m.senPV,nextPV:IOS?6e5:1.5e6,best:null,
+        out:{type:'progress',id:m.id,vals:{},depths:{},exact:{},pv:{},sel:{},bound:{},mnodes:{},nodes:0,ms:0,prog:0,stage:'sensei',raw:true,senB:m.senB||0,inf}};
+      if(!ms.length){finishMain(true);return;}
+      job=main;
+      try{start(m.board,m.me,inf?senCap():m.senB);}catch(err){console.error(err);finishMain(true);}
     },
     upd(tid,fin){
+      w._t=performance.now();
       const j=job;if(!j) return;
       let ch;try{ch=SEN.E.getChildrenEvaluations(SEN.p,tid);}catch(_){return;}
       if(!ch||!ch.length) return;
       const K=senKids(ch,j.b,j.me,j.legal);if(!K) return;
       const now=performance.now();
       if(j.kind==='pv'){let bv=-1e9;for(const mv of j.legal){const x=K[mv];if(x&&x.v>bv){bv=x.v;j.best=mv;}}
-        if(fin||now>=j.end||K._nodes>=j.budget||j.legal.every(mv=>K[mv]&&K[mv].ex)){const r=j.best;job=null;if(SEN.cur===w) SEN.cur=null;stopEng();j.res(r);return;}
-        try{SEN.E.evaluate(SEN.p);}catch(_){job=null;j.res(j.best);}return;}
+        if(fin||now>=j.end||K._nodes>=j.budget||j.legal.every(mv=>K[mv]&&K[mv].ex)){const r=j.best;job=null;stopEng();j.res(r);return;}
+        try{senGo();}catch(_){job=null;j.res(j.best);}return;}
+      if(j.hold){if(K._nodes<j.hold&&!fin&&now<j.end){try{senGo();}catch(_){finishMain(true);}return;}j.hold=0;} // 最善筋づくりから戻った直後の浅い値は出さない
       const o=j.out;let allEx=true,bv=-1e9;
       for(const mv of j.ms){const x=K[mv];if(!x){allEx=false;continue;}
         const d=x.ex?j.emp-1:Math.max(1,Math.min(j.emp-1,Math.round(Math.log(Math.max(2,x.dn))/Math.log(2.3))));
@@ -3157,13 +3175,18 @@ function mkSensei(){
         if(!o.pv[mv]||o.pv[mv][0]!==mv) o.pv[mv]=[mv];
         if(!x.ex) allEx=false;if(x.v>bv){bv=x.v;j.best=mv;}}
       o.nodes=K._nodes;o.stage=allEx?'100%':'sensei';
-      o.prog=allEx?1:Math.min(.99,Math.log(Math.max(1,o.nodes))/Math.log(Math.max(10,j.budget)));
-      if(fin||allEx||now>=j.end||o.nodes>=j.budget){o.senFin=o.senB||0;finish(false);return;}
+      o.prog=allEx?1:j.inf?(j.end-j.t0<3.5e6?Math.min(.99,(now-j.t0)/(j.end-j.t0)):0):Math.min(.99,Math.log(Math.max(1,o.nodes))/Math.log(Math.max(10,j.budget)));
+      if(allEx||now>=j.end||o.nodes>=j.budget||(!j.inf&&fin)){o.senFin=o.senB||0;finishMain(false);return;}
       o.type='progress';o.ms=now-j.t0;send(Object.assign({},o));
-      // 次のひと区切りの時間を、残りの局面数に合わせて短くする（大きく読みすぎてレベルの差が出なくなるのを防ぐ）
-      if(isFinite(j.budget)){const rate=o.nodes/Math.max(.05,(now-j.t0)/1000);const t=Math.max(.02,Math.min(IOS?0.4:0.3,(j.budget-o.nodes)/Math.max(1,rate)));try{SEN.E.setEvaluateParams(SEN.p,senParams(Math.min(j.budget,senCap()),t));}catch(_){}}
-      try{SEN.E.evaluate(SEN.p);}catch(_){finish(true);}
+      if(j.inf&&j.wantPV&&o.nodes>=j.nextPV){ // 連続のときは途中で最善筋を作り直してから、続きを読む
+        j.nextPV=o.nodes*4;j.hold=o.nodes;job=null;stopEng();
+        pvRun(j,()=>{if(main!==j) return;job=j;try{start(j.b,j.me,senCap());}catch(_){finishMain(true);}});return;}
+      try{senGo();}catch(_){finishMain(true);}
     }};
+  // 見張り: 読みを頼んだのに3秒以上なにも返ってこないとき（止めた直後の差し替えで Sensei が黙ることがある）は、やり直す
+  const wd=setInterval(()=>{if(!job||SEN.cur!==w||!w._go||SEN.pend) return;if(performance.now()-w._t<3000) return;
+    w._t=performance.now();const g=w._go;stopEng();setTimeout(()=>{if(w._go!==g||!job) return;SEN.run=false;try{g();}catch(err){console.error(err);}},300);},1000);
+  const term=w.terminate;w.terminate=()=>{clearInterval(wd);term();};
   e.w=w;w.onmessage=ev=>onEngineMsg(e,ev.data);setTimeout(()=>send({type:'weights',ok:true}),0);
   return e;}
 function senPvApply(m){const same=n=>n&&n.me===m.me&&n.b.length===64&&n.b.every((x,i)=>x===m.b[i]);
@@ -3182,10 +3205,10 @@ async function engSwitch(boot){
   if(cfg.eng==='sensei'){
     if(!window.KN_SENSEI){cfg.eng='kl';saveCfg();syncSegs();if(!boot) toast('Othello Sensei は GitHub 版（328-cocoa.github.io/kifunote）だけで使えます',4500);senStatus();return;}
     if(!window.crossOriginIsolated){if(senCoi()){toast('Sensei を使う準備をしています（ページが1回読み込み直されます）',4000);return;}
-      cfg.eng='kl';saveCfg();syncSegs();toast('このブラウザでは Sensei を使えませんでした（Kifu Lab に戻しました）',5000);senStatus();return;}
+      cfg.eng='kl';saveCfg();syncSegs();toast('このブラウザでは Sensei を使えませんでした（棋譜 Note（標準）に戻しました）',5000);senStatus();return;}
     sessionStorage.removeItem('knCoi');
     senStatus();const ok=await senLoad();
-    if(!ok){cfg.eng='kl';saveCfg();syncSegs();toast('Sensei を起動できませんでした：'+SEN.err+'（Kifu Lab に戻します）',5000);if(senReset()) return;}
+    if(!ok){cfg.eng='kl';saveCfg();syncSegs();toast('Sensei を起動できませんでした：'+SEN.err+'（棋譜 Note（標準）に戻します）',5000);if(senReset()) return;}
     else if(!boot) toast('🧠 Othello Sensei で読みます',2500);
   }else{if(SEN.st==='ready'){try{SEN.E.stop(SEN.p);}catch(e){}}if(senReset()) return;}
   senStatus();evalReady=false;setThreads();evalSwitched();}
@@ -3207,26 +3230,26 @@ async function klInflate(b64){const bin=Uint8Array.from(atob(b64.replace(/\s+/g,
   const buf=await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer();return new Int16Array(buf);}
 async function klParse(text){
   let b64,wb,wm,wh;
-  if(/^\s*\{/.test(text)){const j=JSON.parse(text);if(j.format!=='kifulab-eval') throw new Error('Kifu Lab の評価関数ファイルではありません');b64=j.wts;wb=j.wb;wm=j.wm;wh=j.wh;}
-  else{const m=text.match(/id=["']wts["'][^>]*>([^<]+)</);if(!m) throw new Error('Kifu Lab のページに評価関数が見つかりません');b64=m[1];
+  if(/^\s*\{/.test(text)){const j=JSON.parse(text);if(j.format!=='kifulab-eval') throw new Error('棋譜 Note の評価関数ファイルではありません');b64=j.wts;wb=j.wb;wm=j.wm;wh=j.wh;}
+  else{const m=text.match(/id=["']wts["'][^>]*>([^<]+)</);if(!m) throw new Error('このページに評価関数が見つかりません');b64=m[1];
     const arr=name=>{const r=text.match(new RegExp(name+'=Int(?:16|32)Array\\.from\\(\\[([^\\]]+)\\]\\)'));return r?r[1].split(',').map(Number):null;};
-    wb=arr('WB');wm=arr('WM');wh=arr('WH');if(!wb) throw new Error('Kifu Lab のページの形式が想定と違います');}
+    wb=arr('WB');wm=arr('WM');wh=arr('WH');if(!wb) throw new Error('ページの形式が想定と違います');}
   const w=await klInflate(b64);if(w.length!==KL_LEN) throw new Error(`評価関数の大きさが違います（${w.length}）`);
   return {w,wb:Int16Array.from(wb),wm:wm?Int16Array.from(wm):null,wh:wh?Int32Array.from(wh):null};}
 function klSend(){for(const e of pool.concat(typeof prEng!=='undefined'&&prEng?prEng:[])) e.w.postMessage({type:'klweights',...klW});}
 function evalSwitched(){EC.clear();ecLoad().then(()=>{if(!ana.running) render();});for(const n of S.hist){clearVals(n);n.sel={};n.bound={};n.mn={};n.prog=undefined;n.stage='';}
   chipReady();klStatus();if(!ana.running){render();think();}}
 function klStatus(){const el=document.getElementById('klSt');if(!el) return;
-  el.textContent=klW?(klW.bundled?(cfg.klver==='1'?'アプリ同梱の Kifu Lab 評価関数（もとの版）を使っています':'アプリ同梱の Kifu Lab 評価関数（学習版：WTHOR・自分の対局・cocoa book で学習）を使っています'):'Kifu Lab から読み込んだ評価関数を使っています')+'（46パターン×10フェーズ＋着手可能数＋手作り評価・WASMで高速に読みます）':'まだ読み込まれていません。Kifu Lab の設定にある「評価関数をコピー（Othello Analyzer 用）」を押してから、ここで「クリップボードから読み込む」を押してください（Kifu Lab のページの .html ファイルからも読み込めます）';}
+  el.textContent=klW?(klW.bundled?(cfg.klver==='1'?'アプリ同梱の棋譜 Note 評価関数（もとの版）を使っています':'アプリ同梱の棋譜 Note 評価関数（学習版：WTHOR・自分の対局・cocoa book で学習）を使っています'):'読み込んだ評価関数を使っています')+'（46パターン×10フェーズ＋着手可能数＋手作り評価・WASMで高速に読みます）':'まだ読み込まれていません。評価関数のファイル（.json / .html）か、コピーした評価関数を「クリップボードから読み込む」で読み込んでください';}
 async function klImportFile(f){return klImportText(await f.text());}
 async function klImportText(text){const st=document.getElementById('klSt');st.textContent='読み込み中…';
   try{const k=await klParse(text);klW=k;try{await idbPut(klKey(),{w:k.w,wb:k.wb,wm:k.wm,wh:k.wh});}catch(e){}
     klSend();cfg.evalSrc='kl';saveCfg();document.querySelectorAll('.seg[data-k=evalSrc] button').forEach(b=>b.classList.toggle('on',b.dataset.v==='kl'));
-    evalSwitched();toast('Kifu Lab の評価関数に切り替えました',3000);}
+    evalSwitched();toast('評価関数を読み込みました',3000);}
   catch(err){st.textContent='読み込めませんでした：'+(err.message||err);}}
 
-function chipReady(){if(senOn()){setChip('Othello Sensei 評価関数',true);return;}const r=pool.filter(e=>e.ready).length;if(!r&&klW&&cfg.evalSrc==='kl'){setChip('Kifu Lab 評価関数',true);return;}
-  if(r===pool.length) setChip((klActive()?'Kifu Lab':'Egaroucid')+' 評価関数'+(pool.length>1?` · ${pool.length}スレッド`:''),true);
+function chipReady(){if(senOn()){setChip('Othello Sensei 評価関数',true);return;}const r=pool.filter(e=>e.ready).length;if(!r&&klW&&cfg.evalSrc==='kl'){setChip('棋譜 Note 評価関数',true);return;}
+  if(r===pool.length) setChip((klActive()?'棋譜 Note':'Egaroucid')+' 評価関数'+(pool.length>1?` · ${pool.length}スレッド`:''),true);
   else setChip(`評価関数 展開中 ${r}/${pool.length}`,false);}
 const autoThreads=()=>IOS?2:Math.max(1,Math.min(3,(navigator.hardwareConcurrency||4)-2)); // iPhoneは速いコア2つ分（メモリと電池に配慮）。ほかは最大3
 function setThreads(){
@@ -3387,6 +3410,7 @@ async function bookCount(n){
   catch(err){if(err===LINE_TO) st.trunc=true;else if(err!==UMI_TIMEOUT) console.error(err);}
   if(!tok.cancel) scheduleRender();
 }
+const jpNum=x=>x>=1e8?(x/1e8).toFixed(x>=1e10?0:1).replace(/\.0$/,'')+'億':x>=1e4?Math.round(x/1e4).toLocaleString()+'万':String(Math.round(x));
 const bigFmt=x=>x>=1e12?x.toExponential(2).replace('e+','e'):Math.round(x).toLocaleString();
 function renderBookCount(n,editing){
   const el=document.getElementById('bkCount');
@@ -3515,6 +3539,8 @@ async function think(){const tq=++thinkSeq;
   if(await freeEngines(pool,150)){if(tq!==thinkSeq||n!==node()||ana.running) return;}
   if(tq!==thinkSeq) return;
   const res=await request(n,t,3600000);
+  // Sensei の立ち上がり直後などで、何も読めないまま終わったら少しあとで読み直す（3回まで）
+  if(senOn()&&n===node()&&!Object.keys(n.vals||{}).length&&(n._rt=(n._rt||0)+1)<=3){setTimeout(()=>{if(n===node()&&!curGroup&&!ana.running) think();},600);return;}
   if(!res||n!==node()) return;
   render();
   if(ai&&isAI(n.me)) aiTimer=setTimeout(()=>{if(n===node()&&isAI(n.me)) aiPlay(n);},180);
@@ -3564,7 +3590,7 @@ async function idbDel(k){try{const db=await idb();db.transaction('kv','readwrite
 async function idbPut(k,v){const db=await idb();return new Promise((res,rej)=>{const t=db.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=()=>res();t.onerror=()=>rej(t.error);});}
 const EVAL_KEY='egaroucid-eval-v1';
 async function loadEval(){
-  idbDel(EVAL_KEY);setChip('Kifu Lab 評価関数',true); // 評価関数は Kifu Lab のみ（Egaroucid の重み約20MBは読み込まない・保存済みなら消して容量を空ける）
+  idbDel(EVAL_KEY);setChip('棋譜 Note 評価関数',true); // 評価関数は Kifu Lab のみ（Egaroucid の重み約20MBは読み込まない・保存済みなら消して容量を空ける）
 }
 
 // ================= game analysis (Sensei-like) =================
@@ -3843,10 +3869,11 @@ function render(){
        const bk=b&&b.book;
        sd=bk?'<b>book</b> の値':ex?'💾 保存済み · <b>完全読み</b>':dm?'💾 保存済み · 深さ <b>'+dm+'</b>':'💾 保存済み';}
      else if(st==='book') sd=null;
-     else if(st==='sensei') sd='🧠 Sensei · <b>'+bigFmt(n.nodes||0)+'</b>局面';
+     else if(st==='sensei') sd='🧠 Sensei · <b>'+jpNum(n.nodes||0)+'</b>局面';
      else sd=st.startsWith('d')?'深さ <b>'+st.slice(1)+'</b>':st?'終盤 <b>'+(st==='100%'?'完全読み':st)+'</b>':'';
      const p=Math.round((n.prog||0)*100);const fin=!thinking&&(n.prog||0)>=1;
-     li.innerHTML=sd===null?'📖 <b>book</b>':`${lvTxt} · ${sd}${sd?' · ':''}${fin?'完了':'進捗 <b>'+p+'%</b>'}<span class="bar"><i style="width:${fin?100:p}%"></i></span>`;}}
+     const goOn=cfg.lvMode==='inf'&&!fin&&thinking; // 連続：終わりがないので％ではなく「読み続け中」と動くバー
+     li.innerHTML=sd===null?'📖 <b>book</b>':goOn?`${lvTxt} · ${sd}${sd?' · ':''}読み続け中<span class="bar inf"><i></i></span>`:`${lvTxt} · ${sd}${sd?' · ':''}${fin?'完了':'進捗 <b>'+p+'%</b>'}<span class="bar"><i style="width:${fin?100:p}%"></i></span>`;}}
   // best line (tap to play it)
   const pvEl=$id('pv');
   if(!editing&&!hid&&b&&!b.book&&n.pv[b.sq]&&n.pv[b.sq].length>1&&cfg.hints==='on'){
@@ -4333,12 +4360,12 @@ document.querySelectorAll('.seg[data-k]').forEach(seg=>{
     if(k==='idleStop') return;
     if(k==='pstyle'){aiStyleUI();return;}
     if(k==='navPin'){applyNav();return;}if(k==='fz'){applyFz();return;}if(k==='anim'||k==='coords'){applyAnim();return;}if(k==='graph'){applyAnim();try{lsPlace();}catch(_){}try{drawGraph();}catch(_){}return;}if(k==='evDec'){applyAnim();render();try{drawGraph();}catch(_){}if(typeof PR!=='undefined'&&PR.q) try{prDraw();}catch(_){}return;}
-    if(k==='klver'){(async()=>{let x=await idbGet(klKey()).catch(()=>null);if(!(x&&x.w&&x.w.length===KL_LEN)){try{x=await klLoadBundled();}catch(e){x=null;}}if(x){klW=x;klSend();if(cfg.evalSrc==='kl') evalSwitched();toast(cfg.klver==='1'?'もとの Kifu Lab 評価関数にしました':'🧠 学習版の Kifu Lab 評価関数にしました',3000);}klStatus();calInfo();})();return;}if(k==='sound'&&cfg.sound==='on'){snd('ok');return;}if(k==='vib'&&cfg.vib==='on'){buzz(30);return;}if(k==='speak'&&cfg.speak==='on'){sayMove(37);return;}
+    if(k==='klver'){(async()=>{let x=await idbGet(klKey()).catch(()=>null);if(!(x&&x.w&&x.w.length===KL_LEN)){try{x=await klLoadBundled();}catch(e){x=null;}}if(x){klW=x;klSend();if(cfg.evalSrc==='kl') evalSwitched();toast(cfg.klver==='1'?'もとの版の評価関数にしました':'🧠 学習版の評価関数にしました',3000);}klStatus();calInfo();})();return;}if(k==='sound'&&cfg.sound==='on'){snd('ok');return;}if(k==='vib'&&cfg.vib==='on'){buzz(30);return;}if(k==='speak'&&cfg.speak==='on'){sayMove(37);return;}
     if(k==='promo'){if(cfg.promo==='on'){const P=prLoad('oa_promo',{lv:'k10',lose:0});cfg.level=P.lv;saveCfg();if(typeof syncLevelUI==='function') syncLevelUI();toast(`🥋 昇段モード: いまのAIは${LVNAME[P.lv]}`,3000);}return;}
     if(k==='pclock') return;
     if(k==='pstart'){aiOpenUI();return;}
     if(k==='eng'){engSwitch(false);return;}
-    if(k==='evalSrc'){if(cfg.evalSrc==='kl'&&!klW){klLoadBundled().then(()=>{klSend();evalSwitched();klStatus();}).catch(()=>{cfg.evalSrc='eg';saveCfg();sync();toast('Kifu Lab の評価関数を読み込めませんでした',4000);});return;}evalSwitched();return;} if(k==='threads'){evalReady=false;setThreads();think();return;}
+    if(k==='threads'){evalReady=false;setThreads();think();return;}
     if(k==='umiB'||k==='umiW'){const b=cfg.umiB==='best'?null:+cfg.umiB,w=cfg.umiW==='best'?null:+cfg.umiW;if(b!==null&&w!==null&&b>-w) toast('黒番と白番の条件に共通する範囲がありません（黒の下限 ≤ −白の下限 にしてください）。最善進行で計算します',5000);render();return;}
     if(['bookUse','umigame','bkExact','hints','topn','stab'].includes(k)){render();return;}
     if(!ana.running){render();think();}};
@@ -4816,7 +4843,7 @@ function calInfo(){const el=$id('calInfo');if(!el) return;if(!CAL){el.innerHTML=
   el.innerHTML=`📏 校正ずみ（${new Date(CAL.t).toLocaleDateString('ja-JP')} · ${escH(CAL.book)} · ${CAL.n}局面）<label style="margin-left:6px"><input type="checkbox" id="calOn" ${cfg.calib!=='off'?'checked':''}> 使う</label> <button class="lk" id="calShow">結果を見る</button>`;
   $id('calOn').onchange=e=>{cfg.calib=e.target.checked?'on':'off';saveCfg();toast(cfg.calib==='on'?'📏 校正をオンにしました':'校正をオフにしました（元の評価値）',2500);};$id('calShow').onclick=()=>calReport(CAL);}
 setTimeout(calInfo,500);
-function calReport(C){const r=x=>x==null?'—':x.toFixed(2);const nm={kl:'Kifu Lab',eg:'Egaroucid'};
+function calReport(C){const r=x=>x==null?'—':x.toFixed(2);const nm={kl:'棋譜 Note',eg:'Egaroucid'};
   openSheet(`<h2>📏 校正の結果</h2><p class="st" style="margin-top:-4px">「${escH(C.book)}」の値を正解として、${C.n}局面で比べました。誤差は石差の平均のずれ（テスト用に取り分けた局面で計測）</p>
     <table class="stt"><tr><th>段階（空き）</th><th>使う評価関数</th><th>校正前</th><th>校正後</th></tr>${C.bk.map(b=>`<tr><td>${b.lo}〜${b.hi}</td><td>${b.src?nm[b.src]:'いつもの'}${b.use?' ＋補正':''}</td><td class="n">${r(b.mae0)}</td><td class="n">${r(b.mae1)}</td></tr>`).join('')}</table>
     <p class="st" style="font-size:12px">校正前＝今まで使っていた評価関数そのまま。補正は「評価値 × ${'a'} ＋ b」の形で、完全読みの値やbookの値はさわりません。</p><div class="row"><button class="btn" data-x>閉じる</button></div>`);}
@@ -4914,13 +4941,13 @@ function regSheet(){opnPos();const L=prLoad('oa_aiops',[]);const top=OPN.filter(
   $id('regAdd').onclick=()=>{const e=top[+$id('regSel').value];const L2=prLoad('oa_aiops',[]);L2.push({kf:toF5(e[0]),name:e[1],w:3});save(L2);};
   $id('regCur').onclick=()=>{let k='';for(let j=1;j<=S.cur&&k.length<60;j++){const m=S.hist[j].mv;if(m>=0) k+=sqName(m);}if(!k||!isStdRoot()){toast('初期局面からの手順で使ってね',2500);return;}const L2=prLoad('oa_aiops',[]);L2.push({kf:k,name:openingName(S.cur)||('手順 '+k.slice(0,12)+'…'),w:3});save(L2);};}
 // ---- 💾 設定のプロファイル ----
-const PROF_KEYS=['level','aiTime','pstyle','pchar','teach','promo','pclock','pclockAI','lvOp','lvMid','lvEnd','phand','pcolor','pstart','begin','pguard','phide','pauto','evalSrc','calib','theme','sskin','openv','reply','thermo','opwarn','parity','fz','sound','vib','speak','bookUse','umigame','anim','coords','conf','hintTime'];
+const PROF_KEYS=['level','aiTime','pstyle','pchar','teach','promo','pclock','pclockAI','lvOp','lvMid','lvEnd','phand','pcolor','pstart','begin','pguard','phide','pauto','evalSrc','klver','calib','theme','sskin','openv','reply','thermo','opwarn','parity','fz','sound','vib','speak','bookUse','umigame','anim','coords','conf','hintTime'];
 function profSheet(){const L=prLoad('oa_profiles',[]);
   openSheet(`<h2>💾 設定のプロファイル</h2><p class="st" style="margin-top:-4px">AI対局と表示の設定をまとめて保存・切り替え</p><div class="psl">${L.map((x,i)=>`<div class="psr bmr"><button class="bmo" data-ld="${i}"><span>${escH(x.name)}</span><small>${LVNAME[x.c.level]||''} · ${x.c.aiTime/1000}秒 · ${new Date(x.t).toLocaleDateString('ja-JP')}</small></button><button class="lk" data-rm="${i}">削除</button></div>`).join('')||'<p class="note">まだありません</p>'}</div>
     <div class="row"><input id="pfName" class="linp" placeholder="名前（例: 練習用・観戦用）"><button class="btn pri" id="pfSave" style="flex:0 0 auto">今の設定を保存</button></div><div class="row"><button class="btn" data-x>閉じる</button></div>`);
   $id('pfSave').onclick=()=>{const nm=$id('pfName').value.trim()||`プロファイル${L.length+1}`;const c={};for(const k of PROF_KEYS) c[k]=cfg[k];const L2=prLoad('oa_profiles',[]);L2.push({name:nm,c,t:Date.now()});prSave('oa_profiles',L2);toast('💾 保存しました',2000);profSheet();};
   document.querySelectorAll('#sb [data-rm]').forEach(b=>b.onclick=()=>{const L2=prLoad('oa_profiles',[]);L2.splice(+b.dataset.rm,1);prSave('oa_profiles',L2);profSheet();});
-  document.querySelectorAll('#sb [data-ld]').forEach(b=>b.onclick=()=>{const x=prLoad('oa_profiles',[])[+b.dataset.ld];if(!x) return;Object.assign(cfg,x.c,{klver:'2',calib:'off'});saveCfg();closeSheet();applyTheme();applyFz();if(typeof syncLevelUI==='function') syncLevelUI();document.querySelectorAll('[data-lv]').forEach(s=>s.value=cfg[s.dataset.lv]||'same');render();toast(`💾「${x.name}」に切り替えました`,2500);});}
+  document.querySelectorAll('#sb [data-ld]').forEach(b=>b.onclick=()=>{const x=prLoad('oa_profiles',[])[+b.dataset.ld];if(!x) return;Object.assign(cfg,x.c);saveCfg();closeSheet();applyTheme();applyFz();if(typeof syncLevelUI==='function') syncLevelUI();document.querySelectorAll('[data-lv]').forEach(s=>s.value=cfg[s.dataset.lv]||'same');render();toast(`💾「${x.name}」に切り替えました`,2500);});}
 // ---- 🏹 読み筋を盤の上に矢印で ----
 // ---- 📐 実戦と最善の手順を2列で ----
 function lineCompare(){const n=node();const b=bestOf(n);const real=[];for(let j=S.cur+1;j<S.hist.length&&real.length<12;j++) if(S.hist[j].mv>=0) real.push(S.hist[j].mv);
@@ -5642,20 +5669,6 @@ $id('novBtn').onclick=async()=>{const n=node();if(isOver(n)) return;const vs=n.v
 // ---- 🖼️ 解析レポート画像（1枚にまとめて保存・共有） ----
 $id('repBtn').onclick=saveReport;
 /* saveReport → 下の共通部品へ移動 */
-// ---- 評価関数の比べっこ: 同じ局面を Kifu Lab と Egaroucid で同じ時間だけ読んで並べる ----
-if($id('cmpEval'))$id('cmpEval').onclick=async()=>{const n=node();if(isOver(n)||!movesOf(n.b,n.me).length) return;
-  if(!klW){toast('Kifu Lab の評価関数がまだ読み込まれていません',3000);return;}
-  openSheet('<h2>⚖️ 評価関数を比べる</h2><p class="st"><span class="pulse"></span>Kifu Lab と Egaroucid で、それぞれ2秒ずつ読んでいます…</p>');
-  const eng=prEngines();const run=kl=>{const nd=mkNode(n.b.slice(),n.me,null);prChain=prChain.then(()=>request(nd,2000,2000,{noLevel:true,keep:true,engines:eng,kl,exactLimit:0}));return prChain.then(()=>nd);};
-  const A=await run(true),B=await run(false);if(!$id('sh')||$id('sh').classList.contains('hide')) return;
-  const ms=movesOf(n.b,n.me).filter(m=>A.vals[m]!==undefined&&B.vals[m]!==undefined);
-  const bA=Math.max(...ms.map(m=>A.vals[m])),bB=Math.max(...ms.map(m=>B.vals[m]));
-  const rows=ms.map(m=>({m,a:A.vals[m]*n.me,b:B.vals[m]*n.me,d:Math.abs(A.vals[m]-B.vals[m])})).sort((x,y)=>y.a*n.me-x.a*n.me);
-  const big=rows.reduce((s,r)=>Math.max(s,r.d),0);
-  openSheet(`<h2>⚖️ 評価関数を比べる</h2><p class="st" style="margin-top:-4px">同じ局面を同じ時間（2秒）読んだ結果（黒から見た評価値）。差が大きい手ほど、どちらかの評価関数が苦手な形かもしれません。</p>
-    <table class="stt"><tr><th></th><th>Kifu Lab</th><th>Egaroucid</th><th>差</th></tr>${rows.map(r=>`<tr${r.d>=300?' class="hl"':''}><td><b class="n">${sqName(r.m)}</b>${A.vals[r.m]===bA?' <small class="c-ok">KL最善</small>':''}${B.vals[r.m]===bB?' <small style="color:var(--best)">EG最善</small>':''}</td><td class="n">${fmt2(r.a)}</td><td class="n">${fmt2(r.b)}</td><td class="n">${(r.d/100).toFixed(1)}</td></tr>`).join('')}</table>
-    <p class="st" style="font-size:12px">${big>=300?'⚠️ 3石以上違う手があります（色つきの行）。':'大きな違いはありません。'}深さ: Kifu Lab ${Math.max(...ms.map(m=>A.depths[m]||0))} / Egaroucid ${Math.max(...ms.map(m=>B.depths[m]||0))}</p>
-    <div class="row"><button class="btn" data-x>閉じる</button></div>`);};
 $id('swings').onclick=e=>{if(e.target.closest('[data-sum]')){quickReview();return;}const b=e.target.closest('[data-i]');if(b) stepTo(+b.dataset.i);};
 // ---- 振り返りレポート（直近7日 / 30日を、その前の同じ期間と比べる） ----
 $id('rvBtn').onclick=()=>{openSheet('<h2>🗓️ 振り返り</h2><p class="st"><span class="pulse"></span>まとめています…</p>');setTimeout(()=>renderReview(30),30);};
@@ -8188,7 +8201,7 @@ function libCmtFold(){const box=document.getElementById('libCmt');if(!box) retur
   sync();}
 document.getElementById('klPaste').onclick=async()=>{let t='';try{t=await navigator.clipboard.readText();}catch(e){}
   if(t&&t.length>1000){klImportText(t);return;}
-  openSheet(`<h2>評価関数を貼り付け</h2><p class="note" style="margin-top:0">Kifu Lab でコピーした評価関数を、下の欄を長押しして「ペースト」してください（約2.5MBあるので少し時間がかかります）。</p><textarea id="klTa" rows="5" spellcheck="false"></textarea><div class="row"><button class="btn" data-x>キャンセル</button><button class="btn pri" id="klGo">読み込む</button></div>`);
+  openSheet(`<h2>評価関数を貼り付け</h2><p class="note" style="margin-top:0">コピーした評価関数を、下の欄を長押しして「ペースト」してください（約2.5MBあるので少し時間がかかります）。</p><textarea id="klTa" rows="5" spellcheck="false"></textarea><div class="row"><button class="btn" data-x>キャンセル</button><button class="btn pri" id="klGo">読み込む</button></div>`);
   document.getElementById('klGo').onclick=()=>{const v=document.getElementById('klTa').value;closeSheet();openSheet(document.getElementById('setBox'));klImportText(v);};};
 document.getElementById('klFile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f) klImportFile(f);};
 // ================= boot =================
@@ -8208,5 +8221,5 @@ if(!restored) newGame(); else settle();
 libInit();
 loadEval();
 </script>
-<style>.knupd{position:fixed;left:12px;right:12px;bottom:calc(var(--tbh,0px) + 16px + env(safe-area-inset-bottom));z-index:60;display:flex;align-items:center;gap:10px;padding:10px 12px 10px 16px;border-radius:16px;background:#24443a;color:#fff;font-size:14px;box-shadow:0 6px 24px rgba(0,0,0,.25)}.knupd span{flex:1}.knupd button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:7px 14px;background:#27a77c;color:#fff}.knupd i{font-style:normal;padding:4px 6px;opacity:.7}</style><script>(function(){const KN_BUILD="158bc451ae19";let shown=false,busy=false;async function chk(){if(shown||busy||!navigator.onLine)return;busy=true;try{const r=await fetch("./?u="+Date.now(),{cache:"no-store"});if(r.ok){const t=await r.text();const m=/KN_BUILD="([0-9a-f]{12})"/.exec(t);if(m&&m[1]!==KN_BUILD)show();}}catch(e){}busy=false;}function show(){shown=true;const d=document.createElement("div");d.className="knupd";d.innerHTML="<span>✨ 新しいバージョンがあります</span><button>更新する</button><i>✕</i>";d.querySelector("button").onclick=()=>{location.replace("./?v="+Date.now());};d.querySelector("i").onclick=()=>d.remove();document.body.appendChild(d);}setTimeout(chk,8000);setInterval(chk,30*60*1000);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")setTimeout(chk,1500);});})();</script></body>
+<style>.knupd{position:fixed;left:12px;right:12px;bottom:calc(var(--tbh,0px) + 16px + env(safe-area-inset-bottom));z-index:60;display:flex;align-items:center;gap:10px;padding:10px 12px 10px 16px;border-radius:16px;background:#24443a;color:#fff;font-size:14px;box-shadow:0 6px 24px rgba(0,0,0,.25)}.knupd span{flex:1}.knupd button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:7px 14px;background:#27a77c;color:#fff}.knupd i{font-style:normal;padding:4px 6px;opacity:.7}</style><script>(function(){const KN_BUILD="b0a689043d40";let shown=false,busy=false;async function chk(){if(shown||busy||!navigator.onLine)return;busy=true;try{const r=await fetch("./?u="+Date.now(),{cache:"no-store"});if(r.ok){const t=await r.text();const m=/KN_BUILD="([0-9a-f]{12})"/.exec(t);if(m&&m[1]!==KN_BUILD)show();}}catch(e){}busy=false;}function show(){shown=true;const d=document.createElement("div");d.className="knupd";d.innerHTML="<span>✨ 新しいバージョンがあります</span><button>更新する</button><i>✕</i>";d.querySelector("button").onclick=()=>{location.replace("./?v="+Date.now());};d.querySelector("i").onclick=()=>d.remove();document.body.appendChild(d);}setTimeout(chk,8000);setInterval(chk,30*60*1000);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")setTimeout(chk,1500);});})();</script></body>
 </html>
