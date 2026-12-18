@@ -1586,7 +1586,6 @@ function mobB(pl, ph, ol, oh) {
   rl |= (tl >>> 9 | th << 23) & el; rh |= (th >>> 9) & eh;
   BML = rl; BMH = rh;
 }
-const popB = (pl, ph) => pop(pl) + pop(ph);
 function finalB(pl, ph, ol, oh) {
   const a = pop(pl) + pop(ph), b = pop(ol) + pop(oh), e = 64 - a - b;
   let d = a - b; if (d > 0) d += e; else if (d < 0) d -= e; return d;
@@ -1607,7 +1606,7 @@ function evalB(pl, ph, ol, oh) {
   return s * 3.125;
 }
 // transposition table for the solver (full keys)
-const ET_BITS = TT_BITS - 1, ET_SIZE = 1 << ET_BITS, ET_MASK = ET_SIZE - 1;
+const ET_BITS = TT_BITS - 1, ET_SIZE = 1 << ET_BITS;
 const EK0 = new Int32Array(ET_SIZE), EK1 = new Int32Array(ET_SIZE), EK2 = new Int32Array(ET_SIZE), EK3 = new Int32Array(ET_SIZE);
 const ES = new Int8Array(ET_SIZE), ELO = new Int8Array(ET_SIZE), EUP = new Int8Array(ET_SIZE), ED = new Int8Array(ET_SIZE), EM = new Int8Array(ET_SIZE).fill(-1);
 const ehash = (a, b, c, d) => (Math.imul(a ^ (b >>> 7), 0x9E3779B1) ^ Math.imul(b ^ (c >>> 11), 0x85EBCA77) ^ Math.imul(c ^ (d >>> 5), 0xC2B2AE3D) ^ Math.imul(d ^ (a >>> 13), 0x27D4EB2F)) >>> (32 - ET_BITS);
@@ -2207,7 +2206,7 @@ if (typeof module !== 'undefined') module.exports = {
   setDeadline: (d) => { deadline = d; }, setKL: (w, wb, wh, wm, on) => { KLW = w; KLB = wb; KLH = wh; KLM = wm; klOn = !!on; if (on) klInit(); klToWasm(); }, wsvEval: (me) => WSV.mid_eval(BL >>> 0, BH >>> 0, WL >>> 0, WH >>> 0, me), klEval, KL_TOT, KL_N, KI1, KI2, getML: () => [ML, MH], MPC_D, MPC_S, get nB() { return nB; }, get nW() { return nW; }
 };
 </script>
-<script id="bookSrc" type="text/plain">// ===== Book core (shared by main thread and book worker) =====
+<script id="bookCore">// ===== Book core (shared by main thread and book worker) =====
 // Board bits: bit sq (sq = row*8+col, a1 = 0); lo = bits 0..31, hi = bits 32..63.
 // Raw Egaroucid/Edax bitboards may be in another orientation (e.g. rotated 180°);
 // every position is normalized over the 8 symmetries, so orientation never matters.
@@ -2291,10 +2290,10 @@ const BKZ = (() => {
   return { ok, pack, unpack, unAll };
 })();
 
-// ===== Book worker: parse book files & build merged table =====
+</script>
+<script id="bookSrc" type="text/plain">// ===== Book worker: parse book files & build merged table =====
 'use strict';
 const SCORE_UNDEF = -126, MOVE_UNDEF = 125, LEVEL_UNDEF = -1;
-const DIRS8 = [-9, -8, -7, -1, 1, 7, 8, 9];
 function flipBoard(arr, sq, me) { // arr: Int8Array 64 (1 = player, -1 = opp) ; returns false if illegal
   if (arr[sq] !== 0) return false;
   const r = sq >> 3, c = sq & 7; let any = false;
@@ -2785,90 +2784,8 @@ if (typeof module === 'undefined') {
 </script>
 <script>
 'use strict';
-// ===== Book core (shared by main thread and book worker) =====
-// Board bits: bit sq (sq = row*8+col, a1 = 0); lo = bits 0..31, hi = bits 32..63.
-// Raw Egaroucid/Edax bitboards may be in another orientation (e.g. rotated 180°);
-// every position is normalized over the 8 symmetries, so orientation never matters.
-const BK = (() => {
-  const bswap = x => (((x << 24) | ((x & 0xff00) << 8) | ((x >>> 8) & 0xff00) | (x >>> 24)) >>> 0);
-  const mirB = x => { x = ((x >>> 1) & 0x55555555) | ((x & 0x55555555) << 1); x = ((x >>> 2) & 0x33333333) | ((x & 0x33333333) << 2); x = ((x >>> 4) & 0x0F0F0F0F) | ((x & 0x0F0F0F0F) << 4); return x >>> 0; };
-  let TL = 0, TH = 0;
-  function transpose(lo, hi) {
-    let sh, sl, th, tl, rh, rl;
-    sh = (hi << 28) | (lo >>> 4);
-    th = 0x0f0f0f0f & (hi ^ sh); tl = 0;
-    rl = (th << 4); rh = th >>> 28;
-    hi ^= th ^ rh; lo ^= tl ^ rl;
-    sh = (hi << 14) | (lo >>> 18); sl = lo << 14;
-    th = 0x33330000 & (hi ^ sh); tl = 0x33330000 & (lo ^ sl);
-    rl = (tl >>> 14) | (th << 18); rh = th >>> 14;
-    hi ^= th ^ rh; lo ^= tl ^ rl;
-    sh = (hi << 7) | (lo >>> 25); sl = lo << 7;
-    th = 0x55005500 & (hi ^ sh); tl = 0x55005500 & (lo ^ sl);
-    rl = (tl >>> 7) | (th << 25); rh = th >>> 7;
-    hi ^= th ^ rh; lo ^= tl ^ rl;
-    TL = lo >>> 0; TH = hi >>> 0;
-  }
-  const K = new Uint32Array(4); let SYM = 0;
-  // canonical key of (p, o) -> K[0..3] = pHi,pLo,oHi,oLo ; SYM = symmetry used
-  function canon(pl, ph, ol, oh) {
-    let best = false;
-    for (let v = 0; v < 4; v++) {
-      let a = pl >>> 0, b = ph >>> 0, c = ol >>> 0, d = oh >>> 0;
-      if (v & 1) { a = mirB(a); b = mirB(b); c = mirB(c); d = mirB(d); }
-      if (v & 2) { const a2 = bswap(b), b2 = bswap(a), c2 = bswap(d), d2 = bswap(c); a = a2; b = b2; c = c2; d = d2; }
-      for (let t = 0; t < 2; t++) {
-        if (t) { transpose(a, b); a = TL; b = TH; transpose(c, d); c = TL; d = TH; }
-        if (!best || b < K[0] || (b === K[0] && (a < K[1] || (a === K[1] && (d < K[2] || (d === K[2] && c < K[3])))))) {
-          K[0] = b; K[1] = a; K[2] = d; K[3] = c; SYM = v | (t << 2); best = true;
-        }
-      }
-    }
-    return SYM;
-  }
-  function symSq(sq, s) { let r = sq >> 3, c = sq & 7; if (s & 1) c = 7 - c; if (s & 2) r = 7 - r; if (s & 4) { const t = r; r = c; c = t; } return r * 8 + c; }
-  function invSq(sq, s) { let r = sq >> 3, c = sq & 7; if (s & 4) { const t = r; r = c; c = t; } if (s & 2) r = 7 - r; if (s & 1) c = 7 - c; return r * 8 + c; }
-  const hash = (a, b, c, d) => (Math.imul(a, 0x9E3779B1) ^ Math.imul(b ^ (b >>> 15), 0x85EBCA77) ^ Math.imul(c, 0xC2B2AE3D) ^ Math.imul(d ^ (d >>> 13), 0x27D4EB2F) ^ (a >>> 17)) >>> 0;
-  const pop = x => { x = x - ((x >>> 1) & 0x55555555); x = (x & 0x33333333) + ((x >>> 2) & 0x33333333); return (Math.imul((x + (x >>> 4)) & 0x0F0F0F0F, 0x01010101) >>> 24); };
-  // table lookup: tab = {cap, keys:Uint32Array(4cap), val, lvl, lmv, lvv}
-  function find(tab, pl, ph, ol, oh) {
-    if (!tab || !tab.cap) return null;
-    const s = canon(pl, ph, ol, oh);
-    const mask = tab.cap - 1, k = tab.keys;
-    let i = hash(K[0], K[1], K[2], K[3]) & mask;
-    for (;;) {
-      const j = i * 4;
-      if (k[j] === 0 && k[j + 1] === 0 && k[j + 2] === 0 && k[j + 3] === 0) return null;
-      if (k[j] === K[0] && k[j + 1] === K[1] && k[j + 2] === K[2] && k[j + 3] === K[3]) {
-        const lm = tab.lmv[i];
-        return { v: tab.val[i], lvl: tab.lvl[i], leafMove: lm >= 0 && lm < 64 ? invSq(lm, s) : -1, leafVal: tab.lvv[i] };
-      }
-      i = (i + 1) & mask;
-    }
-  }
-  return { canon, K, symSq, invSq, hash, pop, find, get SYM() { return SYM; } };
-})();
-// ===== 保存データの圧縮（局面の鍵をバイトごとに並べ替えてから deflate。1局面 約20B → 約14B） =====
-const BKZ = (() => {
-  const ok = typeof CompressionStream !== 'undefined' && typeof DecompressionStream !== 'undefined';
-  const pipe = async (u8, T) => new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(T)).arrayBuffer());
-  async function pack(k, v, l, lm, lv) {
-    const n = v.length, kb = new Uint8Array(k.buffer, k.byteOffset, n * 16), out = new Uint8Array(n * 20);
-    for (let j = 0; j < 16; j++) { const o = j * n; for (let i = 0; i < n; i++) out[o + i] = kb[i * 16 + j]; }
-    out.set(new Uint8Array(v.buffer, v.byteOffset, n), n * 16); out.set(new Uint8Array(l.buffer, l.byteOffset, n), n * 17);
-    out.set(new Uint8Array(lm.buffer, lm.byteOffset, n), n * 18); out.set(new Uint8Array(lv.buffer, lv.byteOffset, n), n * 19);
-    return { n, z: await pipe(out, new CompressionStream('deflate-raw')) };
-  }
-  async function unpack(r) {
-    if (!r || !r.z) return r;
-    const n = r.n, u = await pipe(r.z, new DecompressionStream('deflate-raw')), k = new Uint32Array(n * 4), kb = new Uint8Array(k.buffer);
-    for (let j = 0; j < 16; j++) { const o = j * n; for (let i = 0; i < n; i++) kb[i * 16 + j] = u[o + i]; }
-    return { k, v: new Int8Array(u.buffer, n * 16, n).slice(), l: new Int8Array(u.buffer, n * 17, n).slice(), lm: new Int8Array(u.buffer, n * 18, n).slice(), lv: new Int8Array(u.buffer, n * 19, n).slice() };
-  }
-  const unAll = runs => Promise.all(runs.map(unpack));
-  return { ok, pack, unpack, unAll };
-})();
-
+// シート下の「閉じる」ボタン（data-x で閉じる）
+const CLOSE_ROW='<div class="row"><button class="btn" data-x>閉じる</button></div>';
 // ================= rules =================
 const DIRS=[[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]];
 function flipsOf(b,sq,me){
@@ -2986,6 +2903,11 @@ function applyKifu(t,root){
   }
   return -1;
 }
+// 📂 マイ棋譜の対局を盤に読み込む（li: 0=本譜・1〜=変化）。本譜なら保存してある評価値と解析結果（ana=true のとき）も戻す
+function libToBoard(g,li=0,ana=true){const bad=applyKifu(li?g.vars[li-1]:g.moves,g.root||null);S.libId=g.id;S.libLine=li;S.cur=S.hist.length-1;
+  if(!li&&g.ev){S.imp={ev:g.ev,bm:g.bm||''};S.impValid=S.hist.length-1;}if(!li&&ana) try{anaRestore(g);}catch(e){}return bad;}
+// パスを除いて k 手打ったあとの局面の番号
+function idxOfMove(k){let c=0,j=0;for(;j<S.hist.length-1&&c<k;j++) if(S.hist[j+1].mv>=0) c++;return j;}
 
 
 // ================= evaluation back-propagation (Othello Sensei style) =================
@@ -4020,21 +3942,21 @@ function compareGames(n,g,idx,hit){const esc=escH;
       <tr><td>この局面の評価（黒から）</td><td class="n">${blackEval(S.cur)!=null?blackEval(S.cur).toFixed(1):'—'}</td><td class="n">${ev&&ev(gi)!=null?ev(gi):'—'}</td></tr>
       <tr><td>分かれた後の評価</td><td class="n">${(()=>{let c=0;for(let j=S.cur+1;j<S.hist.length;j++){if(S.hist[j].mv>=0) c++;if(c===dv+1){const v=blackEval(j);return v!=null?v.toFixed(1):'—';}}return '—';})()}</td><td class="n">${ev&&ev(gi+dv+1)!=null?ev(gi+dv+1):'—'}</td></tr>
       <tr><td>結果</td><td>${esc((S.libId&&LIB.games.find(x=>x.id===S.libId)||{}).result||'—')}</td><td>${esc(g.result||'—')}</td></tr></table>
-    <div class="row"><button class="btn" data-x>閉じる</button></div>`);}
+    ${CLOSE_ROW}`);}
 function openPosSearch(){const n=node();openSheet('<h2>🔍 同じ局面の対局</h2><p class="st"><span class="pulse"></span>棋譜帳を探しています…</p>');
   setTimeout(()=>{const L=samePosGames(n);const esc=escH;const names=prMeNames();
-    if(!L.length){openSheet('<h2>🔍 同じ局面の対局</h2><p class="note">棋譜帳にこの局面が出てきた対局はありませんでした（回転・反転した局面も探しています）。</p><div class="row"><button class="btn" data-x>閉じる</button></div>');return;}
+    if(!L.length){openSheet('<h2>🔍 同じ局面の対局</h2><p class="note">棋譜帳にこの局面が出てきた対局はありませんでした（回転・反転した局面も探しています）。</p>'+CLOSE_ROW);return;}
     const nm=new Map();for(const x of L){if(x.next<0) continue;const s=nm.get(x.next)||{n:0,w:0,r:0};s.n++;const r=gameRes(x.g);if(r!==null){s.r++;s.w+=(r*n.me>0?1:r===0?.5:0);}nm.set(x.next,s);}
     const nx=[...nm.entries()].sort((a,b)=>b[1].n-a[1].n);
     const mine=names.length?L.filter(x=>prSideOf(x.g,names)):[];
     const h=`<h2>🔍 同じ局面の対局</h2><p class="st" style="margin-top:-4px">${L.length.toLocaleString()}局${mine.length?`（自分の対局 ${mine.length}局）`:''}・回転・反転も同じ局面として探しています</p>
       ${nx.length?`<div class="sect">次に打たれた手（${n.me===1?'●黒':'○白'}の勝率）</div><div class="opl">${nx.slice(0,8).map(([m,s])=>`<div class="otr"><b class="n">${sqName(m)}</b><span class="onm">${s.n}局</span><span class="obar"><i style="width:${Math.round(s.n/L.length*100)}%"></i></span><span class="ocn n">${s.r?Math.round(s.w/s.r*100)+'%':'—'}</span></div>`).join('')}</div>`:''}
       <div class="sect">対局（新しい順・タップで開く／⚖️で今の対局と比べる）</div><div class="psl">${L.sort((a,b)=>(b.g.date||'').localeCompare(a.g.date||'')).slice(0,40).map((x,i)=>`<div class="psr bmr"><button class="bmo" data-i="${LIB.games.indexOf(x.g)}" data-p="${x.idx}"><span>${esc(x.g.black||'?')} vs ${esc(x.g.white||'?')}</span><small>${esc(x.g.date)} ${esc(x.g.result)}${x.next>=0?` · 次 ${sqName(x.next)}`:''}</small></button><button class="lk" data-cmp="${LIB.games.indexOf(x.g)}" data-p="${x.idx}">⚖️</button></div>`).join('')}</div>
-      <div class="row"><button class="btn" data-x>閉じる</button></div>`;
+      ${CLOSE_ROW}`;
     openSheet(h);
     document.querySelector('.psl').onclick=e=>{const cb=e.target.closest('[data-cmp]');if(cb){compareGames(n,LIB.games[+cb.dataset.cmp],+cb.dataset.p,L.find(x=>x.g===LIB.games[+cb.dataset.cmp]));return;}
       const bt=e.target.closest('[data-i]');if(!bt) return;const g=LIB.games[+bt.dataset.i];closeSheet();
-      applyKifu(g.moves,g.root||null);S.libId=g.id;S.libLine=0;if(g.ev){S.imp={ev:g.ev,bm:g.bm||''};S.impValid=S.hist.length-1;}anaRestore(g);
+      libToBoard(g);
       S.cur=Math.min(S.hist.length-1,+bt.dataset.p);setView('an');saveGame&&saveGame();render();think();};},30);}
 function anaTargets(){const idx=[];for(let i=S.hist.length-2;i>=0;i--){const n=S.hist[i];if(S.hist[i+1].mv>=0&&!isOver(n)) idx.push(i);}return idx;}
 function renderAnalysis(){
@@ -4252,7 +4174,7 @@ $id('aCopy').onclick=()=>{const k=kifuStr();
   <div class="row"><button class="btn" id="bCopyPos">盤面（64文字＋手番）</button><button class="btn" id="bImg">盤面を画像で保存</button></div>
   <div class="row"><button class="btn" id="bGif">🎬 リプレイGIF</button></div>
   <div class="row"><button class="btn" id="bSgf">📄 SGFで保存</button><button class="btn" id="bGgf">📄 GGFで保存</button></div>
-  <div class="row"><button class="btn" data-x>閉じる</button></div>`);
+  ${CLOSE_ROW}`);
   $id('bImg').onclick=()=>{closeSheet();saveBoardImage();};
   $id('bGif').onclick=()=>{closeSheet();saveReplayGif();};
   $id('bSgf').onclick=()=>{closeSheet();saveText(exportSGF(),'kifu-note.sgf','application/x-go-sgf');};
@@ -4264,7 +4186,7 @@ function openSave(){if(typeof libOpenForm!=='function') return;libOpenForm();con
   let wrap=$id('saveWrap');if(!wrap){wrap=document.createElement('div');wrap.id='saveWrap';wrap.innerHTML='<h2>棋譜を保存</h2><p class="note" style="margin-top:0">棋譜タブ（棋譜帳）に保存します。対局者・大会・日付・フォルダ・コメントを付けられます。</p>';}
   wrap.appendChild(f);f.classList.remove('hide');openSheet(wrap);}
 $id('aSave').onclick=openSave;$id('gtitle').onclick=()=>{if(cfg.mode!=='edit') openSave();};
-async function copy(t,ok){try{await navigator.clipboard.writeText(t);toast(ok);}catch(e){openSheet(`<h2>コピー</h2><p class="note">自動でコピーできなかったので、下を長押しして全選択してください。</p><textarea rows="6" readonly>${t}</textarea><div class="row"><button class="btn" data-x>閉じる</button></div>`);const ta=document.querySelector('#sb textarea');ta.focus();ta.select();}}
+async function copy(t,ok){try{await navigator.clipboard.writeText(t);toast(ok);}catch(e){openSheet(`<h2>コピー</h2><p class="note">自動でコピーできなかったので、下を長押しして全選択してください。</p><textarea rows="6" readonly>${t}</textarea>${CLOSE_ROW}`);const ta=document.querySelector('#sb textarea');ta.focus();ta.select();}}
 // text → {kifu} | {board} ; accepts f5d6…, F5D6…, "1. f5 d6", GGF, board code (64 chars + turn)
 function parseGameText(t){
   t=t.trim();if(!t) return null;
@@ -4477,7 +4399,7 @@ function emptyBox(t,sub,btn){return `<div class="emp"><b>${t}</b>${sub?`<p>${sub
   const place=()=>{if(mq.matches){if(vt.parentNode!==document.body){document.body.appendChild(vt);}vt.classList.add('btm');}else{if(vt.parentNode!==hdr) hdr.appendChild(vt);vt.classList.remove('btm');}try{setHdrVar();}catch(e){}};
   place();try{mq.addEventListener('change',place);}catch(e){mq.addListener(place);}}
 $id('hSet').onclick=()=>$id('aSet').click();
-$id('qMore').onclick=()=>{openSheet(`<h2>もっと</h2><div class="mgrid"><button class="qb" data-m="aSave"><span style="font-size:24px;line-height:1">💾</span><span>保存</span></button><button class="qb" data-m="aCopy"><span style="font-size:24px;line-height:1">📋</span><span>コピー</span></button><button class="qb" data-m="aSet"><span style="font-size:24px;line-height:1">⚙️</span><span>設定</span></button><button class="qb" data-m="home"><span style="font-size:24px;line-height:1">🏠</span><span>ホーム</span></button><button class="qb" data-m="sum"><span style="font-size:24px;line-height:1">🧾</span><span>1局まとめ</span></button><button class="qb" data-m="stick"><span style="font-size:24px;line-height:1">🏅</span><span>ステッカー帳</span></button><button class="qb" data-m="album"><span style="font-size:24px;line-height:1">📸</span><span>アルバム</span></button><button class="qb" data-m="daily"><span style="font-size:24px;line-height:1">🧩</span><span>今日の一手</span></button><button class="qb" data-m="flip"><span style="font-size:24px;line-height:1">🔁</span><span>盤を反転</span></button><button class="qb" data-m="graph"><span style="font-size:24px;line-height:1">📈</span><span>グラフ${cfg.graph==='off'?'を表示':'をかくす'}</span></button></div><div class="row"><button class="btn" data-x>閉じる</button></div>`);
+$id('qMore').onclick=()=>{openSheet(`<h2>もっと</h2><div class="mgrid"><button class="qb" data-m="aSave"><span style="font-size:24px;line-height:1">💾</span><span>保存</span></button><button class="qb" data-m="aCopy"><span style="font-size:24px;line-height:1">📋</span><span>コピー</span></button><button class="qb" data-m="aSet"><span style="font-size:24px;line-height:1">⚙️</span><span>設定</span></button><button class="qb" data-m="home"><span style="font-size:24px;line-height:1">🏠</span><span>ホーム</span></button><button class="qb" data-m="sum"><span style="font-size:24px;line-height:1">🧾</span><span>1局まとめ</span></button><button class="qb" data-m="stick"><span style="font-size:24px;line-height:1">🏅</span><span>ステッカー帳</span></button><button class="qb" data-m="album"><span style="font-size:24px;line-height:1">📸</span><span>アルバム</span></button><button class="qb" data-m="daily"><span style="font-size:24px;line-height:1">🧩</span><span>今日の一手</span></button><button class="qb" data-m="flip"><span style="font-size:24px;line-height:1">🔁</span><span>盤を反転</span></button><button class="qb" data-m="graph"><span style="font-size:24px;line-height:1">📈</span><span>グラフ${cfg.graph==='off'?'を表示':'をかくす'}</span></button></div>${CLOSE_ROW}`);
   document.querySelectorAll('#sb [data-m]').forEach(b=>b.onclick=()=>{const m=b.dataset.m;closeSheet();if(m==='home') openHome();else if(m==='sum') quickReview();else if(m==='stick') openBadges();else if(m==='album') openAlbum();else if(m==='daily') startDaily();else if(m==='flip') setFlip(cfg.flip!=='on');else if(m==='graph') setGraph(cfg.graph==='off');else setTimeout(()=>$id(m).click(),30);});};
 // 設定の検索
 {const box=$id('setBox');const h=box.querySelector('h2');const inp=document.createElement('input');inp.className='sfind';inp.type='search';inp.placeholder='設定をさがす（例: アニメ、テーマ、読み）';inp.setAttribute('enterkeyhint','search');
@@ -4603,7 +4525,7 @@ function openAlbum(){const esc=escH;
   const F=typeof LIB!=='undefined'?LIB.games.filter(g=>g.fav):[];F.sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
   const items=F.slice(0,60).map(g=>{let b;try{b=libPlay(g.moves,g.root).b;}catch(e){b=startBoard();}const [x,o]=count(b);
     return `<button data-ag="${esc(g.id)}">${miniBoard(b,-1)}<b>${esc(g.black||'?')} vs ${esc(g.white||'?')}</b><small>${esc(g.date||'')} · ●${x} − ○${o}</small></button>`;}).join('');
-  openSheet(`<h2>📸 思い出アルバム</h2><p class="st" style="margin-top:-4px">⭐ お気に入りにした対局の終局図（${F.length}局）</p>${items?`<div class="alb">${items}</div>`:`<div class="emp"><b>まだ写真がありません</b><p>棋譜リストの ☆ か、1局まとめの「⭐ アルバムに入れる」で追加できます</p></div>`}<div class="row"><button class="btn" data-x>閉じる</button></div>`);
+  openSheet(`<h2>📸 思い出アルバム</h2><p class="st" style="margin-top:-4px">⭐ お気に入りにした対局の終局図（${F.length}局）</p>${items?`<div class="alb">${items}</div>`:`<div class="emp"><b>まだ写真がありません</b><p>棋譜リストの ☆ か、1局まとめの「⭐ アルバムに入れる」で追加できます</p></div>`}${CLOSE_ROW}`);
   document.querySelectorAll('#sb [data-ag]').forEach(b=>b.onclick=()=>openLibGameObj(F.find(g=>g.id===b.dataset.ag)));}
 // ---- 盤を左右にスワイプして1手進む・戻る（指についてくる）／手数の表示を左右になぞって早送り ----
 {let sx=0,sy=0,st=0,on=false,lock=0;const bb=$id('boardbox');const bd=$id('board');
@@ -4627,7 +4549,7 @@ $id('statBtn').onclick=()=>{openSheet('<h2>📊 成績</h2><p class="st"><span c
 const RANKS=[[0.35,'八段'],[0.5,'七段'],[0.65,'六段'],[0.8,'五段'],[1.0,'四段'],[1.2,'三段'],[1.45,'二段'],[1.7,'初段'],[2.0,'1級'],[2.4,'3級'],[2.9,'5級'],[3.6,'8級'],[99,'10級']];
 const rankOf=l=>{for(let i=0;i<RANKS.length;i++) if(l<RANKS[i][0]) return {name:RANKS[i][1],lv:RANKS.length-i};return {name:'10級',lv:1};};
 function renderStats(){const names=prMeNames();const esc=escH;
-  if(!names.length){openSheet('<h2>📊 成績</h2><p class="note">自分の名前がまだ設定されていません。棋譜タブの「👤 自分の名前」に入れるか、棋譜Boxの .kbz を取り込むと自動で設定されます。</p><div class="row"><button class="btn" data-x>閉じる</button></div>');return;}
+  if(!names.length){openSheet('<h2>📊 成績</h2><p class="note">自分の名前がまだ設定されていません。棋譜タブの「👤 自分の名前」に入れるか、棋譜Boxの .kbz を取り込むと自動で設定されます。</p>'+CLOSE_ROW);return;}
   const L=myGames();const R=L.filter(x=>x.res!==null);
   const w=R.filter(x=>x.res>0).length,l=R.filter(x=>x.res<0).length,d=R.length-w-l,rate=R.length?(w+d/2)/R.length:0;
   const LS=L.filter(x=>x.loss!=null),avgLoss=LS.length?LS.reduce((s,x)=>s+x.loss,0)/LS.length:null;
@@ -4799,7 +4721,7 @@ async function bxRender(){let b=BX.start.b.slice(),me=BX.start.me;for(const m of
     ${multi?'<p class="st" style="font-size:12px">色つきの行は、bookによって2石以上評価が違う手です。</p>':''}
     <div id="bxAI"></div>
     <div class="row">${BX.path.length?'<button class="btn" id="bxBack">← 1手戻る</button>':''}<button class="btn" id="bxOpen">この局面を解析で開く</button></div>
-    <div class="row"><button class="btn" id="bxRe">🔁 AIで読み直す</button><button class="btn" id="bxExp">📤 ここから書き出す</button>${multi?'<button class="btn" id="bxCmp">📊 比較レポート</button>':''}</div><div class="row"><button class="btn" data-x>閉じる</button></div>`);
+    <div class="row"><button class="btn" id="bxRe">🔁 AIで読み直す</button><button class="btn" id="bxExp">📤 ここから書き出す</button>${multi?'<button class="btn" id="bxCmp">📊 比較レポート</button>':''}</div>${CLOSE_ROW}`);
   BX.cur={b,me,rows,books};$id('bxRe').onclick=bxReread;$id('bxExp').onclick=bxExport;const bc=$id('bxCmp');if(bc) bc.onclick=bxCompare;
   document.querySelector('#sb table').onclick=e=>{const tr=e.target.closest('[data-m]');if(!tr) return;BX.path.push(+tr.dataset.m);bxRender();};
   const bb=$id('bxBack');if(bb) bb.onclick=()=>{BX.path.pop();bxRender();};
@@ -4831,13 +4753,13 @@ $id('cmtBtn').onclick=()=>{if(S.cur<1){toast('1手以上進めてからコメン
 function openBookmarks(){const L=prLoad(BM_KEY,[]);const esc=escH;
   openSheet(`<h2>📌 局面メモ帳</h2><input id="bmNote" class="linp" placeholder="メモ（例: ここの打ち方を研究）" style="width:100%"><div class="row"><button class="btn pri" id="bmAdd">今の局面（${plyNo(S.cur)}手目）をメモ</button></div>
     <div class="psl" id="bmList">${L.slice().reverse().map((x,j)=>{const i=L.length-1-j;return `<div class="psr bmr"><button class="bmo" data-o="${i}"><span>${esc(x.note||x.title)}</span><small>${x.ply}手目${x.op?' · '+esc(x.op):''} · ${new Date(x.t).toLocaleDateString('ja-JP')}</small></button><button class="lk" data-d="${i}">削除</button></div>`;}).join('')||'<p class="note">まだメモがありません</p>'}</div>
-    <div class="row"><button class="btn" data-x>閉じる</button></div>`);
+    ${CLOSE_ROW}`);
   $id('bmAdd').onclick=()=>{const L2=prLoad(BM_KEY,[]);let k='';for(let j=1;j<=S.cur;j++){const m=S.hist[j].mv;if(m>=0) k+=sqName(m);}
     L2.push({k,root:isStdRoot()?null:{b:S.root.b.slice(),me:S.root.me},ply:plyNo(S.cur),title:gameTitle(),op:openingName(S.cur),note:$id('bmNote').value.trim(),t:Date.now(),libId:S.libId||null});prSave(BM_KEY,L2);toast('📌 メモしました',2000);openBookmarks();};
   $id('bmList').onclick=e=>{const o=e.target.closest('[data-o]'),d=e.target.closest('[data-d]');const L2=prLoad(BM_KEY,[]);
     if(d){L2.splice(+d.dataset.d,1);prSave(BM_KEY,L2);openBookmarks();return;}
     if(o){const x=L2[+o.dataset.o];if(!x) return;closeSheet();stopPlay(true);const g=x.libId&&typeof LIB!=='undefined'?LIB.games.find(y=>y.id===x.libId):null;
-      if(g){applyKifu(g.moves,g.root||null);S.libId=g.id;if(g.ev){S.imp={ev:g.ev,bm:g.bm||''};S.impValid=S.hist.length-1;}anaRestore(g);let c=0,j=0;for(;j<S.hist.length-1&&c<x.k.length/2;j++) if(S.hist[j+1].mv>=0) c++;S.cur=j;}
+      if(g){libToBoard(g);S.cur=idxOfMove(x.k.length/2);}
       else{applyKifu(x.k,x.root);S.title=x.title;S.cur=S.hist.length-1;}
       setView('an');render();think();}};}
 // ---- 🔁 感想戦: 悪手の直前の局面から、同じ手番でAIと打ち直す（本譜は「本譜に戻す」で戻れる） ----
@@ -4855,7 +4777,7 @@ setTimeout(calInfo,500);
 function calReport(C){const r=x=>x==null?'—':x.toFixed(2);const nm={kl:'棋譜 Note',eg:'Egaroucid'};
   openSheet(`<h2>📏 校正の結果</h2><p class="st" style="margin-top:-4px">「${escH(C.book)}」の値を正解として、${C.n}局面で比べました。誤差は石差の平均のずれ（テスト用に取り分けた局面で計測）</p>
     <table class="stt"><tr><th>段階（空き）</th><th>使う評価関数</th><th>校正前</th><th>校正後</th></tr>${C.bk.map(b=>`<tr><td>${b.lo}〜${b.hi}</td><td>${b.src?nm[b.src]:'いつもの'}${b.use?' ＋補正':''}</td><td class="n">${r(b.mae0)}</td><td class="n">${r(b.mae1)}</td></tr>`).join('')}</table>
-    <p class="st" style="font-size:12px">校正前＝今まで使っていた評価関数そのまま。補正は「評価値 × ${'a'} ＋ b」の形で、完全読みの値やbookの値はさわりません。</p><div class="row"><button class="btn" data-x>閉じる</button></div>`);}
+    <p class="st" style="font-size:12px">校正前＝今まで使っていた評価関数そのまま。補正は「評価値 × ${'a'} ＋ b」の形で、完全読みの値やbookの値はさわりません。</p>${CLOSE_ROW}`);}
 let CALJOB=null;
 $id('calBtn2').onclick=()=>{if(!bookList.length){toast('bookがありません',2500);return;}const lib=typeof LIB!=='undefined'?LIB.games.filter(g=>!g.root&&g.moves.length>=40):[];if(lib.length<200){toast('棋譜帳に棋譜がたくさん必要です（WTHORなど）',3500);return;}
   const def=bookList.slice().sort((x,y)=>(/general/i.test(y.name)?1e12:0)+(y.n||0)-((/general/i.test(x.name)?1e12:0)+(x.n||0)))[0];
@@ -4943,7 +4865,7 @@ $id('regBtn').onclick=()=>regSheet();
 function regSheet(){opnPos();const L=prLoad('oa_aiops',[]);const top=OPN.filter(e=>(e[4]||0)>=500&&e[0].length>=6).sort((a,b)=>b[4]-a[4]).slice(0,80);
   openSheet(`<h2>📋 AIに打たせる定石</h2><div class="psl">${L.map((x,i)=>`<div class="psr bmr"><span class="bmo"><span>${escH(x.name)}</span><small class="n">${x.kf.length/2}手 · 重み ${'★'.repeat(x.w)}</small></span><button class="lk" data-w="${i}" data-d="-1">−</button><button class="lk" data-w="${i}" data-d="1">＋</button><button class="lk" data-rm="${i}">削除</button></div>`).join('')||'<p class="note">まだありません</p>'}</div>
     <div class="lfl">定石から追加</div><div class="row"><select id="regSel" class="lsel" style="flex:1">${top.map((e,i)=>`<option value="${i}">${escH(e[1])}（${e[0].length/2}手）</option>`).join('')}</select><button class="btn" id="regAdd" style="flex:0 0 auto">追加</button></div>
-    <div class="row"><button class="btn" id="regCur">今の局面までの手順を追加（${Math.min(plyNo(S.cur),30)}手）</button></div><div class="row"><button class="btn" data-x>閉じる</button></div>`);
+    <div class="row"><button class="btn" id="regCur">今の局面までの手順を追加（${Math.min(plyNo(S.cur),30)}手）</button></div>${CLOSE_ROW}`);
   const save=L2=>{prSave('oa_aiops',L2);regSheet();};
   document.querySelectorAll('#sb [data-w]').forEach(b=>b.onclick=()=>{const L2=prLoad('oa_aiops',[]);const x=L2[+b.dataset.w];x.w=Math.max(1,Math.min(5,x.w+ +b.dataset.d));save(L2);});
   document.querySelectorAll('#sb [data-rm]').forEach(b=>b.onclick=()=>{const L2=prLoad('oa_aiops',[]);L2.splice(+b.dataset.rm,1);save(L2);});
@@ -4953,7 +4875,7 @@ function regSheet(){opnPos();const L=prLoad('oa_aiops',[]);const top=OPN.filter(
 const PROF_KEYS=['level','aiTime','pstyle','pchar','teach','promo','pclock','pclockAI','lvOp','lvMid','lvEnd','phand','pcolor','pstart','begin','pguard','phide','pauto','evalSrc','klver','calib','theme','sskin','openv','reply','thermo','opwarn','parity','fz','sound','vib','speak','bookUse','umigame','anim','coords','conf','hintTime'];
 function profSheet(){const L=prLoad('oa_profiles',[]);
   openSheet(`<h2>💾 設定のプロファイル</h2><p class="st" style="margin-top:-4px">AI対局と表示の設定をまとめて保存・切り替え</p><div class="psl">${L.map((x,i)=>`<div class="psr bmr"><button class="bmo" data-ld="${i}"><span>${escH(x.name)}</span><small>${LVNAME[x.c.level]||''} · ${x.c.aiTime/1000}秒 · ${new Date(x.t).toLocaleDateString('ja-JP')}</small></button><button class="lk" data-rm="${i}">削除</button></div>`).join('')||'<p class="note">まだありません</p>'}</div>
-    <div class="row"><input id="pfName" class="linp" placeholder="名前（例: 練習用・観戦用）"><button class="btn pri" id="pfSave" style="flex:0 0 auto">今の設定を保存</button></div><div class="row"><button class="btn" data-x>閉じる</button></div>`);
+    <div class="row"><input id="pfName" class="linp" placeholder="名前（例: 練習用・観戦用）"><button class="btn pri" id="pfSave" style="flex:0 0 auto">今の設定を保存</button></div>${CLOSE_ROW}`);
   $id('pfSave').onclick=()=>{const nm=$id('pfName').value.trim()||`プロファイル${L.length+1}`;const c={};for(const k of PROF_KEYS) c[k]=cfg[k];const L2=prLoad('oa_profiles',[]);L2.push({name:nm,c,t:Date.now()});prSave('oa_profiles',L2);toast('💾 保存しました',2000);profSheet();};
   document.querySelectorAll('#sb [data-rm]').forEach(b=>b.onclick=()=>{const L2=prLoad('oa_profiles',[]);L2.splice(+b.dataset.rm,1);prSave('oa_profiles',L2);profSheet();});
   document.querySelectorAll('#sb [data-ld]').forEach(b=>b.onclick=()=>{const x=prLoad('oa_profiles',[])[+b.dataset.ld];if(!x) return;Object.assign(cfg,x.c);saveCfg();closeSheet();applyTheme();applyFz();if(typeof syncLevelUI==='function') syncLevelUI();document.querySelectorAll('[data-lv]').forEach(s=>s.value=cfg[s.dataset.lv]||'same');render();toast(`💾「${x.name}」に切り替えました`,2500);});}
@@ -4964,7 +4886,7 @@ function lineCompare(){const n=node();const b=bestOf(n);const real=[];for(let j=
   for(let i=0;i<L;i++){const r=real[i],q=best[i];if(split<0&&r!==q) split=i;rows.push(`<tr${split===i?' class="hl"':''}><td class="n">${plyNo(S.cur)+i+1}</td><td>${me===1?'●':'○'}</td><td class="n">${r!=null?sqName(r):'—'}</td><td class="n">${q!=null?sqName(q):'—'}</td></tr>`);me=-me;}
   const vr=real.length?valsOf(n)[real[0]]:undefined;
   openSheet(`<h2>📐 実戦と最善の手順</h2><p class="st" style="margin-top:-4px">${plyNo(S.cur)}手目から。${split>=0?`<b>${plyNo(S.cur)+split+1}手目</b>で分かれました。`:'同じ手順です。'}${b?` 最善 ${sqName(b.sq)}（${fmt2(b.v)}）`:''}${vr!==undefined&&real[0]!==b.sq?` / 実戦 ${sqName(real[0])}（${fmt2(vr)}）`:''}</p>
-    <table class="stt"><tr><th>手</th><th></th><th>実戦</th><th>最善の読み筋</th></tr>${rows.join('')}</table><p class="st" style="font-size:11.5px">最善の読み筋は、今の局面からAIが読んだ手順です（相手の手もAIの予想）。</p><div class="row"><button class="btn" data-x>閉じる</button></div>`);}
+    <table class="stt"><tr><th>手</th><th></th><th>実戦</th><th>最善の読み筋</th></tr>${rows.join('')}</table><p class="st" style="font-size:11.5px">最善の読み筋は、今の局面からAIが読んだ手順です（相手の手もAIの予想）。</p>${CLOSE_ROW}`);}
 // ---- 🖼️ 注釈つき盤面画像 ----
 // ---- 🖼️ 画像づくりの共通部品（成績カードと同じ てがき・ひる のデザイン） ----
 const KN_P={bg:'#eef8f2',card:'#fbfefc',s2:'#e1f2e8',s3:'#cfe7d9',tx:'#24443a',mu:'#4f7464',ac:'#27a77c',bad:'#de5a55',warn:'#c08a12',best:'#2d8fc2',grid:'#e6f1ea',felt:'#4f9870',gold:'#f3c64b'};
@@ -5117,7 +5039,7 @@ $id('qTools').onclick=()=>$id('toolsBtn').click();
 $id('toolsBtn').onclick=()=>{const T=prLoad(TOOL_KEY,{hide:[]});const hid=new Set(T.hide||[]);const tg={openBtn:'openv',replyBtn:'reply',thermoBtn:'thermo',opwBtn:'opwarn',parBtn:'parity',confBtn:'conf'};
   const item=id=>{const b=$id(id);if(!b||hid.has(id)) return '';const t=b.textContent.trim();const m=/^(\S+)\s*(.*)$/.exec(t)||[0,'',t];const on=tg[id]&&cfg[tg[id]]==='on';
     return `<button class="pmi${on?' on':''}" data-t="${id}"><span class="ic">${m[1]}</span><span><b>${m[2]}</b>${tg[id]?`<small>${on?'オン':'オフ'}</small>`:''}</span></button>`;};
-  openSheet(`<h2>🧰 ツール</h2>${TOOL_GROUPS.map(([h,ids])=>{const x=ids.map(item).join('');return x?`<div class="sect">${h}</div><div class="pmg">${x}</div>`:'';}).join('')}<div class="row"><button class="btn" data-x>閉じる</button></div>`);
+  openSheet(`<h2>🧰 ツール</h2>${TOOL_GROUPS.map(([h,ids])=>{const x=ids.map(item).join('');return x?`<div class="sect">${h}</div><div class="pmg">${x}</div>`:'';}).join('')}${CLOSE_ROW}`);
   document.querySelectorAll('#sb [data-t]').forEach(b=>b.onclick=()=>{const id=b.dataset.t;if(tg[id]){$id(id).click();b.classList.toggle('on',cfg[tg[id]]==='on');const s=b.querySelector('small');if(s) s.textContent=cfg[tg[id]]==='on'?'オン':'オフ';return;}closeSheet();setTimeout(()=>$id(id).click(),60);});};
 // ---- 🔊 効果音・📳 振動・🗣️ 読み上げ・🔠 文字の大きさ ----
 let AC=null;function snd(t,n){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const now=AC.currentTime;const tone=(f,st,d,v,type)=>{const o=AC.createOscillator(),g=AC.createGain();o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(v,now+st);g.gain.exponentialRampToValueAtTime(.001,now+st+d);o.connect(g).connect(AC.destination);o.start(now+st);o.stop(now+st+d+.02);};
@@ -5179,7 +5101,7 @@ async function bookHoles(){if(!bookList.length){toast('bookがありません',2
   const cand=[...M.values()].filter(o=>o.n>=3&&o.ply>=6).sort((a,b)=>b.n-a.n).slice(0,400);const holes=[];let k=0;
   for(const o of cand){let hit=false;for(const bk of bookList){if(await bookAtOne(bk,o.b,o.me)){hit=true;break;}}if(!hit) holes.push(o);if(++k%40===0){const p=document.querySelector('#sb .st');if(p) p.innerHTML=`<span class="pulse"></span>bookと照らし合わせています… ${k}/${cand.length}`;}if(holes.length>=30) break;}
   holes.sort((a,b)=>a.ply-b.ply||b.n-a.n);
-  openSheet(`<h2>🧩 bookの穴探し</h2><p class="st" style="margin-top:-4px">自分の対局で3回以上通ったのに、どのbookにも入っていない局面（浅い順）</p><div class="psl">${holes.map(o=>`<button class="psr" data-k="${o.kf}"><span class="n">${o.ply}手目：${o.kf.match(/../g).slice(-5).join(' ')}</span><small>${o.n}回通過 · タップで解析</small></button>`).join('')||'<p class="note">穴は見つかりませんでした 🎉</p>'}</div><div class="row"><button class="btn" data-x>閉じる</button></div>`);
+  openSheet(`<h2>🧩 bookの穴探し</h2><p class="st" style="margin-top:-4px">自分の対局で3回以上通ったのに、どのbookにも入っていない局面（浅い順）</p><div class="psl">${holes.map(o=>`<button class="psr" data-k="${o.kf}"><span class="n">${o.ply}手目：${o.kf.match(/../g).slice(-5).join(' ')}</span><small>${o.n}回通過 · タップで解析</small></button>`).join('')||'<p class="note">穴は見つかりませんでした 🎉</p>'}</div>${CLOSE_ROW}`);
   document.querySelectorAll('#sb [data-k]').forEach(b=>b.onclick=()=>{closeSheet();stopPlay(true);applyKifu(b.dataset.k);S.title='bookの穴';S.cur=S.hist.length-1;setView('an');render();think();});}
 // ---- 🎮 もしもモード: どの局面からでもAIと続きを打つ ----
 // ---- 🗂️ 大会・相手で仕分け ----
@@ -5190,7 +5112,7 @@ function openLibSort(mode){const esc=escH;const names=prMeNames();const M=new Ma
   openSheet(`<h2>🗂️ 仕分け</h2><div class="seg" style="margin:0 0 8px"><button class="jp${mode==='ev'?' on':''}" data-md="ev">大会ごと</button><button class="jp${mode==='op'?' on':''}" data-md="op">${names.length?'相手ごと':'対局者ごと'}</button></div>
     <p class="st" style="font-size:12px;margin:-2px 0 6px">「見る」で棋譜帳をしぼりこみ、「📁」でフォルダを作ってそこへ移します。</p>
     <div class="psl" id="lsL">${L.map(([k,n],i)=>`<div class="psr bmr"><button class="bmo" data-q="${i}"><span>${esc(k)}</span><small>${n}局 · タップで見る</small></button><button class="lk" data-f="${i}">📁</button></div>`).join('')||'<p class="note">仕分けできる情報がありません</p>'}</div>
-    <div class="row"><button class="btn" data-x>閉じる</button></div>`);
+    ${CLOSE_ROW}`);
   document.querySelectorAll('#sb [data-md]').forEach(b=>b.onclick=()=>openLibSort(b.dataset.md));
   $id('lsL').onclick=async e=>{const q=e.target.closest('[data-q]'),f=e.target.closest('[data-f]');
     if(q){const k=L[+q.dataset.q][0];closeSheet();LIB.cur='all';LIB.q=k;const inp=$id('libQ');if(inp) inp.value=k;LIB.shown=200;libRender();return;}
@@ -5240,7 +5162,7 @@ async function shapeSearch(){const req=[];SHP.m.forEach((v,i)=>{if(v!=='?') req.
   const esc=escH;const idx=new Map(LIB.games.map((g,i)=>[g,i]));
   out.innerHTML=`<div class="sect">見つかった対局 ${hit.length}${hit.length>=100?'+':''}局（新しい順・最初にその形になった手）</div><div class="psl">${hit.map(h=>`<button class="psr" data-g="${idx.get(h.g)}" data-p="${h.i}"><span>${esc(h.g.black||'?')} vs ${esc(h.g.white||'?')}</span><small>${esc(h.g.date)} · ${h.i}手目のあと</small></button>`).join('')||'<p class="note">見つかりませんでした</p>'}</div>`;
   out.onclick=e=>{const bt=e.target.closest('[data-g]');if(!bt) return;const g=LIB.games[+bt.dataset.g];const want=+bt.dataset.p;closeSheet();stopPlay(true);
-    applyKifu(g.moves,g.root||null);S.libId=g.id;if(g.ev){S.imp={ev:g.ev,bm:g.bm||''};S.impValid=S.hist.length-1;}anaRestore(g);let c=0,j=0;for(;j<S.hist.length-1&&c<want;j++) if(S.hist[j+1].mv>=0) c++;S.cur=j;setView('an');render();think();};}
+    libToBoard(g);S.cur=idxOfMove(want);setView('an');render();think();};}
 // ---- 📋 対局後すぐの振り返り（解析が終わると開く） ----
 function gameStats(){const N=S.hist.length;const st={1:{bad:0,warn:0,best:0,n:0,loss:0},[-1]:{bad:0,warn:0,best:0,n:0,loss:0}};
   for(let i=0;i<N-1;i++){if(S.hist[i+1].mv<0) continue;const l=hideEv()?null:lossAt(i);if(l===null) continue;const x=st[S.hist[i].me];x.n++;x.loss+=l;const j=JUDGE(l);if(j==='bad') x.bad++;else if(j==='warn') x.warn++;else if(j==='best') x.best++;}
@@ -5269,8 +5191,7 @@ function quickReview(){const N=S.hist.length;const sw=[];let prev=null;for(let i
   document.querySelectorAll('#sb [data-j]').forEach(b=>b.onclick=()=>{closeSheet();stepTo(+b.dataset.j);});$id('qrImg').onclick=saveReport;const qf=$id('qrFav');if(qf) qf.onclick=()=>{g.fav=!g.fav;if(!g.fav) delete g.fav;try{libSave([g]);}catch(e){try{libSave();}catch(_){}}qf.textContent=g.fav?'⭐ アルバムに入っています':'☆ アルバムに入れる';toast(g.fav?'📸 アルバムに入れました':'アルバムから外しました',2200);};const rd=$id('qrRedo');if(rd) rd.onclick=()=>{closeSheet();$id('redoBtn').click();};}
 // ---- 🏠 ホーム（左上の丸をタップ・毎日最初に開いたとき） ----
 function openLibGameObj(g){if(!g) return;closeSheet();if(typeof stopPlay==='function') stopPlay(true);if(cfg.mode!=='study'){cfg.mode='study';saveCfg();}
-  applyKifu(g.moves,g.root||null);S.libId=g.id;S.libLine=0;S.cur=S.hist.length-1;if(g.ev){S.imp={ev:g.ev,bm:g.bm||''};S.impValid=S.hist.length-1;}
-  try{anaRestore(g);}catch(e){}setView('an');settle();}
+  libToBoard(g);setView('an');settle();}
 // 📱 ホーム画面に追加：claude.aiの枠の外（アプリ単体のページ）で追加すると、棋譜 Noteのアイコンになる
 function openHome(){const esc=escH;const hr=new Date().getHours();
   const hi=hr<5?'🌙 夜ふかしリバーシ、ほどほどにね':hr<11?'☀️ おはよう！今日も1局いこう':hr<17?'🌤️ こんにちは！':'☕️ おつかれさま！';
@@ -5287,7 +5208,7 @@ function openHome(){const esc=escH;const hr=new Date().getHours();
     ${cur?`<div class="psl">${cur}</div>`:''}
     ${recent.length?`<div class="sect">🕘 最近の対局</div><div class="psl">${recent.map(g=>`<button class="psr" data-hg="${esc(g.id)}"><span>${esc(g.black||'?')} vs ${esc(g.white||'?')}</span><small>${esc(g.date||'')}${g.result?' · '+esc(g.result):''}${g.ev?' · 評価値つき':''}</small></button>`).join('')}</div>`:''}
     <label class="row" style="gap:8px;align-items:center;font-size:13px;color:var(--mu);margin-top:12px"><input type="checkbox" id="hmAuto" ${cfg.home!=='off'?'checked':''}> 毎日さいしょに開いたときに表示する</label>
-    <div class="row"><button class="btn" data-x>閉じる</button></div>`);
+    ${CLOSE_ROW}`);
   const go=(v,id)=>{closeSheet();setView(v);if(id) setTimeout(()=>{const b=$id(id);if(b) b.click();},120);};
   $id('hmReco').onclick=()=>go('pr','recoBtn');$id('hmDq').onclick=startDaily;$id('hmPlay').onclick=()=>go('an','aPlay');$id('hmLoad').onclick=()=>go('an','aLoad');$id('hmRev').onclick=()=>go('pr','revNote');
   const hc=$id('hmCont');if(hc) hc.onclick=()=>{closeSheet();setView('an');};
@@ -5310,10 +5231,10 @@ function aliasSheet(name,back){const G=aliasGroups();const cur=G[name]||[];const
   $id('alBack').onclick=()=>{closeSheet();back&&back();};}
 // ---- ⚔️ ライバル ----
 $id('rivBtn').onclick=()=>{const R=prLoad('oa_rivals',[]);const esc=escH;
-  if(!R.length){openSheet('<h2>⚔️ ライバル</h2><p class="note">「👥 相手研究」で相手を選んで「⚔️ ライバルに登録」すると、ここで対戦成績をまとめて見られます。</p><div class="row"><button class="btn" data-x>閉じる</button></div>');return;}
+  if(!R.length){openSheet('<h2>⚔️ ライバル</h2><p class="note">「👥 相手研究」で相手を選んで「⚔️ ライバルに登録」すると、ここで対戦成績をまとめて見られます。</p>'+CLOSE_ROW);return;}
   const L=myGames();const rows=R.map(n=>{const G=L.filter(x=>x.opp===n&&x.res!==null).sort((a,b)=>libWhen(a.g).localeCompare(libWhen(b.g)));const w=G.filter(x=>x.res>0).length,l=G.filter(x=>x.res<0).length;const last=G.slice(-8);
     return `<button class="riv" data-n="${esc(n)}"><b>${esc(n)}</b><span class="n">${w}勝${l}敗 · ${G.length?Math.round((w+(G.length-w-l)/2)/G.length*100):0}%</span><span class="rdots">${last.map(x=>`<i class="${x.res>0?'w':x.res<0?'l':'d'}"></i>`).join('')}</span><small>${G.length?'最後 '+libWhen(G[G.length-1].g).slice(0,10):'対局なし'}</small></button>`;});
-  openSheet(`<h2>⚔️ ライバル</h2><p class="st" style="margin-top:-4px">丸は最近8局（左が古い）。タップで相手研究へ</p><div class="rivs">${rows.join('')}</div><div class="row"><button class="btn" data-x>閉じる</button></div>`);
+  openSheet(`<h2>⚔️ ライバル</h2><p class="st" style="margin-top:-4px">丸は最近8局（左が古い）。タップで相手研究へ</p><div class="rivs">${rows.join('')}</div>${CLOSE_ROW}`);
   document.querySelectorAll('#sb [data-n]').forEach(b=>b.onclick=()=>{closeSheet();renderOpp(b.dataset.n);});};
 // ---- 🎯 目標（今月） ----
 function monthKey(o){const d=new Date();d.setDate(1);d.setMonth(d.getMonth()+(o||0));return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');}
@@ -5340,14 +5261,14 @@ function calSheet(){const names=prMeNames();const D=new Map();for(const g of LIB
   for(let d=1;d<=days;d++){const k=`${CALM}-${String(d).padStart(2,'0')}`;const o=D.get(k);if(o){tn+=o.n;tw+=o.w;tl+=o.l;}const r=o&&o.w+o.l?o.w/(o.w+o.l):null;
     cells+=`<button class="cd${o?' has':''}${r==null?'':r>=.6?' good':r<=.4?' bad':''}" data-d="${k}"><b>${d}</b>${o?`<small>${o.n}局</small>${o.w+o.l?`<small>${o.w}-${o.l}</small>`:''}`:''}</button>`;}
   openSheet(`<h2>📅 対局カレンダー</h2><div class="calh"><button class="btn" id="cmP">‹</button><b>${y}年${m}月</b><button class="btn" id="cmN">›</button></div><p class="st" style="text-align:center;margin:0">${tn}局${tw+tl?` · ${tw}勝${tl}敗`:''}</p>
-    <div class="calg">${'日月火水木金土'.split('').map(w=>`<span>${w}</span>`).join('')}${cells}</div><p class="st" style="font-size:11.5px">緑=勝ち越し、赤=負け越し。日付をタップでその日の棋譜を表示</p><div class="row"><button class="btn" data-x>閉じる</button></div>`);
+    <div class="calg">${'日月火水木金土'.split('').map(w=>`<span>${w}</span>`).join('')}${cells}</div><p class="st" style="font-size:11.5px">緑=勝ち越し、赤=負け越し。日付をタップでその日の棋譜を表示</p>${CLOSE_ROW}`);
   $id('cmP').onclick=()=>{const d=new Date(y,m-2,1);CALM=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');calSheet();};$id('cmN').onclick=()=>{const d=new Date(y,m,1);CALM=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');calSheet();};
   document.querySelectorAll('#sb [data-d]').forEach(b=>b.onclick=()=>{if(!b.classList.contains('has')) return;const k=b.dataset.d;closeSheet();LIB.f=LIB.f||{};LIB.f.per='custom';LIB.f.from=k;LIB.f.to=k;try{localStorage.setItem('oa_libf',JSON.stringify(LIB.f));}catch(e){}LIB.cur='all';LIB.shown=200;libRender();toast(`📅 ${k} の棋譜を表示（しぼりこみで解除できます）`,3000);});}
 // ---- 🧹 棋譜帳の整理 ----
 $id('cleanBtn').onclick=()=>{const seen=new Map();const dup=[],short=[];for(const g of LIB.games){const k=[g.moves,g.black,g.white,libWhen(g)].join('|');if(seen.has(k)) dup.push(g);else seen.set(k,g);if(g.moves.length/2<20&&!g.root) short.push(g);}
   openSheet(`<h2>🧹 棋譜帳の整理</h2><div class="psl"><div class="psr bmr"><span class="bmo"><span>重なっている棋譜</span><small>手順・対局者・日時が同じもの ${dup.length}局</small></span><button class="lk" data-cl="dup" ${dup.length?'':'disabled'}>削除</button></div>
     <div class="psr bmr"><span class="bmo"><span>とても短い棋譜（20手未満）</span><small>切断・投了など ${short.length}局</small></span><button class="lk" data-cl="short" ${short.length?'':'disabled'}>削除</button><button class="lk" data-sh="1">見る</button></div></div>
-    <p class="st" style="font-size:12px">削除はもう一度押すと実行します。元に戻せないので、心配なら先に「バックアップを書き出す」をしてね。</p><div class="row"><button class="btn" data-x>閉じる</button></div>`);
+    <p class="st" style="font-size:12px">削除はもう一度押すと実行します。元に戻せないので、心配なら先に「バックアップを書き出す」をしてね。</p>${CLOSE_ROW}`);
   document.querySelectorAll('#sb [data-cl]').forEach(b=>b.onclick=()=>{if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='本当に削除';b.style.color='var(--bad)';return;}const del=new Set(b.dataset.cl==='dup'?dup:short);LIB.games=LIB.games.filter(g=>!del.has(g));if(S.libId&&!LIB.games.some(g=>g.id===S.libId)) S.libId=null;libSave();libRender();closeSheet();toast(`🧹 ${del.size}局を削除しました`,3000);});
   const sh=document.querySelector('#sb [data-sh]');if(sh) sh.onclick=()=>{closeSheet();LIB.f=LIB.f||{};LIB.f.len='short';try{localStorage.setItem('oa_libf',JSON.stringify(LIB.f));}catch(e){}libRender();};};
 // ---- 📈 段位の推移・持ち時間別・調子の波・勝ちやすい形 ----
@@ -5419,7 +5340,7 @@ function aiRecord(my){if((cfg.black==='ai')===(cfg.white==='ai')) return '';if(/
   P.lv=PROMO[i];prSave('oa_promo',P);cfg.level=P.lv;saveCfg();if(typeof syncLevelUI==='function') syncLevelUI();return msg;}
 $id('aiResBtn').onclick=()=>{const R=prLoad('oa_aires',{});const order=['max','d7','d5','d3','d1','k3','k5','k10','strong','mid','weak','easy'];const rows=order.filter(k=>R[k]);
   const P=prLoad('oa_promo',{lv:'k10',lose:0});
-  openSheet(`<h2>📊 AIの強さ別の成績</h2>${cfg.promo==='on'?`<p class="st" style="margin-top:-4px">🥋 昇段モード: いまのAIは <b>${LVNAME[P.lv]}</b></p>`:''}<table class="stt"><tr><th>AI</th><th>勝</th><th>負</th><th>分</th><th>勝率</th></tr>${rows.map(k=>{const r=R[k],t=r.w+r.l+r.d;const p=Math.round((r.w+r.d/2)/t*100);return `<tr><td>${LVNAME[k]||k}</td><td class="n">${r.w}</td><td class="n">${r.l}</td><td class="n">${r.d}</td><td class="n"><span class="rbar"><i style="width:${p}%"></i></span>${p}%</td></tr>`;}).join('')||'<tr><td colspan="5">まだ記録がありません</td></tr>'}</table><div class="row"><button class="btn" data-x>閉じる</button></div>`);};
+  openSheet(`<h2>📊 AIの強さ別の成績</h2>${cfg.promo==='on'?`<p class="st" style="margin-top:-4px">🥋 昇段モード: いまのAIは <b>${LVNAME[P.lv]}</b></p>`:''}<table class="stt"><tr><th>AI</th><th>勝</th><th>負</th><th>分</th><th>勝率</th></tr>${rows.map(k=>{const r=R[k],t=r.w+r.l+r.d;const p=Math.round((r.w+r.d/2)/t*100);return `<tr><td>${LVNAME[k]||k}</td><td class="n">${r.w}</td><td class="n">${r.l}</td><td class="n">${r.d}</td><td class="n"><span class="rbar"><i style="width:${p}%"></i></span>${p}%</td></tr>`;}).join('')||'<tr><td colspan="5">まだ記録がありません</td></tr>'}</table>${CLOSE_ROW}`);};
 // ---- ⌛ 持ち時間（人の手番だけ数える・切れたら負け） ----
 const CLK={root:null,left:0,last:0,flag:false,t:0};
 function clockEnsure(){if(CLK.t||cfg.mode!=='play'||cfg.pclock==='0'||(cfg.black==='ai')===(cfg.white==='ai')){if(!CLK.t) $id('clk').classList.add('hide');return;}CLK.last=Date.now();CLK.t=setInterval(clockTick,250);}
@@ -5429,9 +5350,9 @@ function clockTick(){const n=node();const on=cfg.mode==='play'&&cfg.pclock!=='0'
   const live=S.cur===S.hist.length-1&&!isOver(n)&&!CLK.flag;const mine=!isAI(n.me)&&live;const aiT=cfg.pclockAI==='on'&&isAI(n.me)&&live;if(mine) CLK.left-=now-CLK.last;if(aiT) CLK.aiLeft-=now-CLK.last;CLK.last=now;
   const f=x=>{const s=Math.max(0,Math.ceil(x/1000));return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;};const s=Math.max(0,Math.ceil(CLK.left/1000));el.classList.remove('hide');el.classList.toggle('run',mine||aiT);el.classList.toggle('low',s<=30);
   el.textContent=`⌛ あなた ${f(CLK.left)}`+(cfg.pclockAI==='on'?`　🤖 AI ${f(CLK.aiLeft)}`:'');
-  if(cfg.pclockAI==='on'&&CLK.aiLeft<=0&&!CLK.flag){CLK.flag=true;clearTimeout(aiTimer);stopThinking();const pm=aiRecord(1);stopPlay(true);render();openSheet(`<h2>⌛ AIの時間切れ</h2><p class="res2 ok">あなたの勝ち！🎉</p>${pm?`<p class="chmsg">${pm}</p>`:''}<div class="row"><button class="btn" data-x>閉じる</button></div>`);return;}
+  if(cfg.pclockAI==='on'&&CLK.aiLeft<=0&&!CLK.flag){CLK.flag=true;clearTimeout(aiTimer);stopThinking();const pm=aiRecord(1);stopPlay(true);render();openSheet(`<h2>⌛ AIの時間切れ</h2><p class="res2 ok">あなたの勝ち！🎉</p>${pm?`<p class="chmsg">${pm}</p>`:''}${CLOSE_ROW}`);return;}
   if(CLK.left<=0&&!CLK.flag){CLK.flag=true;stopThinking&&stopThinking();clearTimeout(aiTimer);const pm=aiRecord(-1);stopPlay(true);render();
-    openSheet(`<h2>⌛ 時間切れ</h2><p class="res2 ng">時間切れ負け…</p>${pm?`<p class="chmsg">${pm}</p>`:''}<p class="note">ここまでの棋譜は残っています。解析してどこで時間を使ったか振り返ろう。</p><div class="row"><button class="btn" data-x>閉じる</button></div>`);}}
+    openSheet(`<h2>⌛ 時間切れ</h2><p class="res2 ng">時間切れ負け…</p>${pm?`<p class="chmsg">${pm}</p>`:''}<p class="note">ここまでの棋譜は残っています。解析してどこで時間を使ったか振り返ろう。</p>${CLOSE_ROW}`);}}
 // ---- 開放度（その手で返す石のまわりの空きマスの数。小さいほど静かな手） ----
 function openness(b,m,me){const f=flipsOf(b,m,me);const nb=applyMove(b,m,me);const seen=new Set();for(const s of f){const r=s>>3,c=s&7;for(let dr=-1;dr<=1;dr++) for(let dc=-1;dc<=1;dc++){if(!dr&&!dc) continue;const rr=r+dr,cc=c+dc;if(rr<0||rr>7||cc<0||cc>7) continue;const y=rr*8+cc;if(!nb[y]) seen.add(y);}}return seen.size;}
 function cellExtra(n,legal){const op=cfg.openv==='on',h3=S.hint3&&S.hint3.node===n?S.hint3.set:null;if(!op&&!h3) return null;
@@ -5608,23 +5529,23 @@ $id('cmpPosBtn').onclick=()=>{const N=S.hist.length;if(N<2){toast('棋譜を読�
   const draw=()=>{const A=S.hist[S.cur],B=S.hist[other];const diff=new Set();for(let i=0;i<64;i++) if(A.b[i]!==B.b[i]) diff.add(i);const mb=(n,i)=>`<div class="mb">${n.b.map((v,k)=>`<i class="${v>0?'b':v<0?'w':''}${diff.has(k)?' d':''}"></i>`).join('')}</div>`;
     const ev=i=>{const v=blackEval(i);return v==null?'—':(v>0?'+':'')+v.toFixed(1);};const [ax,ao]=count(A.b),[bx,bo]=count(B.b);
     $id('cpOut').innerHTML=`<div class="wb"><div>${mb(A)}<p class="st n">いま ${plyNo(S.cur)}手目<br>●${ax} ○${ao} · 評価 ${ev(S.cur)}</p></div><div>${mb(B)}<p class="st n">${plyNo(other)}手目<br>●${bx} ○${bo} · 評価 ${ev(other)}</p></div></div><p class="st" style="font-size:12px">赤い枠が違うマス（${diff.size}マス）。評価は黒から見た石差。</p>`;};
-  openSheet(`<h2>🪞 局面を比べる</h2><p class="st" style="margin-top:-4px">今の局面と、同じ棋譜の別の手数を並べます</p><input type="range" id="cpR" min="0" max="${N-1}" value="${other}" style="width:100%;accent-color:var(--ac)"><div id="cpOut"></div><div class="row"><button class="btn" data-x>閉じる</button></div>`);
+  openSheet(`<h2>🪞 局面を比べる</h2><p class="st" style="margin-top:-4px">今の局面と、同じ棋譜の別の手数を並べます</p><input type="range" id="cpR" min="0" max="${N-1}" value="${other}" style="width:100%;accent-color:var(--ac)"><div id="cpOut"></div>${CLOSE_ROW}`);
   $id('cpR').oninput=e=>{other=+e.target.value;draw();};draw();};
 // ---- ⏱️ 手ごとの考えた時間（AI対局で記録） ----
 $id('timeBtn').onclick=()=>{const rows=[];for(let i=0;i+1<S.hist.length;i++){const a=S.hist[i],b=S.hist[i+1];if(b.mv<0||!a.ts||!b.ts) continue;const l=lossAt(i);rows.push({i,me:a.me,t:(b.ts-a.ts)/1000,l:l==null?null:l/100});}
-  if(!rows.length){openSheet('<h2>⏱️ 考えた時間</h2><p class="note">AI対局で打つと、手ごとに考えた時間が記録されます（この画面を開いている間の対局だけ）。</p><div class="row"><button class="btn" data-x>閉じる</button></div>');return;}
+  if(!rows.length){openSheet('<h2>⏱️ 考えた時間</h2><p class="note">AI対局で打つと、手ごとに考えた時間が記録されます（この画面を開いている間の対局だけ）。</p>'+CLOSE_ROW);return;}
   const human=rows.filter(r=>cfg.black==='human'?r.me===1:cfg.white==='human'?r.me===-1:true);const L=human.length?human:rows;const tot=L.reduce((s,r)=>s+r.t,0);const bad=L.filter(r=>r.l!=null&&r.l>=2),good=L.filter(r=>r.l!=null&&r.l<2);const avg=A=>A.length?(A.reduce((s,r)=>s+r.t,0)/A.length).toFixed(1):'—';
   const mx=Math.max(...L.map(r=>r.t),1);
   openSheet(`<h2>⏱️ 考えた時間</h2><div class="sgrid"><div><b class="n">${Math.floor(tot/60)}:${String(Math.round(tot%60)).padStart(2,'0')}</b><span>合計</span></div><div><b class="n">${avg(good)}秒</b><span>良い手の平均</span></div><div><b class="n">${avg(bad)}秒</b><span>2石以上損した手の平均</span></div></div>
     <div class="tml">${L.map(r=>`<div class="tmr${r.l!=null&&r.l>=2?' bad':''}"><span class="n">${plyNo(r.i+1)} ${sqName(S.hist[r.i+1].mv)}</span><i style="width:${Math.max(3,r.t/mx*100)}%"></i><small class="n">${r.t.toFixed(1)}秒${r.l!=null?` · −${r.l.toFixed(1)}`:''}</small></div>`).join('')}</div>
-    <div class="row"><button class="btn" data-x>閉じる</button></div>`);};
+    ${CLOSE_ROW}`);};
 // ---- 🌳 変化の木（棋譜帳の対局に、寄り道した手順を変化として保存） ----
 $id('varBtn').onclick=()=>{const g=S.libId&&typeof LIB!=='undefined'?LIB.games.find(x=>x.id===S.libId):null;const cur=kifuStr();
-  if(!g){openSheet(`<h2>🌳 変化</h2><p class="note">棋譜帳に保存した対局で使えます。打ちかえた手順を「変化」として残して、あとで見比べられます。</p><div class="row"><button class="btn" data-x>閉じる</button></div>`);return;}
+  if(!g){openSheet(`<h2>🌳 変化</h2><p class="note">棋譜帳に保存した対局で使えます。打ちかえた手順を「変化」として残して、あとで見比べられます。</p>${CLOSE_ROW}`);return;}
   const lines=[g.moves,...(g.vars||[])];const br=k=>{let i=0;while(i<k.length&&i<g.moves.length&&k.slice(i,i+2)===g.moves.slice(i,i+2)) i+=2;return i/2;};const known=lines.includes(cur);
   openSheet(`<h2>🌳 変化の木</h2><div class="vtree">${lines.map((k,i)=>{const b=i?br(k):0;return `<button class="psr${(S.libLine||0)===i?' on':''}" data-ln="${i}" style="margin-left:${i?14:0}px"><span>${i?`↳ 変化${i}（${b+1}手目 ${k.slice(b*2,b*2+2)} から）`:'本譜'}</span><small>${k.length/2}手</small></button>${i?`<button class="lk" data-dv="${i}">削除</button>`:''}`;}).join('')}</div>
-    ${known?'':`<div class="row"><button class="btn pri" id="varSave">いまの手順を変化${lines.length}として保存（${cur.length/2}手）</button></div>`}<div class="row"><button class="btn" data-x>閉じる</button></div>`);
-  document.querySelectorAll('#sb [data-ln]').forEach(b=>b.onclick=()=>{const li=+b.dataset.ln;closeSheet();applyKifu(li?g.vars[li-1]:g.moves,g.root||null);S.libId=g.id;S.libLine=li;S.cur=S.hist.length-1;if(!li&&g.ev){S.imp={ev:g.ev,bm:g.bm||''};S.impValid=S.hist.length-1;}render();think();});
+    ${known?'':`<div class="row"><button class="btn pri" id="varSave">いまの手順を変化${lines.length}として保存（${cur.length/2}手）</button></div>`}${CLOSE_ROW}`);
+  document.querySelectorAll('#sb [data-ln]').forEach(b=>b.onclick=()=>{const li=+b.dataset.ln;closeSheet();libToBoard(g,li,false);render();think();});
   document.querySelectorAll('#sb [data-dv]').forEach(b=>b.onclick=()=>{g.vars.splice(+b.dataset.dv-1,1);if(!g.vars.length) delete g.vars;libSave(g);$id('varBtn').onclick();});
   const sv=$id('varSave');if(sv) sv.onclick=()=>{g.vars=g.vars||[];g.vars.push(cur);S.libLine=g.vars.length;S.main=null;libSave(g);toast(`🌳 変化${g.vars.length}として保存しました`,2500);$id('varBtn').onclick();};};
 // ---- 🏆 AIとのリーグ戦 ----
@@ -5674,7 +5595,7 @@ $id('novBtn').onclick=async()=>{const n=node();if(isOver(n)) return;const vs=n.v
     <div class="sect">✨ 新手候補（bookにない・最善から2石以内）</div>${nov.length?nov.map(r=>`<div class="nvr"><b class="n">${sqName(r.m)}</b><span>AI ${f(r.ai)}</span><small>${r.ex?'完全読み':'深さ'+(r.d||'?')}</small></div>`).join(''):'<p class="st" style="font-size:12.5px">ここでは見つかりませんでした</p>'}
     ${bet.length?`<div class="sect">💡 bookより良さそうな手</div>${bet.map(r=>`<div class="nvr"><b class="n">${sqName(r.m)}</b><span>AI ${f(r.ai)} / book ${f(r.bk)}</span></div>`).join('')}`:''}
     <table class="stt"><tr><th>手</th><th>AI</th><th>book</th></tr>${rows.map(r=>`<tr${r.bk===null&&r.ai>=best/100-2?' class="hl"':''}><td><b class="n">${sqName(r.m)}</b></td><td class="n">${f(r.ai)}</td><td class="n">${f(r.bk)}</td></tr>`).join('')}</table>
-    <p class="st" style="font-size:12px">読みの時間が長いほど正確になります。気になる手は、打ってから先を読ませて確かめてね。</p><div class="row"><button class="btn" data-x>閉じる</button></div>`);};
+    <p class="st" style="font-size:12px">読みの時間が長いほど正確になります。気になる手は、打ってから先を読ませて確かめてね。</p>${CLOSE_ROW}`);};
 // ---- 🖼️ 解析レポート画像（1枚にまとめて保存・共有） ----
 $id('repBtn').onclick=saveReport;
 /* saveReport → 下の共通部品へ移動 */
@@ -5682,9 +5603,9 @@ $id('swings').onclick=e=>{if(e.target.closest('[data-sum]')){quickReview();retur
 // ---- 振り返りレポート（直近7日 / 30日を、その前の同じ期間と比べる） ----
 $id('rvBtn').onclick=()=>{openSheet('<h2>🗓️ 振り返り</h2><p class="st"><span class="pulse"></span>まとめています…</p>');setTimeout(()=>renderReview(30),30);};
 function renderReview(days){const esc=escH;const names=prMeNames();
-  if(!names.length){openSheet('<h2>🗓️ 振り返り</h2><p class="note">自分の名前がまだ設定されていません。棋譜タブの「👤 自分の名前」に入れてください。</p><div class="row"><button class="btn" data-x>閉じる</button></div>');return;}
+  if(!names.length){openSheet('<h2>🗓️ 振り返り</h2><p class="note">自分の名前がまだ設定されていません。棋譜タブの「👤 自分の名前」に入れてください。</p>'+CLOSE_ROW);return;}
   const L=myGames();const dd=x=>{const m=/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})/.exec(x.date||'');return m?new Date(+m[1],+m[2]-1,+m[3]).getTime():null;};
-  const dates=L.map(dd).filter(v=>v!=null);if(!dates.length){openSheet('<h2>🗓️ 振り返り</h2><p class="note">日付つきの対局がありません。</p><div class="row"><button class="btn" data-x>閉じる</button></div>');return;}
+  const dates=L.map(dd).filter(v=>v!=null);if(!dates.length){openSheet('<h2>🗓️ 振り返り</h2><p class="note">日付つきの対局がありません。</p>'+CLOSE_ROW);return;}
   const end=Math.max(...dates)+864e5,span=days*864e5,cur=L.filter(x=>{const t=dd(x);return t!=null&&t>=end-span&&t<end;}),prev=L.filter(x=>{const t=dd(x);return t!=null&&t>=end-2*span&&t<end-span;});
   const sum=A=>{const R=A.filter(x=>x.res!==null);const w=R.filter(x=>x.res>0).length,d=R.filter(x=>x.res===0).length;const Ls=A.filter(x=>x.loss!=null),Es=A.filter(x=>x.eloss!=null);
     return {n:A.length,rate:R.length?(w+d/2)/R.length:null,loss:Ls.length?Ls.reduce((s,x)=>s+x.loss,0)/Ls.length:null,eloss:Es.length?Es.reduce((s,x)=>s+x.eloss,0)/Es.length:null};};
@@ -5717,14 +5638,14 @@ function renderReview(days){const esc=escH;const names=prMeNames();
       ${tend?`<li>「🎯 傾向に合わせる」で <b>${esc(tend.replace(/（.*$/,''))}</b> の多い局面を練習</li>`:''}
       ${c.eloss!=null&&c.loss!=null&&c.eloss>c.loss?'<li>終盤の損失が全体より大きいので、終盤問題（空き12〜16）がおすすめ</li>':''}
       ${tough&&tough[1].l?`<li>「👥 相手研究」で ${esc(tough[0])} さんの傾向をチェック</li>`:''}</ul>
-    <div class="row"><button class="btn" data-x>閉じる</button></div>`);
+    ${CLOSE_ROW}`);
   $id('rvSeg').onclick=e=>{const b=e.target.closest('[data-d]');if(b) renderReview(+b.dataset.d);};}
 // ---- 相手研究 ----
 $id('oppBtn').onclick=()=>{openSheet('<h2>👥 相手研究</h2><p class="st"><span class="pulse"></span>まとめています…</p>');setTimeout(()=>renderOpp(null),30);};
 function renderOpp(name){const esc=escH;const names=prMeNames();
-  if(!names.length){openSheet('<h2>👥 相手研究</h2><p class="note">自分の名前がまだ設定されていません。棋譜タブの「👤 自分の名前」に入れてください。</p><div class="row"><button class="btn" data-x>閉じる</button></div>');return;}
+  if(!names.length){openSheet('<h2>👥 相手研究</h2><p class="note">自分の名前がまだ設定されていません。棋譜タブの「👤 自分の名前」に入れてください。</p>'+CLOSE_ROW);return;}
   const L=myGames();const cnt=new Map();for(const x of L) if(x.opp) cnt.set(x.opp,(cnt.get(x.opp)||0)+1);
-  const top=[...cnt.entries()].sort((a,b)=>b[1]-a[1]).slice(0,60);if(!top.length){openSheet('<h2>👥 相手研究</h2><p class="note">対局相手が見つかりません。</p><div class="row"><button class="btn" data-x>閉じる</button></div>');return;}
+  const top=[...cnt.entries()].sort((a,b)=>b[1]-a[1]).slice(0,60);if(!top.length){openSheet('<h2>👥 相手研究</h2><p class="note">対局相手が見つかりません。</p>'+CLOSE_ROW);return;}
   name=name||cfg.popp||top[0][0];if(!cnt.has(name)) name=top[0][0];
   const G=L.filter(x=>x.opp===name);const R=G.filter(x=>x.res!==null);const w=R.filter(x=>x.res>0).length,l=R.filter(x=>x.res<0).length,d=R.length-w-l;
   // 相手の平均損失（相手側の手）
@@ -5743,7 +5664,7 @@ function renderOpp(name){const esc=escH;const names=prMeNames();
     ${(()=>{const W=G.filter(x=>x.res>0).sort((a,b)=>libWhen(b.g).localeCompare(libWhen(a.g))).slice(0,6);return W.length?`<div class="sect">🏆 勝ったときの手順（新しい順）</div><div class="psl">${W.map(x=>`<button class="psr" data-i="${LIB.games.indexOf(x.g)}"><span>${x.side===1?'●':'○'} ${esc(gameOpening(x.g)||'—')}</span><small class="n">${esc(x.g.moves.slice(0,24).match(/../g).join(' '))}…</small></button>`).join('')}</div>`:'';})()}
     <div class="sect">🔗 別アカウント</div><p class="st" style="font-size:12.5px">${(aliasGroups()[name]||[]).length?`${esc(name)} = ${(aliasGroups()[name]||[]).map(esc).join('、')}`:'まだ登録がありません。サブ垢や作り直したアカウントをまとめて集計できます。'}</p>
     <div class="row"><button class="btn" id="oppAlias">🔗 別アカウントを登録</button><button class="btn" id="oppRival">${(prLoad('oa_rivals',[])).includes(name)?'⚔️ ライバルから外す':'⚔️ ライバルに登録'}</button></div>
-    <div class="row"><button class="btn pri" id="oppAI">🤖 この人のそっくりAIと対局</button></div><div class="row"><button class="btn" data-x>閉じる</button></div>`);
+    <div class="row"><button class="btn pri" id="oppAI">🤖 この人のそっくりAIと対局</button></div>${CLOSE_ROW}`);
   {let t=null;$id('oppNote').oninput=e=>{clearTimeout(t);t=setTimeout(()=>{const N=prLoad('oa_oppnote',{});const v=e.target.value.trim();if(v) N[name]=v;else delete N[name];prSave('oa_oppnote',N);},400);};}
   $id('oppAlias').onclick=()=>aliasSheet(name,()=>renderOpp(name));
   $id('oppRival').onclick=()=>{let R=prLoad('oa_rivals',[]);R=R.includes(name)?R.filter(x=>x!==name):[...R,name];prSave('oa_rivals',R);toast(R.includes(name)?'⚔️ ライバルに登録しました（棋譜タブの「⚔️ ライバル」で見られます）':'ライバルから外しました',3000);renderOpp(name);};
@@ -5755,10 +5676,9 @@ function renderOpp(name){const esc=escH;const names=prMeNames();
     q.oninput=run;q.onkeydown=e=>{if(e.key==='Enter'){const b=hb.querySelector('[data-opp]');if(b){e.preventDefault();q.blur();renderOpp(b.dataset.opp);}}};
     hb.addEventListener('click',e=>{const b=e.target.closest('[data-opp]');if(!b) return;q.blur();renderOpp(b.dataset.opp);});}
   document.querySelectorAll('#sb .psl').forEach(el=>el.onclick=e=>{const bt=e.target.closest('[data-i]');if(!bt) return;const g=LIB.games[+bt.dataset.i];closeSheet();
-    applyKifu(g.moves,g.root||null);S.libId=g.id;S.libLine=0;if(g.ev){S.imp={ev:g.ev,bm:g.bm||''};S.impValid=S.hist.length-1;}anaRestore(g);S.cur=S.hist.length-1;setView('an');render();think();});
+    libToBoard(g);setView('an');render();think();});
   $id('oppAI').onclick=()=>{cfg.pstyle='opp';cfg.popp=name;saveCfg();closeSheet();setTimeout(()=>{openSheet($id('aiBox'));const s=$id('poppSel');s.innerHTML='';aiStyleUI();document.querySelectorAll('.seg[data-k=pstyle] button').forEach(b=>b.classList.toggle('on',b.dataset.v==='opp'));$id('poppSel').value=name;},80);};
-  document.querySelector('.psl').onclick=e=>{const bt=e.target.closest('[data-i]');if(!bt) return;const g=LIB.games[+bt.dataset.i];closeSheet();
-    applyKifu(g.moves,g.root||null);S.libId=g.id;S.libLine=0;if(g.ev){S.imp={ev:g.ev,bm:g.bm||''};S.impValid=S.hist.length-1;}anaRestore(g);S.cur=S.hist.length-1;setView('an');render();think();};}
+}
 // ---- 定石帳: 自分の対局から、よく使う定石の本線と分かれた変化をまとめる ----
 $id('obBtn').onclick=()=>{openSheet('<h2>📒 定石帳</h2><p class="st"><span class="pulse"></span>自分の対局をまとめています…</p>');setTimeout(renderOpBook,30);};
 // 🧭 レパートリーの穴: 自分がよく通る局面から、大会でよく打たれるのに自分は一度も出会っていない変化
@@ -5771,7 +5691,7 @@ function repHoles(L){const esc=escH;if(!L.length) return '';
   const f5=k=>{const s0=parseSq(k.slice(0,2));const tr=OPN_SYM[s0]||(x=>x);let o='';for(let i=0;i<k.length;i+=2) o+=sqName(tr(parseSq(k.slice(i,i+2))));return o;};
   return `<div class="obk"><div class="obh"><b>🧭 レパートリーの穴</b><span class="st">大会でよく打たれるのに、まだ出会っていない変化</span></div>${H.map(h=>{const kf=f5(h.e[0]);const n=kf.length/2;return `<button class="obv" data-k="${kf}"><span>${esc(h.e[1])}（${n}手目 <b class="n">${kf.slice(-2)}</b>）</span><small>大会 ${(h.e[4]||0).toLocaleString()}局 · 手前の局面には ${h.seen}回 · タップで開く</small></button>`;}).join('')}</div>`;}
 function renderOpBook(){const names=prMeNames();const esc=escH;
-  if(!names.length){openSheet('<h2>📒 定石帳</h2><p class="note">自分の名前がまだ設定されていません。棋譜タブの「👤 自分の名前」に入れてください。</p><div class="row"><button class="btn" data-x>閉じる</button></div>');return;}
+  if(!names.length){openSheet('<h2>📒 定石帳</h2><p class="note">自分の名前がまだ設定されていません。棋譜タブの「👤 自分の名前」に入れてください。</p>'+CLOSE_ROW);return;}
   const L=myGames();const groups=new Map();
   for(const x of L){const o=gameOpening(x.g);if(!o) continue;const key=o+'|'+x.side;let G=groups.get(key);if(!G){G={op:o,side:x.side,games:[]};groups.set(key,G);}G.games.push(x);}
   const top=[...groups.values()].sort((a,b)=>b.games.length-a.games.length).slice(0,8);
@@ -5791,7 +5711,7 @@ function renderOpBook(){const names=prMeNames();const esc=escH;
       <button class="obl" data-k="${kf}"><span class="n">${main.map(sqName).join(' ')}</span><small>本線 ${nd.n}局${rate!==null?` · 勝率 ${rate}%`:''} · タップで開く</small></button>
       <button class="lk obchk" data-k="${kf}" data-chk="1">🔎 この本線の弱点チェック（解析）</button> <button class="lk obchk" data-line="${kf}" data-side="${G.side}" data-name="${esc(G.op)}">🧠 通し暗記テスト</button>
       ${br.slice(0,4).map(b=>`<button class="obv" data-k="${b.pre.map(sqName).join('')+sqName(b.m)}"><span>${b.ply}手目 <b class="n">${sqName(b.m)}</b>（本線は ${sqName(b.main)}）</span><small>${b.n}局${b.rate!==null?` · 勝率 ${Math.round(b.rate*100)}%`:''}</small></button>`).join('')}</div>`;}).join('');
-  openSheet(`<h2>📒 定石帳</h2><p class="st" style="margin-top:-4px">自分の対局からよく使う定石の本線と、そこから分かれた変化（最初の手は f5 にそろえています）</p><div id="obList">${opWarnHTML()}${repHoles(L)}${sections||'<p class="note">まとめられる対局がありませんでした。</p>'}</div><div class="row"><button class="btn" data-x>閉じる</button></div>`);
+  openSheet(`<h2>📒 定石帳</h2><p class="st" style="margin-top:-4px">自分の対局からよく使う定石の本線と、そこから分かれた変化（最初の手は f5 にそろえています）</p><div id="obList">${opWarnHTML()}${repHoles(L)}${sections||'<p class="note">まとめられる対局がありませんでした。</p>'}</div>${CLOSE_ROW}`);
   document.getElementById('obList').onclick=e=>{const lb=e.target.closest('[data-line]');if(lb){closeSheet();startLineTest(lb.dataset.line,+lb.dataset.side,lb.dataset.name);return;}
     const b=e.target.closest('[data-k]');if(!b||!b.dataset.k) return;closeSheet();stopPlay(true);applyKifu(b.dataset.k);S.title='定石帳';S.cur=S.hist.length-1;setView('an');render();
     if(b.dataset.chk){toast('🔎 本線を解析しています。終わると損をしている手が色で分かります',4000);runGameAnalysis();}else think();};}
@@ -6033,8 +5953,8 @@ function tsjExamples(k){openSheet(`<h2>📂 「${tsjName(k)}」の実戦例</h2>
     openSheet(`<h2>📂 「${tsjName(k)}」の実戦例</h2><p class="st" style="margin-top:-4px">${TSJ_DOC[k]?TSJ_DOC[k][1]:''}</p>${out.length?`<div class="psl">${out.map((o,j)=>`<button class="psr" data-ex="${j}"><span>${esc(o.g.black||'?')} vs ${esc(o.g.white||'?')}：${o.i+1}手目 ${sqName(o.sq)}</span><small>${esc(o.g.date||'')}・タップで解析タブに開く</small></button>`).join('')}</div>`:`<p class="note">${G.length?'最近の棋譜には見つかりませんでした':'棋譜タブに対局を取り込むと、実戦例を探せます'}</p>`}
       <div class="row"><button class="btn pri" id="exPr">🎯 この手筋の問題を解く</button><button class="btn" data-x>閉じる</button></div>`);
     $id('exPr').onclick=()=>tagPractice(k);
-    document.querySelectorAll('#sb [data-ex]').forEach(b=>b.onclick=()=>{const o=out[+b.dataset.ex];closeSheet();stopPlay(true);if(ana.running) ana.cancel=true;applyKifu(o.g.moves);S.libId=o.g.id;if(o.g.ev){S.imp={ev:o.g.ev,bm:o.g.bm||''};S.impValid=S.hist.length-1;}
-      let c=0,j=0;for(;j<S.hist.length-1&&c<o.i;j++) if(S.hist[j+1].mv>=0) c++;S.cur=j;setView('an');render();think();setTimeout(()=>{if(!ana.running) think();},900);});},60);}
+    document.querySelectorAll('#sb [data-ex]').forEach(b=>b.onclick=()=>{const o=out[+b.dataset.ex];closeSheet();stopPlay(true);if(ana.running) ana.cancel=true;libToBoard(o.g,0,false);
+      S.cur=idxOfMove(o.i);setView('an');render();think();setTimeout(()=>{if(!ana.running) think();},900);});},60);}
 function tsjStatHTML(){const st=tsjStat();const L=Object.entries(st).filter(([k,e])=>TSJ_DOC[k]&&e.n).sort((a,b)=>b[1].n-a[1].n).slice(0,12);
   if(!L.length) return '<p class="st">練習（悪手から・中盤・終盤・手筋など）で問題を解くと、最善手の手筋ごとに正答率がたまっていきます。</p>';
   return `<div class="tsg">${L.map(([k,e])=>{const a=e.ok/e.n,t=tsjTrend(e);const ar=t.now!=null&&t.before!=null?(t.now-t.before>=.1?'<span class="c-ok">↗</span>':t.before-t.now>=.1?'<span class="c-bad">↘</span>':'→'):'';
@@ -6431,7 +6351,7 @@ function openGrowth(){const H=prLoad('oa_dhist',{});const KN={mis:['悪手','var
   const wk=d=>{const t=new Date(d);const day=(t.getDay()+6)%7;t.setDate(t.getDate()-day);return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');};
   const W=new Map();for(const [d,v] of Object.entries(H)){const w=wk(d);const o=W.get(w)||{n:0,ok:0,k:{}};o.n+=v.n;o.ok+=v.ok;for(const [k,x] of Object.entries(v.k||{})){const y=o.k[k]||(o.k[k]={n:0,ok:0});y.n+=x.n;y.ok+=x.ok;}W.set(w,o);}
   const weeks=[...W.keys()].sort().slice(-12);
-  if(!weeks.length){openSheet('<h2>📈 練習の成長</h2>'+calHTML()+'<p class="note">まだ記録がありません。問題を解くと週ごとの正解率がたまっていきます。</p><div class="row"><button class="btn" data-x>閉じる</button></div>');return;}
+  if(!weeks.length){openSheet('<h2>📈 練習の成長</h2>'+calHTML()+'<p class="note">まだ記録がありません。問題を解くと週ごとの正解率がたまっていきます。</p>'+CLOSE_ROW);return;}
   const Wd=320,Hd=150,l=26,r=8,t=10,b=22,n=weeks.length,X=i=>l+(n===1?(Wd-l-r)/2:(Wd-l-r)*i/(n-1)),Y=v=>t+(Hd-t-b)*(1-v);
   let s=`<svg viewBox="0 0 ${Wd} ${Hd}" class="schart"><rect x="${l}" y="${t}" width="${Wd-l-r}" height="${Hd-t-b}" rx="6" fill="var(--s2)" opacity=".6"/><line x1="${l}" x2="${Wd-r}" y1="${Y(.5)}" y2="${Y(.5)}" stroke="var(--ln)" stroke-dasharray="3 4"/><text x="${l-4}" y="${t+8}" text-anchor="end" font-size="9" fill="var(--mu)">100%</text><text x="${l-4}" y="${Hd-b}" text-anchor="end" font-size="9" fill="var(--mu)">0</text>`;
   const series=[['all','全体','var(--tx)'],...Object.entries(KN).map(([k,[nm,c]])=>[k,nm,c])];const used=[];
@@ -6444,10 +6364,10 @@ function openGrowth(){const H=prLoad('oa_dhist',{});const KN={mis:['悪手','var
     <div class="lgd">${used.map(([nm,c])=>`<span><i style="background:${c}"></i>${nm}</span>`).join('')}</div>
     ${calHTML()}
     <p class="st">今週: ${last.n}問・正解率 ${Math.round(last.ok/Math.max(1,last.n)*100)}%${prev&&prev.n?`（先週 ${Math.round(prev.ok/prev.n*100)}%）`:''}</p>
-    <div class="row"><button class="btn" data-x>閉じる</button></div>`);}
+    ${CLOSE_ROW}`);}
 // ---- 🔁 復習ノート ----
 function openRevNote(){const L=prRevList();const KN={mis:'悪手',mid:'中盤',end:'終盤',theme:'テーマ'};const esc=escH;
-  openSheet(`<h2>🔁 復習ノート</h2><p class="st" style="margin-top:-4px">間違えた問題（${L.length}問）。正解すると卒業します。</p><div class="psl" id="revL">${L.slice().reverse().map((x,i)=>`<button class="psr" data-i="${L.length-1-i}"><span>${KN[x.k]||x.k}${x.E?' 空き'+x.E:''} · ${esc(x.title)}${x.ply?' '+x.ply+'手目':''}</span><small>${x.n||1}回間違え · ${x.due<=Date.now()?'いつでも':'もうすぐ'}出題</small></button>`).join('')||emptyBox('復習する問題はありません 🎉','間違えた問題がここに集まります')}</div><div class="row"><button class="btn" data-x>閉じる</button></div>`);
+  openSheet(`<h2>🔁 復習ノート</h2><p class="st" style="margin-top:-4px">間違えた問題（${L.length}問）。正解すると卒業します。</p><div class="psl" id="revL">${L.slice().reverse().map((x,i)=>`<button class="psr" data-i="${L.length-1-i}"><span>${KN[x.k]||x.k}${x.E?' 空き'+x.E:''} · ${esc(x.title)}${x.ply?' '+x.ply+'手目':''}</span><small>${x.n||1}回間違え · ${x.due<=Date.now()?'いつでも':'もうすぐ'}出題</small></button>`).join('')||emptyBox('復習する問題はありません 🎉','間違えた問題がここに集まります')}</div>${CLOSE_ROW}`);
   $id('revL').onclick=e=>{const b=e.target.closest('[data-i]');if(!b) return;const x=prRevList()[+b.dataset.i];if(!x) return;closeSheet();const {b:bd,me}=codeBoard(x.code);
     if(cfg.prk!==x.k){cfg.prk=x.k;saveCfg();}prSync();prNew({...x,b:bd,me,rev:true,revN:x.n});};}
 // ---- 共通: 日付 ----
@@ -6546,7 +6466,7 @@ function openPracticeMenu(){const due=srsDue().length,my=prLoad('oa_myq',[]).len
     ${it('ta','🏁','3分アタック','3分で何問解ける？')}
     ${it('dg','🎲','今日の一局','棋譜帳から毎日1局')}
     ${it('code','🔗','コードで開く','共有された問題')}
-  </div><p class="st" style="font-size:12px">⚡ 5秒の秒読みは、上の「通常 / チャレンジ」の段で選べます。🎓 間違えの傾向は、正解が3回続くと卒業できます。</p><div class="row"><button class="btn" data-x>閉じる</button></div>`);
+  </div><p class="st" style="font-size:12px">⚡ 5秒の秒読みは、上の「通常 / チャレンジ」の段で選べます。🎓 間違えの傾向は、正解が3回続くと卒業できます。</p>${CLOSE_ROW}`);
   document.querySelectorAll('#sb [data-pm]').forEach(b=>b.onclick=()=>{const k=b.dataset.pm;closeSheet();({jtype:josekiTypeStart,skq:skQuizStart,tsjd:()=>openTesujiDoc(),srs:srsStart,flash:flashStart,series:seriesSheet,rnd:rndOpStart,dan:danSheet,win:()=>playoutStart('win'),play:()=>playoutStart('play'),which:whichStart,rank:rankStart,stab:stabStart,edge:edgeStart,myq:myqStart,dict:dictStart,pro:proStart,rev:()=>$id('revNote').click(),drill:()=>$id('drillBtn').click(),guess:()=>$id('guessBtn').click(),ta:()=>$id('taBtn').click(),dg:()=>$id('dgBtn').click(),code:()=>$id('openCode').click()})[k]();});}
 // ---- ✍️ 棋譜の書き取り（盤の再生を見て、手順を書き出す） ----
 function dictStart(){const N=12+2*Math.floor(Math.random()*4);let mv=[];const L=typeof LIB!=='undefined'?LIB.games.filter(g=>g.moves.length>=N*2&&!g.root):[];
@@ -6569,7 +6489,7 @@ function srsDue(){const L=srsList(),now=Date.now();return Object.values(L).filte
 function srsUpdate(q){const kf=q.mv.map(sqName).join('');const L=srsList();const key=kf+'|'+q.side;const x=L[key]||{kf,side:q.side,name:q.title,box:-1,due:0};
   x.box=q.miss?0:Math.min(SRS_IV.length-1,x.box+1);const d=q.miss?1:SRS_IV[x.box];x.due=Date.now()+d*864e5-36e5;x.name=q.title;L[key]=x;prSave('oa_srs',L);return d===1?'明日':`${d}日後`;}
 function srsStart(){const due=srsDue();const L=srsList();
-  if(!due.length){openSheet(`<h2>🧠 定石の復習</h2><p class="note">${Object.keys(L).length?'今日の復習はぜんぶ終わり！🎉':'まだ登録がありません。棋譜タブの「定石帳」で「🧠 通し暗記テスト」をすると、ここに入って忘れかけたころに出てきます。'}</p>${Object.keys(L).length?`<div class="psl">${Object.values(L).sort((a,b)=>a.due-b.due).map(x=>`<div class="psr"><span>${escH(x.name)}（${x.side===1?'●':'○'}）</span><small>次 ${new Date(x.due).toLocaleDateString('ja-JP')} · レベル${x.box+1}</small></div>`).join('')}</div>`:''}<div class="row"><button class="btn" data-x>閉じる</button></div>`);return;}
+  if(!due.length){openSheet(`<h2>🧠 定石の復習</h2><p class="note">${Object.keys(L).length?'今日の復習はぜんぶ終わり！🎉':'まだ登録がありません。棋譜タブの「定石帳」で「🧠 通し暗記テスト」をすると、ここに入って忘れかけたころに出てきます。'}</p>${Object.keys(L).length?`<div class="psl">${Object.values(L).sort((a,b)=>a.due-b.due).map(x=>`<div class="psr"><span>${escH(x.name)}（${x.side===1?'●':'○'}）</span><small>次 ${new Date(x.due).toLocaleDateString('ja-JP')} · レベル${x.box+1}</small></div>`).join('')}</div>`:''}${CLOSE_ROW}`);return;}
   const x=due[0];startLineTest(x.kf,x.side,x.name);}
 // ---- 🃏 定石フラッシュカード ----
 function flashStart(){opnPos();const pool=OPN.filter(e=>(e[4]||0)>=300&&e[0].length>=8);if(pool.length<4){toast('定石データがありません',2500);return;}
@@ -6597,7 +6517,7 @@ function seriesAfter(my){const s=S.series;if(!s||S.seriesRoot!==S.hist[0]) retur
 // ---- 🪜 段位別の問題集（10問中8問で合格） ----
 const DANS=[['k10','10級','end',8],['k5','5級','end',10],['k1','1級','end',12],['d1','初段','end',14],['d3','三段','mid',20],['d5','五段','end',18]];
 function danSheet(){const D=prLoad('oa_dan',{});
-  openSheet(`<h2>🪜 段位別の問題集</h2><p class="st" style="margin-top:-4px">10問中8問正解で合格。上の段ほど読みが深くなります。</p><div class="psl">${DANS.map(([k,nm,t,E])=>`<button class="psr" data-dn="${k}"><span>${D[k]>=8?'🏅':'📘'} ${nm}</span><small>${t==='mid'?'中盤':'終盤'} 空き${E} · ${D[k]!=null?`最高 ${D[k]}/10`:'未挑戦'}</small></button>`).join('')}</div><div class="row"><button class="btn" data-x>閉じる</button></div>`);
+  openSheet(`<h2>🪜 段位別の問題集</h2><p class="st" style="margin-top:-4px">10問中8問正解で合格。上の段ほど読みが深くなります。</p><div class="psl">${DANS.map(([k,nm,t,E])=>`<button class="psr" data-dn="${k}"><span>${D[k]>=8?'🏅':'📘'} ${nm}</span><small>${t==='mid'?'中盤':'終盤'} 空き${E} · ${D[k]!=null?`最高 ${D[k]}/10`:'未挑戦'}</small></button>`).join('')}</div>${CLOSE_ROW}`);
   document.querySelectorAll('#sb [data-dn]').forEach(b=>b.onclick=()=>{closeSheet();danStart(b.dataset.dn);});}
 function danStart(k){const d=DANS.find(x=>x[0]===k);const qs=[];for(let i=0;i<10;i++){const q=prMakeEnd(d[3]);if(!q) break;if(d[2]==='mid') q.k='mid';q.dan=k;q.reco=d[1];q.recoN=`${i+1}/10`;qs.push(q);}
   if(!qs.length){toast('問題を作れませんでした',2500);return;}PR.dan={k,n:0,ok:0,tot:qs.length};PR.ta=null;PR.queue=qs.slice(1);setView('pr');cfg.prk=qs[0].k;prSync();prNew(qs[0]);}
@@ -6668,7 +6588,7 @@ function stabStart(){const q0=prMakeEnd(10+2*Math.floor(Math.random()*8));if(!q0
 function edgeStart(){const qs=[];for(let t=0;t<60&&qs.length<5;t++){const q=prMakeEnd(18+2*Math.floor(Math.random()*5));if(!q) continue;q.k='mid';if(tendMatch(q,'辺の好機を見逃し')){q.reco='辺の打ち方';qs.push(q);}}
   if(!qs.length){toast('問題を作れませんでした',2500);return;}qs.forEach((q,i)=>q.recoN=`${i+1}/${qs.length}`);PR.ta=null;PR.queue=qs.slice(1);setView('pr');cfg.prk='mid';prSync();prNew(qs[0]);}
 // ---- 📒 マイ問題（解析タブの「🧩 問題にする」で作った問題） ----
-function myqStart(){const L=prLoad('oa_myq',[]);if(!L.length){openSheet('<h2>📒 マイ問題</h2><p class="note">解析タブで局面を開いて「🧩 問題にする」を押すと、自分だけの問題を作れます。</p><div class="row"><button class="btn" data-x>閉じる</button></div>');return;}
+function myqStart(){const L=prLoad('oa_myq',[]);if(!L.length){openSheet('<h2>📒 マイ問題</h2><p class="note">解析タブで局面を開いて「🧩 問題にする」を押すと、自分だけの問題を作れます。</p>'+CLOSE_ROW);return;}
   openSheet(`<h2>📒 マイ問題（${L.length}）</h2><div class="psl" id="myqL">${L.map((x,i)=>`<div class="psr bmr"><button class="bmo" data-o="${i}"><span>${escH(x.note||x.title)}</span><small>空き${x.E} · ${escH(x.title)}</small></button><button class="lk" data-d="${i}">削除</button></div>`).join('')}</div><div class="row"><button class="btn" data-x>閉じる</button><button class="btn pri" id="myqAll">ぜんぶ解く</button></div>`);
   const mk=x=>{const {b,me}=codeBoard(x.code);return {k:x.E<=16?'end':'mid',b,me,E:x.E,title:x.title,ply:x.ply,reco:'マイ問題'};};
   $id('myqL').onclick=e=>{const d=e.target.closest('[data-d]'),o=e.target.closest('[data-o]');const L2=prLoad('oa_myq',[]);if(d){L2.splice(+d.dataset.d,1);prSave('oa_myq',L2);myqStart();return;}if(o){closeSheet();const q=mk(L2[+o.dataset.o]);q.recoN='';PR.queue=[];setView('pr');cfg.prk=q.k;prSync();prNew(q);}};
@@ -6682,7 +6602,7 @@ $id('myBkBatch').onclick=()=>{if(typeof LIB==='undefined'||!LIB.games.length){to
   $id('mbGo').onclick=async()=>{if(BATCH){BATCH.stop=true;$id('mbGo').textContent='止めています…';return;}const N=+$id('mbN').value,P=+$id('mbP').value;const G=L.slice().sort((x,y)=>libWhen(y).localeCompare(libWhen(x))).slice(0,N);BATCH={stop:false};$id('mbGo').textContent='止める';
     const keep={hist:S.hist,cur:S.cur,root:S.root,libId:S.libId,title:S.title};let k=0;
     try{for(const g of G){if(BATCH.stop) break;$id('mbOut').innerHTML=`<p class="st"><span class="pulse"></span>${k+1} / ${G.length}局目：${escH(g.black||'?')} vs ${escH(g.white||'?')}</p>`;closeSheetSoft();
-        stopPlay(true);applyKifu(g.moves);S.libId=null;let c=0,j=0;for(;j<S.hist.length-1&&c<P;j++) if(S.hist[j+1].mv>=0) c++;S.cur=j;render();await $id('myBkAdd').onclick();k++;}}
+        stopPlay(true);applyKifu(g.moves);S.libId=null;S.cur=idxOfMove(P);render();await $id('myBkAdd').onclick();k++;}}
     finally{BATCH=null;S.hist=keep.hist;S.cur=keep.cur;S.root=keep.root;S.libId=keep.libId;S.title=keep.title;render();}toast(`📚 ${k}局ぶんをマイbookに追加しました`,4000);};};
 function closeSheetSoft(){}
 // ---- 📷 スクショから盤面を読み取る ----
@@ -6701,7 +6621,7 @@ async function readBoardImage(file){const img=await new Promise((res,rej)=>{cons
   return out;}
 // ---- 📤 棋譜をテキストで共有 ----
 async function shareKifu(){const k=kifuStr();if(!k){toast('棋譜がありません',2000);return;}const t=`${gameTitle()}\n${isStdRoot()?'':'（途中局面から）'}${k}\n— 棋譜 Noteの「入力」に貼ると開けます`;
-  try{if(navigator.share){await navigator.share({text:t});return;}}catch(e){if(e&&e.name==='AbortError') return;}try{await navigator.clipboard.writeText(t);toast('📋 棋譜をコピーしました',2500);}catch(e){openSheet(`<h2>📤 棋譜</h2><textarea class="oppn" rows="5">${escH(t)}</textarea><div class="row"><button class="btn" data-x>閉じる</button></div>`);}}
+  try{if(navigator.share){await navigator.share({text:t});return;}}catch(e){if(e&&e.name==='AbortError') return;}try{await navigator.clipboard.writeText(t);toast('📋 棋譜をコピーしました',2500);}catch(e){openSheet(`<h2>📤 棋譜</h2><textarea class="oppn" rows="5">${escH(t)}</textarea>${CLOSE_ROW}`);}}
 // ---- ☁️ クラウドバックアップ（設定・練習の記録・自分の対局。本は大きすぎるので対象外） ----
 const CB={db:null,uid:null,busy:false,ready:null};
 function cbReady(){if(CB.ready) return CB.ready;CB.ready=(async()=>{try{if(!window.claude||!window.claude.use) return false;
@@ -6800,7 +6720,7 @@ function badgeList(){const s=prStat(),ok=k=>(s[k]&&s[k].ok)||0,n=k=>(s[k]&&s[k].
 function badgeCheck(){const got=new Set(prLoad('oa_badges',[]));const L=badgeList();const nw=L.filter(b=>b[3]&&!got.has(b[1]));
   if(nw.length){for(const b of nw) got.add(b[1]);prSave('oa_badges',[...got]);toast(`🏅 バッジ獲得！ ${nw.map(b=>b[0]+' '+b[1]).join('、')}`,4000);}}
 function openBadges(){const L=badgeList();const n=L.filter(b=>b[3]).length;
-  openSheet(`<h2>🏅 ステッカー帳</h2><p class="st" style="margin-top:-4px">${n} / ${L.length} 枚あつめたよ ${'⭐'.repeat(Math.min(5,Math.floor(n/Math.max(1,L.length)*5)))}</p><div class="bdg">${L.map(([ic,nm,ds,on])=>`<div class="bd${on?' on':''}"><span class="ic">${ic}</span><b>${nm}</b><small>${ds}</small></div>`).join('')}</div><div class="row"><button class="btn" data-x>閉じる</button></div>`);}
+  openSheet(`<h2>🏅 ステッカー帳</h2><p class="st" style="margin-top:-4px">${n} / ${L.length} 枚あつめたよ ${'⭐'.repeat(Math.min(5,Math.floor(n/Math.max(1,L.length)*5)))}</p><div class="bdg">${L.map(([ic,nm,ds,on])=>`<div class="bd${on?' on':''}"><span class="ic">${ic}</span><b>${nm}</b><small>${ds}</small></div>`).join('')}</div>${CLOSE_ROW}`);}
 const flagSet=k=>{const F=prLoad('oa_flags',{});if(!F[k]){F[k]=1;prSave('oa_flags',F);badgeCheck();}};
 // ---- 🧠 定石の通し暗記: 自分の手番の手を順番に打つ（相手の手は自動） ----
 function startLineTest(kf,side,name){const mv=kf.match(/../g).map(parseSq);setView('pr');
@@ -7004,7 +6924,7 @@ function prJudge(){const q=PR.q,r=q.res;const best=Math.max(...Object.values(r))
 document.getElementById('prNext').onclick=()=>{if(PR.ta){prNew(taTake());return;}if(PR.q&&PR.q.k==='guess'){startGuess();return;}prNew();};
 document.getElementById('prOpen').onclick=()=>{const q=PR.q;if(!q) return;stopPlay(true);
   const g=q.gid&&typeof LIB!=='undefined'?LIB.games.find(x=>x.id===q.gid):null;
-  if(g){applyKifu(g.moves);S.libId=g.id;S.libLine=0;if(g.ev){S.imp={ev:g.ev,bm:g.bm||''};S.impValid=S.hist.length-1;}{const want=q.kifu.length/2;let k=0,j=0;for(;j<S.hist.length-1&&k<want;j++) if(S.hist[j+1].mv>=0) k++;S.cur=j;}}
+  if(g){libToBoard(g,0,false);S.cur=idxOfMove(q.kifu.length/2);}
   else if(q.kifu){applyKifu(q.kifu);S.title=q.title;S.cur=S.hist.length-1;}else{newGame({b:q.b.slice(),me:q.me});S.title=q.title;}
   setView('an');settle();};
 function prEnter(){prSync();if(!PR.q) prNew();else if(!PR.q.res) prSolve();}
@@ -7012,7 +6932,7 @@ function prEnter(){prSync();if(!PR.q) prNew();else if(!PR.q.res) prSolve();}
 
 
 // ================= book manager =================
-const bookWorker=new Worker(URL.createObjectURL(new Blob([document.getElementById('bookSrc').textContent],{type:'text/javascript'})));
+const bookWorker=new Worker(URL.createObjectURL(new Blob([document.getElementById('bookCore').textContent+document.getElementById('bookSrc').textContent],{type:'text/javascript'})));
 let bwId=0;const bwWait={};
 bookWorker.onmessage=e=>{const m=e.data;
   if(m.type==='progress'){const w=bwWait[m.id];if(w&&w.onp) w.onp(m);return;}
@@ -7954,7 +7874,7 @@ function libInit(){
   $('libExport').onclick=libExport;
   $('libList').onclick=libListClick;
   cm.addEventListener('click',e=>{const c=e.target.closest('[data-line]');if(!c) return;const g=LIB.games.find(x=>x.id===S.libId);if(!g) return;
-    const li=+c.dataset.line;applyKifu(li?g.vars[li-1]:g.moves,g.root||null);S.libId=g.id;S.libLine=li;S.cur=S.hist.length-1;if(!li&&g.ev){S.imp={ev:g.ev,bm:g.bm||''};S.impValid=S.hist.length-1;}if(!li) anaRestore(g);settle();});
+    const li=+c.dataset.line;libToBoard(g,li);settle();});
   let cmT=null;
   $('libCmtTx').oninput=e=>{const g=LIB.games.find(x=>x.id===S.libId);if(!g) return;g.mc=g.mc||{};const v=e.target.value;const k=libMoveNo();if(v) g.mc[k]=v;else delete g.mc[k];clearTimeout(cmT);cmT=setTimeout(libSave,500);};
   $('libPcTx').oninput=e=>{const n=node();const [key]=libKey(n.b,n.me);const v=e.target.value;if(v) LIB.pc[key]=v;else delete LIB.pc[key];clearTimeout(cmT);cmT=setTimeout(libSave,500);};
@@ -8116,8 +8036,7 @@ function libListClick(e){
   const row=e.target.closest('.lrow');if(!row) return;
   const g=LIB.games.find(x=>x.id===row.dataset.id);if(!g) return;
   if(cfg.mode!=='study'){cfg.mode='study';saveCfg();}
-  const bad=applyKifu(g.moves,g.root||null);S.libId=g.id;S.libLine=0;S.cur=S.hist.length-1;
-  if(g.ev){S.imp={ev:g.ev,bm:g.bm||''};S.impValid=S.hist.length-1;}
+  const bad=libToBoard(g,0,false);
   if(anaRestore(g)) toast('保存してあった解析結果を読み込みました',2500);
   toast(`${g.black||'?'} vs ${g.white||'?'} を開きました`);setView('an');settle();libRenderList();
 }
@@ -8230,5 +8149,5 @@ if(!restored) newGame(); else settle();
 libInit();
 loadEval();
 </script>
-<style>.knupd{position:fixed;left:12px;right:12px;bottom:calc(var(--tbh,0px) + 16px + env(safe-area-inset-bottom));z-index:60;display:flex;align-items:center;gap:10px;padding:10px 12px 10px 16px;border-radius:16px;background:#24443a;color:#fff;font-size:14px;box-shadow:0 6px 24px rgba(0,0,0,.25)}.knupd span{flex:1}.knupd button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:7px 14px;background:#27a77c;color:#fff}.knupd i{font-style:normal;padding:4px 6px;opacity:.7}</style><script>(function(){const KN_BUILD="89b5ac52c3c8";let shown=false,busy=false;async function chk(){if(shown||busy||!navigator.onLine)return;busy=true;try{const r=await fetch("./?u="+Date.now(),{cache:"no-store"});if(r.ok){const t=await r.text();const m=/KN_BUILD="([0-9a-f]{12})"/.exec(t);if(m&&m[1]!==KN_BUILD)show();}}catch(e){}busy=false;}function show(){shown=true;const d=document.createElement("div");d.className="knupd";d.innerHTML="<span>✨ 新しいバージョンがあります</span><button>更新する</button><i>✕</i>";d.querySelector("button").onclick=()=>{location.replace("./?v="+Date.now());};d.querySelector("i").onclick=()=>d.remove();document.body.appendChild(d);}setTimeout(chk,8000);setInterval(chk,30*60*1000);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")setTimeout(chk,1500);});})();</script></body>
+<style>.knupd{position:fixed;left:12px;right:12px;bottom:calc(var(--tbh,0px) + 16px + env(safe-area-inset-bottom));z-index:60;display:flex;align-items:center;gap:10px;padding:10px 12px 10px 16px;border-radius:16px;background:#24443a;color:#fff;font-size:14px;box-shadow:0 6px 24px rgba(0,0,0,.25)}.knupd span{flex:1}.knupd button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:7px 14px;background:#27a77c;color:#fff}.knupd i{font-style:normal;padding:4px 6px;opacity:.7}</style><script>(function(){const KN_BUILD="7386506b4772";let shown=false,busy=false;async function chk(){if(shown||busy||!navigator.onLine)return;busy=true;try{const r=await fetch("./?u="+Date.now(),{cache:"no-store"});if(r.ok){const t=await r.text();const m=/KN_BUILD="([0-9a-f]{12})"/.exec(t);if(m&&m[1]!==KN_BUILD)show();}}catch(e){}busy=false;}function show(){shown=true;const d=document.createElement("div");d.className="knupd";d.innerHTML="<span>✨ 新しいバージョンがあります</span><button>更新する</button><i>✕</i>";d.querySelector("button").onclick=()=>{location.replace("./?v="+Date.now());};d.querySelector("i").onclick=()=>d.remove();document.body.appendChild(d);}setTimeout(chk,8000);setInterval(chk,30*60*1000);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")setTimeout(chk,1500);});})();</script></body>
 </html>
