@@ -1114,11 +1114,6 @@ html[data-graph=off] #gDock,html[data-graph=off] .h2t:has(#gtt),html[data-graph=
       <div class="row" style="margin:0 0 6px"><input id="bkQ" class="linp" placeholder="手順で探す（例: f5d6c3d3c4）" autocapitalize="off"><button class="btn" id="bkQGo" style="flex:0 0 auto">🔍 探す</button></div>
       <div class="row" style="margin:0 0 6px"><button class="btn" id="bkHole">🧩 bookの穴探し（自分の対局から）</button></div>
       </details>
-      <details class="bkgrp"><summary>🧪 bookと棋譜で評価をきたえる</summary>
-      <div class="row" style="margin:0 0 6px"><button class="btn" id="calBtn2">📏 bookで評価値を校正</button></div><div class="row" style="margin:0 0 6px"><button class="btn" id="preBtn">⚡ よく行く局面を先に読む</button></div>
-      <div id="calInfo" class="st" style="font-size:12px"></div>
-      <div class="row" style="margin:6px 0"><button class="btn" id="trExp">📦 学習用にbookを小さく書き出す</button></div>
-      </details>
       <div class="set"><label>bookを使う<small>盤の評価値とAIの着手</small></label><div class="seg" data-k="bookUse"><button class="jp" data-v="on">使う</button><button class="jp" data-v="off">使わない</button></div></div>
       <div class="set"><label>bookより深く読めたら<small>AIの読みがbookの深さを超えた手はAIの値を使う</small></label><div class="seg" data-k="bookDeep"><button class="jp" data-v="on">AIの値</button><button class="jp" data-v="off">bookの値</button></div></div>
       <div class="set"><label>うみがめ数</label><div class="seg" data-k="umigame"><button class="jp" data-v="on">表示</button><button class="jp" data-v="off">非表示</button></div></div>
@@ -2808,7 +2803,7 @@ const count=b=>{let x=0,o=0;for(const v of b){if(v===1)x++;else if(v===-1)o++;}r
 // ================= config / state =================
 // HTML に入れる文字を安全にする（共通）
 function escH(x){return String(x||'').replace(/[<&>"]/g,c=>'&#'+c.charCodeAt(0)+';');}
-const cfg={cfgv:6,eng:'kl',senMax:'1e8',navPin:'top',evDec:'2',evc:'std',evw:'500',pal:'mint',bookDeep:'on',prswap:'off',lvOp:'same',lvMid:'same',lvEnd:'same',pclockAI:'off',conf:'on',anim:'normal',coords:'on',klver:'2',calib:'on',sound:'off',vib:'off',speak:'off',fz:'1',openv:'off',reply:'off',thermo:'off',opwarn:'on',pchar:'normal',teach:'off',begin:'off',promo:'off',pclock:'0',parity:'off',bskin:'def',sskin:'def',lvNum:'21',mode:'play',black:'human',white:'ai',level:'max',aiTime:'1000',hintTime:'inf',exact:'24',anaTime:'1000',hints:'on',detail:'on',round:'2',flip:'off',bookUse:'on',bookAI:'on',bookDepth:'39',umigame:'on',bookFmt:'dat',bkExact:'24',umiB:'best',umiW:'best',stage:'on',exactAll:'all',lvMode:'21',threads:'auto',prune:'2',halfGap:'4',myTime:'auto',lrnD:'30',lrnE1:'2',lrnEs:'4',topn:'0',stab:'off',bmode:'ev',pcolor:'1',pstart:'init',pguard:'3',phide:'on',gmode:'ev',prk:'mis',prth:'4',pre:'12',prmid:'28',propen:'40',prpre:'20',prbal:'on',prrs:'all',prrg:'4',pthm:'pass',me:'',prsrc:'me',premis:'on',theme:'hwl',pauto:'on',phand:'0',popen:'',evalSrc:'kl',eco:'off',idleStop:'90000',pstyle:'normal',popp:''};
+const cfg={cfgv:6,eng:'kl',senMax:'1e8',navPin:'top',evDec:'2',evc:'std',evw:'500',pal:'mint',bookDeep:'on',prswap:'off',lvOp:'same',lvMid:'same',lvEnd:'same',pclockAI:'off',conf:'on',anim:'normal',coords:'on',klver:'2',sound:'off',vib:'off',speak:'off',fz:'1',openv:'off',reply:'off',thermo:'off',opwarn:'on',pchar:'normal',teach:'off',begin:'off',promo:'off',pclock:'0',parity:'off',bskin:'def',sskin:'def',lvNum:'21',mode:'play',black:'human',white:'ai',level:'max',aiTime:'1000',hintTime:'inf',exact:'24',anaTime:'1000',hints:'on',detail:'on',round:'2',flip:'off',bookUse:'on',bookAI:'on',bookDepth:'39',umigame:'on',bookFmt:'dat',bkExact:'24',umiB:'best',umiW:'best',stage:'on',exactAll:'all',lvMode:'21',threads:'auto',prune:'2',halfGap:'4',myTime:'auto',lrnD:'30',lrnE1:'2',lrnEs:'4',topn:'0',stab:'off',bmode:'ev',pcolor:'1',pstart:'init',pguard:'3',phide:'on',gmode:'ev',prk:'mis',prth:'4',pre:'12',prmid:'28',propen:'40',prpre:'20',prbal:'on',prrs:'all',prrg:'4',pthm:'pass',me:'',prsrc:'me',premis:'on',theme:'hwl',pauto:'on',phand:'0',popen:'',evalSrc:'kl',eco:'off',idleStop:'90000',pstyle:'normal',popp:''};
 try{Object.assign(cfg,JSON.parse(localStorage.getItem('oa_cfg')||'{}'));}catch(e){}
 cfg.mode='study'; // v3: always open in analysis (AI対局 is started from its sheet)
 if((cfg.cfgv||1)<2){cfg.hintTime='inf';cfg.exact='24';cfg.cfgv=2;}
@@ -3178,11 +3173,9 @@ function syncSegs(){document.querySelectorAll('.seg[data-k=eng] button').forEach
 // ---- Kifu Lab evaluation (weights read from Kifu Lab's page or its exported file) ----
 let klW=null;const KL_LEN=167265*10;const KLV=()=>cfg.klver==='1'?'1':'5';const klKey=()=>'kifulab-eval-v'+KLV();
 const klActive=()=>cfg.evalSrc==='kl'&&!!klW;
-// ---- 📏 bookで校正した評価: 局面の段階（空きマス数）ごとに、bookに近い評価関数を選び、ずれを直線で補正 ----
-let CAL=null,CAL_RAW=false;try{CAL=JSON.parse(localStorage.getItem('oa_calib'));}catch(e){}
+// 以前の「📏 bookで評価値を校正」のデータが残っていたら片づける（校正した値が入った読みのキャッシュも消す）
+try{if(localStorage.getItem('oa_calib')!==null){localStorage.removeItem('oa_calib');setTimeout(()=>{for(const k of ['ecache:kl','ecache:kl2','ecache:kl5','ecache:eg']) idbDel(k);},0);}}catch(e){}
 const emptiesOf=b=>{let e=0;for(const v of b) if(!v) e++;return e;};
-function calBucket(e){if(CAL_RAW||!CAL||cfg.calib==='off'||!CAL.bk||(CAL.klv||'1')!==KLV()) return null;return CAL.bk.find(x=>e>=x.lo&&e<=x.hi)||null;}
-function calAdj(v,n){const c=calBucket(emptiesOf(n.b));if(!c||!c.use) return v;return Math.round(c.a*v+c.b*100);}
 function klPick(n){return !!klW;}
 async function klInflate(b64){const bin=Uint8Array.from(atob(b64.replace(/\s+/g,'')),c=>c.charCodeAt(0));
   const buf=await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer();return new Int16Array(buf);}
@@ -3242,7 +3235,7 @@ function onEngineMsg(e,m){
   const g=e.cur.group,n=g.node;
   for(const k in m.vals){
     const nd=m.depths[k],ne=m.exact[k],od=n.depths[k]||0,oe=n.exact[k];
-    if(ne||m.raw||(!oe&&nd>=od)){n.vals[k]=ne||m.raw?m.vals[k]:calAdj(m.vals[k],n);n.depths[k]=nd;n.exact[k]=ne;n.pv[k]=m.pv[k];
+    if(ne||m.raw||(!oe&&nd>=od)){n.vals[k]=m.vals[k];n.depths[k]=nd;n.exact[k]=ne;n.pv[k]=m.pv[k];
       (n.sel||(n.sel={}))[k]=m.sel?m.sel[k]:null;(n.bound||(n.bound={}))[k]=m.bound?!!m.bound[k]:false;}
     if(m.mnodes&&m.mnodes[k]!==undefined) (n.mn||(n.mn={}))[k]=Math.max((n.mn&&n.mn[k])||0,m.mnodes[k]);
   }
@@ -4326,7 +4319,7 @@ document.querySelectorAll('.seg[data-k]').forEach(seg=>{
     if(k==='idleStop') return;
     if(k==='pstyle'){aiStyleUI();return;}
     if(k==='navPin'){applyNav();return;}if(k==='fz'){applyFz();return;}if(k==='anim'||k==='coords'){applyAnim();return;}if(k==='graph'){applyAnim();try{lsPlace();}catch(_){}try{drawGraph();}catch(_){}return;}if(k==='evDec'){applyAnim();render();try{drawGraph();}catch(_){}if(typeof PR!=='undefined'&&PR.q) try{prDraw();}catch(_){}return;}
-    if(k==='klver'){(async()=>{let x=await idbGet(klKey()).catch(()=>null);if(!(x&&x.w&&x.w.length===KL_LEN)){try{x=await klLoadBundled();}catch(e){x=null;}}if(x){klW=x;klSend();if(cfg.evalSrc==='kl') evalSwitched();toast(cfg.klver==='1'?'もとの版の評価関数にしました':'🧠 学習版の評価関数にしました',3000);}klStatus();calInfo();})();return;}if(k==='sound'&&cfg.sound==='on'){snd('ok');return;}if(k==='vib'&&cfg.vib==='on'){buzz(30);return;}if(k==='speak'&&cfg.speak==='on'){sayMove(37);return;}
+    if(k==='klver'){(async()=>{let x=await idbGet(klKey()).catch(()=>null);if(!(x&&x.w&&x.w.length===KL_LEN)){try{x=await klLoadBundled();}catch(e){x=null;}}if(x){klW=x;klSend();if(cfg.evalSrc==='kl') evalSwitched();toast(cfg.klver==='1'?'もとの版の評価関数にしました':'🧠 学習版の評価関数にしました',3000);}klStatus();})();return;}if(k==='sound'&&cfg.sound==='on'){snd('ok');return;}if(k==='vib'&&cfg.vib==='on'){buzz(30);return;}if(k==='speak'&&cfg.speak==='on'){sayMove(37);return;}
     if(k==='promo'){if(cfg.promo==='on'){const P=prLoad('oa_promo',{lv:'k10',lose:0});cfg.level=P.lv;saveCfg();if(typeof syncLevelUI==='function') syncLevelUI();toast(`🥋 昇段モード: いまのAIは${LVNAME[P.lv]}`,3000);}return;}
     if(k==='pclock') return;
     if(k==='pstart'){aiOpenUI();return;}
@@ -4805,88 +4798,6 @@ function startReplay(i,side){const n=S.hist[i];if(!n||isOver(n)) return;stopThin
   const me=side||n.me;cfg.black=me===1?'human':'ai';cfg.white=me===-1?'human':'ai';cfg.mode='play';saveCfg();S.endShown=false;
   if(side){S.title=`もしも（${plyNo(i)}手目から・${me===1?'●黒':'○白'}）`;toast(`🎮 ${plyNo(i)}手目からAIと対局！あなたは${me===1?'● 黒':'○ 白'}です`,3500);}
   else{S.title=`感想戦（${plyNo(i)+1}手目から）`;flagSet('replay');toast(`🔁 ${plyNo(i)+1}手目から感想戦。今度は最善を目指して打ってみよう！`,3500);}render();settle();}
-// ================= 🧪 bookと棋譜で評価をきたえる =================
-function calInfo(){const el=$id('calInfo');if(!el) return;if(!CAL){el.innerHTML='まだ校正していません。';return;}if((CAL.klv||'1')!==KLV()){el.innerHTML='評価関数の版が変わったので、前の校正は使っていません。もう一度「📏 bookで評価値を校正」をしてね。';return;}
-  el.innerHTML=`📏 校正ずみ（${new Date(CAL.t).toLocaleDateString('ja-JP')} · ${escH(CAL.book)} · ${CAL.n}局面）<label style="margin-left:6px"><input type="checkbox" id="calOn" ${cfg.calib!=='off'?'checked':''}> 使う</label> <button class="lk" id="calShow">結果を見る</button>`;
-  $id('calOn').onchange=e=>{cfg.calib=e.target.checked?'on':'off';saveCfg();toast(cfg.calib==='on'?'📏 校正をオンにしました':'校正をオフにしました（元の評価値）',2500);};$id('calShow').onclick=()=>calReport(CAL);}
-setTimeout(calInfo,500);
-function calReport(C){const r=x=>x==null?'—':x.toFixed(2);const nm={kl:'棋譜 Note',eg:'Egaroucid'};
-  openSheet(`<h2>📏 校正の結果</h2><p class="st" style="margin-top:-4px">「${escH(C.book)}」の値を正解として、${C.n}局面で比べました。誤差は石差の平均のずれ（テスト用に取り分けた局面で計測）</p>
-    <table class="stt"><tr><th>段階（空き）</th><th>使う評価関数</th><th>校正前</th><th>校正後</th></tr>${C.bk.map(b=>`<tr><td>${b.lo}〜${b.hi}</td><td>${b.src?nm[b.src]:'いつもの'}${b.use?' ＋補正':''}</td><td class="n">${r(b.mae0)}</td><td class="n">${r(b.mae1)}</td></tr>`).join('')}</table>
-    <p class="st" style="font-size:12px">校正前＝今まで使っていた評価関数そのまま。補正は「評価値 × ${'a'} ＋ b」の形で、完全読みの値やbookの値はさわりません。</p>${CLOSE_ROW}`);}
-let CALJOB=null;
-$id('calBtn2').onclick=()=>{if(!bookList.length){toast('bookがありません',2500);return;}const lib=typeof LIB!=='undefined'?LIB.games.filter(g=>!g.root&&g.moves.length>=40):[];if(lib.length<200){toast('棋譜帳に棋譜がたくさん必要です（WTHORなど）',3500);return;}
-  const def=bookList.slice().sort((x,y)=>(/general/i.test(y.name)?1e12:0)+(y.n||0)-((/general/i.test(x.name)?1e12:0)+(x.n||0)))[0];
-  openSheet(`<h2>📏 bookで評価値を校正</h2><p>棋譜帳の対局から局面を集め、bookの値（正解）とAIの評価を比べます。段階ごとに<b>bookに近い評価関数</b>を選び、残ったずれを補正します。</p>
-    <div class="lfl">正解に使うbook</div><select id="cbB" class="lsel" style="width:100%">${bookList.map(b=>`<option value="${b.id}"${b===def?' selected':''}>${escH(b.name)}（${(b.n||0).toLocaleString()}局面）</option>`).join('')}</select>
-    <div class="lfl">調べる局面の数</div><div class="seg" id="cbN"><button class="jp" data-v="300">300</button><button class="jp on" data-v="600">600</button><button class="jp" data-v="1200">1200</button></div>
-    <p class="st" style="font-size:12px">⏱️ 1局面に1〜数秒かかります（600局面で10〜30分くらい。始めると残り時間が出ます）。🔋 読み続けるので電池を使います。充電しながらがおすすめ。途中で止めても、それまでの結果で校正できます。</p>
-    <div id="cbOut"></div><div class="row"><button class="btn" data-x>閉じる</button><button class="btn pri" id="cbGo">はじめる</button></div>`);
-  $id('cbN').onclick=e=>{const b=e.target.closest('button');if(!b) return;[...$id('cbN').children].forEach(x=>x.classList.toggle('on',x===b));};
-  $id('cbGo').onclick=()=>{const bk=bookList.find(b=>b.id===$id('cbB').value);const N=+$id('cbN').querySelector('.on').dataset.v;calRun(bk,N,lib);};};
-async function calRun(bk,N,lib){if(CALJOB) return;const job=CALJOB={stop:false};const out=$id('cbOut');const go=$id('cbGo');go.textContent='止める';go.onclick=()=>{job.stop=true;go.disabled=true;};
-  const S0=[];let tries=0;const t0=Date.now();const hasKL=!!klW;CAL_RAW=true;
-  try{
-    while(S0.length<N&&tries<N*12&&!job.stop){tries++;const g=pick(lib);const ply=10+Math.floor(Math.random()*30);const r=libPlay(g.moves.slice(0,ply*2),null);if(!r||!r.b) continue;let b=r.b,me=r.me;if(!movesOf(b,me).length){me=-me;if(!movesOf(b,me).length) continue;}
-      const e=await bookAtOne(bk,b,me);if(!e||Math.abs(e.v)>40) continue;
-      const row={e:emptiesOf(b),t:e.v};
-      for(const src of hasKL?['kl','eg']:['eg']){const nd=mkNode(b.slice(),me,null);await (prChain=prChain.then(()=>request(nd,250,250,{noLevel:true,keep:true,engines:prEngines(),exactLimit:0,kl:src==='kl'})));const vs=Object.values(nd.vals);if(vs.length) row[src]=Math.max(...vs)/100;}
-      if(row.eg==null) continue;S0.push(row);
-      if(S0.length%5===0&&out){const el=(Date.now()-t0)/1000;out.innerHTML=`<p class="st"><span class="pulse"></span>${S0.length} / ${N} 局面（あと約${Math.max(0,Math.round(el/S0.length*(N-S0.length)/60))}分）</p><div class="prog"><div style="width:${S0.length/N*100}%"></div></div>`;}}
-  }finally{CAL_RAW=false;CALJOB=null;}
-  if(S0.length<60){if(out) out.innerHTML='<p class="note">局面が少なすぎて校正できませんでした（棋譜帳の対局がbookに入っていない可能性）。</p>';return;}
-  const cur=cfg.evalSrc==='kl'&&hasKL?'kl':'eg';const B=[[20,31],[32,39],[40,47],[48,56]];const bk2=[];
-  for(const [lo,hi] of B){const R=S0.filter(x=>x.e>=lo&&x.e<=hi);const test=R.filter((_,i)=>i%4===0),train=R.filter((_,i)=>i%4!==0);
-    if(R.length<24){bk2.push({lo,hi,src:null,use:false,a:1,b:0,mae0:null,mae1:null,n:R.length});continue;}
-    const mae=(L,src,a,b)=>L.reduce((s,x)=>s+Math.abs(a*x[src]+b-x.t),0)/L.length;
-    const fit=(L,src)=>{const n=L.length;let sx=0,sy=0,sxx=0,sxy=0;for(const x of L){sx+=x[src];sy+=x.t;sxx+=x[src]*x[src];sxy+=x[src]*x.t;}const d=n*sxx-sx*sx;let a=d?(n*sxy-sx*sy)/d:1;a=Math.max(.6,Math.min(1.5,a));const b=(sy-a*sx)/n;return [a,Math.max(-4,Math.min(4,b))];};
-    const opts=[];for(const src of hasKL?['kl','eg']:['eg']){if(train.some(x=>x[src]==null)) continue;opts.push({src,use:false,a:1,b:0,m:mae(test,src,1,0)});const [a,b]=fit(train,src);opts.push({src,use:true,a,b,m:mae(test,src,a,b)});}
-    const m0=mae(test,cur,1,0);opts.sort((x,y)=>x.m-y.m);const best=opts[0];const good=best.m<m0-0.05;
-    bk2.push({lo,hi,src:good?best.src:null,use:good&&best.use,a:good&&best.use?+best.a.toFixed(3):1,b:good&&best.use?+best.b.toFixed(2):0,mae0:m0,mae1:good?best.m:m0,n:R.length});}
-  CAL={t:Date.now(),book:bk.name,n:S0.length,bk:bk2,klv:KLV()};prSave('oa_calib',CAL);cfg.calib='on';saveCfg();
-  EC.clear();ecVer++;for(const k of ['ecache:kl','ecache:eg']) idbDel(k);for(const h of S.hist){h.vals={};h.depths={};h.exact={};h.pv={};}calInfo();think();calReport(CAL);toast('📏 校正しました！',3000);}
-// ---- ⚡ よく行く局面を先に読んでおく（自分の対局でよく通る、bookにない局面） ----
-let PREJOB=null;
-$id('preBtn').onclick=()=>{const names=prMeNames();if(!names.length){toast('棋譜タブの「👤 自分の名前」で自分の名前を入れてね',3000);return;}const L=myGames();if(L.length<50){toast('自分の対局が少ないです',3000);return;}
-  openSheet(`<h2>⚡ よく行く局面を先に読む</h2><p>自分の対局（${L.length.toLocaleString()}局）でよく通るのに<b>bookにない</b>局面を、深く読んで端末に保存します。次からその局面は<b>すぐに</b>深い評価値が出ます。</p>
-    <div class="seg" id="ppN"><button class="jp" data-v="60">60局面</button><button class="jp on" data-v="150">150局面</button><button class="jp" data-v="300">300局面</button></div>
-    <p class="st" style="font-size:12px">⏱️ 1局面3.5秒ほど（150局面で約10分）。🔋 充電しながらがおすすめ。途中で止めても、読み終わった局面は保存されます。</p><div id="ppOut"></div><div class="row"><button class="btn" data-x>閉じる</button><button class="btn pri" id="ppGo">はじめる</button></div>`);
-  $id('ppN').onclick=e=>{const b=e.target.closest('button');if(!b) return;[...$id('ppN').children].forEach(x=>x.classList.toggle('on',x===b));};
-  $id('ppGo').onclick=()=>preRun(+$id('ppN').querySelector('.on').dataset.v,L);};
-async function preRun(N,L){if(PREJOB) return;const job=PREJOB={stop:false};const out=$id('ppOut'),go=$id('ppGo');go.textContent='止める';go.onclick=()=>{job.stop=true;go.disabled=true;};
-  out.innerHTML='<p class="st"><span class="pulse"></span>よく通る局面を数えています…</p>';await new Promise(r=>setTimeout(r,30));
-  const M=new Map();for(const x of L){let b=startBoard(),me=1;const t=x.g.moves;for(let i=0;i<t.length&&i<44;i+=2){const s=parseSq(t.slice(i,i+2));if(!flipsOf(b,s,me).length) me=-me;if(!flipsOf(b,s,me).length) break;b=applyMove(b,s,me);me=-me;if(!movesOf(b,me).length&&movesOf(b,-me).length) me=-me;
-    if(i<10) continue;const [k]=posKey(b,me);const o=M.get(k);if(o) o.n++;else M.set(k,{n:1,b:b.slice(),me});}}
-  const cand=[...M.values()].filter(o=>o.n>=3).sort((a,b)=>b.n-a.n);const todo=[];
-  for(const o of cand){if(todo.length>=N||job.stop) break;const [k]=posKey(o.b,o.me);const e=EC.get(k);if(e&&e.q>=18) continue;let inBook=false;try{inBook=!!(await bookAt(o.b,o.me));}catch(z){}if(inBook) continue;todo.push(o);}
-  let done=0;const t0=Date.now();
-  try{for(const o of todo){if(job.stop) break;const nd=mkNode(o.b.slice(),o.me,null);await (prChain=prChain.then(()=>request(nd,3500,3500,{noLevel:true,keep:true,engines:prEngines(),exactLimit:0})));
-      ecStore(nd);for(const m of movesOf(nd.b,nd.me)){if(nd.vals[m]===undefined) continue;const cb=applyMove(nd.b,m,nd.me);const [key,mover]=posKey(cb,-nd.me);const v=mover===nd.me?nd.vals[m]:-nd.vals[m];const d=Math.max(0,(nd.depths[m]||1)-1);const ex=!!nd.exact[m];const q=ex?10000:d;const e=EC.get(key);
-        if(!e||q>e.q){EC.set(key,{v,d,ex,sel:null,q,me:mover});}}ecVer++;ecDirty();done++;
-      const el=(Date.now()-t0)/1000;out.innerHTML=`<p class="st"><span class="pulse"></span>${done} / ${todo.length} 局面（あと約${Math.max(0,Math.round(el/done*(todo.length-done)/60))}分）</p><div class="prog"><div style="width:${done/todo.length*100}%"></div></div>`;}}
-  finally{PREJOB=null;ecSave();}
-  out.innerHTML=`<p class="chmsg">⚡ ${done}局面を読んで保存しました${todo.length?'':'（bookにない、よく通る局面は見つかりませんでした）'}</p>`;go.textContent='閉じる';go.disabled=false;go.onclick=closeSheet;}
-// ---- 📦 学習用にbookを書き出す（局面と評価値だけを抜き出して小さくする） ----
-const CRCT2=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++) c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0;}return t;})();
-function crc32u(c,u8){c=~c>>>0;for(let i=0;i<u8.length;i++) c=CRCT2[(c^u8[i])&255]^(c>>>8);return ~c>>>0;}
-$id('trExp').onclick=()=>{const L=bookList.filter(b=>b.kind==='bucket');if(!L.length){toast('bookがありません',2500);return;}
-  const def=L.slice().sort((x,y)=>(/general/i.test(y.name)?1e12:0)+(y.n||0)-((/general/i.test(x.name)?1e12:0)+(x.n||0)))[0];
-  openSheet(`<h2>📦 学習用にbookを書き出す</h2><p>bookから<b>局面と評価値だけ</b>を抜き出して、チャットに送れる大きさのファイル（.zip）にします。局面が多すぎるときは、まんべんなく間引きます。</p>
-    <select id="teB" class="lsel" style="width:100%">${L.map(b=>`<option value="${b.id}"${b===def?' selected':''}>${escH(b.name)}（${(b.n||0).toLocaleString()}局面）</option>`).join('')}</select>
-    <div class="seg" id="teN" style="margin:8px 0"><button class="jp" data-v="2000000">200万局面（約36MB）</button><button class="jp on" data-v="4000000">400万（約72MB）</button><button class="jp" data-v="7000000">700万（約126MB）</button></div>
-    <div id="teOut"></div><div class="row"><button class="btn" data-x>閉じる</button><button class="btn pri" id="teGo">書き出す</button></div>`);
-  $id('teN').onclick=e=>{const b=e.target.closest('button');if(!b) return;[...$id('teN').children].forEach(x=>x.classList.toggle('on',x===b));};
-  $id('teGo').onclick=async()=>{const bk=L.find(b=>b.id===$id('teB').value);const maxN=+$id('teN').querySelector('.on').dataset.v;const out=$id('teOut');$id('teGo').disabled=true;
-    try{const p=Math.min(1,maxN/Math.max(1,bk.n||maxN));const chunks=[];let buf=new Uint8Array(1<<22),dv=new DataView(buf.buffer),o=0,n=0,crc=0,tot=0;
-      const push=()=>{const c=buf.subarray(0,o);chunks.push(c);crc=crc32u(crc,c);tot+=o;buf=new Uint8Array(1<<22);dv=new DataView(buf.buffer);o=0;};
-      for(let bu=0;bu<4096;bu++){let runs;try{runs=await loadBucket(bk.id,bu);}catch(e){continue;}
-        for(const r of runs) for(let i=0;i<r.v.length;i++){if(p<1&&Math.random()>p) continue;if(o+18>buf.length) push();for(let k=0;k<4;k++) dv.setUint32(o+k*4,r.k[i*4+k],true);const v=r.v[i];dv.setInt8(o+16,v>64?64:v<-64?-64:v);buf[o+17]=r.l?r.l[i]:0;o+=18;n++;}
-        if(bu%64===0){out.innerHTML=`<p class="st"><span class="pulse"></span>抜き出し中… ${Math.round(bu/4096*100)}%（${n.toLocaleString()}局面）</p>`;await new Promise(r=>setTimeout(r,0));}}
-      push();out.innerHTML=`<p class="st">${n.toLocaleString()}局面（${(tot/1048576).toFixed(0)}MB）をまとめています…</p>`;
-      const name=`${bk.name.replace(/\.[^.]+$/,'').replace(/[^\w\-]+/g,'_')}_train.bin`;const zip=zipStore(name,new Blob(chunks),crc,tot);
-      const ok=await outFile(zip,name.replace(/\.bin$/,'.zip'),`📦 ${n.toLocaleString()}局面を書き出しました。このファイルをClaudeに送ってね`);
-      out.innerHTML=ok?`<p class="chmsg">📦 ${n.toLocaleString()}局面（${(zip.size/1048576).toFixed(0)}MB）を書き出しました。保存したファイルをチャットに添付してね</p>`:'<p class="note">保存されませんでした</p>';}
-    catch(e){out.innerHTML=`<p class="note">書き出しに失敗しました（${escH(e.message||e)}）</p>`;}finally{$id('teGo').disabled=false;}};};
 document.querySelectorAll('.tiles .btn').forEach(b=>{const t=b.textContent.trim();const i=t.indexOf(' ');if(i<0) return;b.innerHTML=`<span class="ti">${t.slice(0,i)}</span><span>${t.slice(i+1)}</span>`;});
 // ---- 段階ごとのAIの強さ ----
 function lvFor(n){const ply=60-emptiesOf(n.b);const k=ply<20?'lvOp':ply<44?'lvMid':'lvEnd';return cfg[k]&&cfg[k]!=='same'?cfg[k]:cfg.level;}
@@ -4908,7 +4819,7 @@ function regSheet(){opnPos();const L=prLoad('oa_aiops',[]);const top=OPN.filter(
   $id('regAdd').onclick=()=>{const e=top[+$id('regSel').value];const L2=prLoad('oa_aiops',[]);L2.push({kf:toF5(e[0]),name:e[1],w:3});save(L2);};
   $id('regCur').onclick=()=>{let k='';for(let j=1;j<=S.cur&&k.length<60;j++){const m=S.hist[j].mv;if(m>=0) k+=sqName(m);}if(!k||!isStdRoot()){toast('初期局面からの手順で使ってね',2500);return;}const L2=prLoad('oa_aiops',[]);L2.push({kf:k,name:openingName(S.cur)||('手順 '+k.slice(0,12)+'…'),w:3});save(L2);};}
 // ---- 💾 設定のプロファイル ----
-const PROF_KEYS=['level','aiTime','pstyle','pchar','teach','promo','pclock','pclockAI','lvOp','lvMid','lvEnd','phand','pcolor','pstart','begin','pguard','phide','pauto','evalSrc','klver','calib','theme','sskin','openv','reply','thermo','opwarn','parity','fz','sound','vib','speak','bookUse','umigame','anim','coords','conf','hintTime'];
+const PROF_KEYS=['level','aiTime','pstyle','pchar','teach','promo','pclock','pclockAI','lvOp','lvMid','lvEnd','phand','pcolor','pstart','begin','pguard','phide','pauto','evalSrc','klver','theme','sskin','openv','reply','thermo','opwarn','parity','fz','sound','vib','speak','bookUse','umigame','anim','coords','conf','hintTime'];
 function profSheet(){const L=prLoad('oa_profiles',[]);
   openSheet(`<h2>💾 設定のプロファイル</h2><p class="st" style="margin-top:-4px">AI対局と表示の設定をまとめて保存・切り替え</p><div class="psl">${L.map((x,i)=>`<div class="psr bmr"><button class="bmo" data-ld="${i}"><span>${escH(x.name)}</span><small>${LVNAME[x.c.level]||''} · ${x.c.aiTime/1000}秒 · ${new Date(x.t).toLocaleDateString('ja-JP')}</small></button><button class="lk" data-rm="${i}">削除</button></div>`).join('')||'<p class="note">まだありません</p>'}</div>
     <div class="row"><input id="pfName" class="linp" placeholder="名前（例: 練習用・観戦用）"><button class="btn pri" id="pfSave" style="flex:0 0 auto">今の設定を保存</button></div>${CLOSE_ROW}`);
@@ -8212,5 +8123,5 @@ if(!restored) newGame(); else settle();
 libInit();
 loadEval();
 </script>
-<style>.knupd{position:fixed;left:12px;right:12px;bottom:calc(var(--tbh,0px) + 16px + env(safe-area-inset-bottom));z-index:60;display:flex;align-items:center;gap:10px;padding:10px 12px 10px 16px;border-radius:16px;background:#24443a;color:#fff;font-size:14px;box-shadow:0 6px 24px rgba(0,0,0,.25)}.knupd span{flex:1}.knupd button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:7px 14px;background:#27a77c;color:#fff}.knupd i{font-style:normal;padding:4px 6px;opacity:.7}</style><script>(function(){const KN_BUILD="cec4c8a87c72";let shown=false,busy=false;async function chk(){if(shown||busy||!navigator.onLine)return;busy=true;try{const r=await fetch("./?u="+Date.now(),{cache:"no-store"});if(r.ok){const t=await r.text();const m=/KN_BUILD="([0-9a-f]{12})"/.exec(t);if(m&&m[1]!==KN_BUILD)show();}}catch(e){}busy=false;}function show(){shown=true;const d=document.createElement("div");d.className="knupd";d.innerHTML="<span>✨ 新しいバージョンがあります</span><button>更新する</button><i>✕</i>";d.querySelector("button").onclick=()=>{location.replace("./?v="+Date.now());};d.querySelector("i").onclick=()=>d.remove();document.body.appendChild(d);}setTimeout(chk,8000);setInterval(chk,30*60*1000);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")setTimeout(chk,1500);});})();</script></body>
+<style>.knupd{position:fixed;left:12px;right:12px;bottom:calc(var(--tbh,0px) + 16px + env(safe-area-inset-bottom));z-index:60;display:flex;align-items:center;gap:10px;padding:10px 12px 10px 16px;border-radius:16px;background:#24443a;color:#fff;font-size:14px;box-shadow:0 6px 24px rgba(0,0,0,.25)}.knupd span{flex:1}.knupd button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:7px 14px;background:#27a77c;color:#fff}.knupd i{font-style:normal;padding:4px 6px;opacity:.7}</style><script>(function(){const KN_BUILD="345ab1819cad";let shown=false,busy=false;async function chk(){if(shown||busy||!navigator.onLine)return;busy=true;try{const r=await fetch("./?u="+Date.now(),{cache:"no-store"});if(r.ok){const t=await r.text();const m=/KN_BUILD="([0-9a-f]{12})"/.exec(t);if(m&&m[1]!==KN_BUILD)show();}}catch(e){}busy=false;}function show(){shown=true;const d=document.createElement("div");d.className="knupd";d.innerHTML="<span>✨ 新しいバージョンがあります</span><button>更新する</button><i>✕</i>";d.querySelector("button").onclick=()=>{location.replace("./?v="+Date.now());};d.querySelector("i").onclick=()=>d.remove();document.body.appendChild(d);}setTimeout(chk,8000);setInterval(chk,30*60*1000);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")setTimeout(chk,1500);});})();</script></body>
 </html>
