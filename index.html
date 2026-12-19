@@ -3087,14 +3087,14 @@ function mkSensei(){
   // 本読みを終える（done を返す）。止めた理由が中断でなく、Lv の読みなら、そのあと最善筋をつくる
   const finishMain=(fromAbort)=>{const j=main;if(!j) return;main=null;pvTok++;dropPick();if(fromAbort) SEN.pend=null;if(job===j) job=null;if(SEN.cur===w) SEN.cur=null;
     j.out.type='done';j.out.prog=1;j.out.ms=performance.now()-j.t0;send(j.out);
-    if(!fromAbort&&j.wantPV) pvRun(j,null);};
+    if(!fromAbort&&j.wantPV) pvMany(j,pvTops(j),null);};
   // 🧭 最善筋: 最善手のあとを1手ずつ、少ない局面数で読んで「その局面の最善手」をつないでいく（Sensei は読みの木を使い回すので速い）
   function pick(b,me,tok){return new Promise(res=>{
     if(tok!==pvTok){res(null);return;}
     const legal=movesOf(b,me);if(legal.length===1){res(legal[0]);return;}
     job={kind:'pv',b,me,legal,res,budget:IOS?15000:30000,end:performance.now()+1500,best:null};
     try{start(b,me,job.budget);}catch(err){console.error(err);job=null;res(null);}});}
-  async function pvRun(j,then){const tok=++pvTok;const sq=j.best;
+  async function pvRun(j,then,sqArg){const tok=++pvTok;const sq=sqArg??j.best;
     if(sq!=null){let b=applyMove(j.b,sq,j.me),me=-j.me;const pv=[sq];const PLIES=IOS?7:9;
       for(let k=0;k<PLIES;k++){
         if(!movesOf(b,me).length){me=-me;if(!movesOf(b,me).length) break;}
@@ -3102,12 +3102,25 @@ function mkSensei(){
         pv.push(m);b=applyMove(b,m,me);me=-me;
         if(j.out) j.out.pv[sq]=pv.slice(); // 次の途中経過でも最善筋が消えないように
         send({type:'senpv',b:j.b,me:j.me,sq,pv:pv.slice()});}}
-    if(then&&tok===pvTok) then();}
+    if(tok!==pvTok) return false;if(then) then();return true;}
+  // 同じ評価値の最善手が2つ以上あるときは、どれにも読み筋をつくる（最大3手）
+  const pvTops=j=>{const o=j.out;if(!o||j.best==null) return [j.best];const bv=o.vals[j.best];const r=[j.best];for(const m of j.ms) if(m!==j.best&&o.vals[m]===bv&&r.length<3) r.push(m);return r;};
+  async function pvMany(j,list,then){for(let i=0;i<list.length;i++){const ok=await pvRun(j,null,list[i]);if(!ok) return;}if(then) then();}
+  const resumeMain=j=>()=>{if(main!==j) return;if(j.paused){j.restart=true;return;}job=j;try{start(j.b,j.me,senCap());}catch(_){finishMain(true);}};
   const w={onmessage:null,
     terminate(){pvTok++;dropPick();job=null;main=null;if(SEN.cur===w) SEN.cur=null;}, // stop() は呼ばない（止めると知らせが来ないことがあり、次の読みが待ちっぱなしになる）
     postMessage(m){
       if(m.type==='abort'){finishMain(true);return;}
       // ⏸ 一時停止／再開（連続の自動停止・ホーム画面に戻ったとき）: 読みを捨てずに、Sensei の読みの木を残したまま止めて、続きから読む
+      // 🧭 タップした手の読み筋（まだないとき）: 本読みを少し休んで、その手の読み筋をつくってから続きを読む
+      if(m.type==='pvfor'){if(job&&job.kind==='pv') return; // ほかの読み筋づくりの最中なら、あとでもう一度
+        const same=j=>j&&j.me===m.me&&j.b.every((x,i)=>x===m.b[i]);
+        if(main&&same(main)){const j=main;if(!j.ms.includes(m.sq)) return;
+          if(job===j){job=null;j.hold=j.out.nodes;pvRun(j,resumeMain(j),m.sq);}
+          else if(j.paused){pvRun(j,()=>{if(main===j) j.restart=true;},m.sq);}
+          return;}
+        if(!main&&!job){pvRun({kind:'free',b:m.b,me:m.me,best:m.sq,out:null},null,m.sq);}
+        return;}
       if(m.type==='pause'){if(main&&!main.paused){main.paused=true;main.pt=performance.now();}return;}
       if(m.type==='resume'){const j=main;if(!j||!j.paused) return;j.paused=false;j.end+=performance.now()-j.pt;w._t=performance.now();
         if(j.restart){j.restart=false;job=j;try{start(j.b,j.me,senCap());}catch(_){finishMain(true);}return;}
@@ -3147,7 +3160,7 @@ function mkSensei(){
       o.type='progress';o.ms=now-j.t0;send(Object.assign({},o));
       if(j.inf&&j.wantPV&&!j.paused&&o.nodes>=j.nextPV){ // 連続のときは途中で最善筋を作り直してから、続きを読む
         j.nextPV=o.nodes*4;j.hold=o.nodes;job=null;
-        pvRun(j,()=>{if(main!==j) return;if(j.paused){j.restart=true;return;}job=j;try{start(j.b,j.me,senCap());}catch(_){finishMain(true);}});return;}
+        pvMany(j,pvTops(j),resumeMain(j));return;}
       if(j.paused) return; // 一時停止中: 続きは resume で
       try{senGo();}catch(_){finishMain(true);}
     }};
@@ -3160,6 +3173,10 @@ function mkSensei(){
   const term=w.terminate;w.terminate=()=>{clearInterval(wd);term();};
   e.w=w;w.onmessage=ev=>onEngineMsg(e,ev.data);setTimeout(()=>send({type:'weights',ok:true}),0);
   return e;}
+// 🧭 Sensei: 読み筋が1手だけの手（最善手以外・同点の手など）をタップしたら、その手の読み筋をつくってもらう（同じ手は3秒あける）
+const SPV={k:'',t:0};
+function senPvFor(n,sq){try{if(!senOn()||n!==node()||ana.running||n.vals[sq]===undefined||(n.pv&&n.pv[sq]&&n.pv[sq].length>1)) return;const e=pool[0];if(!e||!e.sen) return;
+  const k=S.cur+':'+sq,now=Date.now();if(SPV.k===k&&now-SPV.t<3000) return;SPV.k=k;SPV.t=now;e.w.postMessage({type:'pvfor',b:n.b.slice(),me:n.me,sq});}catch(e){}}
 function senPvApply(m){const same=n=>n&&n.me===m.me&&n.b.length===64&&n.b.every((x,i)=>x===m.b[i]);
   const cn=node();const list=same(cn)?[cn]:S.hist.filter(same);
   for(const n of list){if(!n.vals||n.vals[m.sq]===undefined) continue;(n.pv||(n.pv={}))[m.sq]=m.pv;if(n===cn) throttledRender();}}
@@ -4497,8 +4514,9 @@ function lpShow(sq,refresh){lpClose();const n=node();if(cfg.mode==='edit') retur
   document.body.appendChild(c);
   // 読みが進んだらカードを新しくする。まだ読んでいなければ読みを始める
   const lpKey=()=>{const m=node();return [m===n,valsOf(m)[sq],m.depths&&m.depths[sq],m.exact&&m.exact[sq],m.sel&&m.sel[sq],(m.pv&&m.pv[sq]||[]).length].join('|');};
+  senPvFor(n,sq);
   LP.key=lpKey();if(!refresh&&v===undefined&&!Object.keys(n.vals||{}).length&&!ana.running&&cfg.mode!=='edit') think();
-  LP.iv=setInterval(()=>{if(!$id('lpCard')||node()!==n){lpClose();return;}const k=lpKey();if(k!==LP.key) lpShow(sq,true);},500);
+  LP.iv=setInterval(()=>{if(!$id('lpCard')||node()!==n){lpClose();return;}senPvFor(n,sq);const k=lpKey();if(k!==LP.key) lpShow(sq,true);},500);
   const r=cells[sq].getBoundingClientRect(),W=c.offsetWidth,H=c.offsetHeight;
   let x=r.left+r.width/2-W/2,y=r.top-H-10;if(y<8) y=r.bottom+10;x=Math.max(8,Math.min(innerWidth-W-8,x));y=Math.min(innerHeight-H-8,y);c.style.left=x+'px';c.style.top=y+'px';
   cells[sq].classList.add('lpon');if(navigator.vibrate&&cfg.vib==='on') try{navigator.vibrate(10);}catch(_){}
@@ -8154,5 +8172,5 @@ if(!restored) newGame(); else settle();
 libInit();
 loadEval();
 </script>
-<style>.knupd{position:fixed;left:12px;right:12px;bottom:calc(var(--tbh,0px) + 16px + env(safe-area-inset-bottom));z-index:60;display:flex;align-items:center;gap:10px;padding:10px 12px 10px 16px;border-radius:16px;background:#24443a;color:#fff;font-size:14px;box-shadow:0 6px 24px rgba(0,0,0,.25)}.knupd span{flex:1}.knupd button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:7px 14px;background:#27a77c;color:#fff}.knupd i{font-style:normal;padding:4px 6px;opacity:.7}</style><script>(function(){const KN_BUILD="b5c5b70b0286";let shown=false,busy=false;async function chk(){if(shown||busy||!navigator.onLine)return;busy=true;try{const r=await fetch("./?u="+Date.now(),{cache:"no-store"});if(r.ok){const t=await r.text();const m=/KN_BUILD="([0-9a-f]{12})"/.exec(t);if(m&&m[1]!==KN_BUILD)show();}}catch(e){}busy=false;}function show(){shown=true;const d=document.createElement("div");d.className="knupd";d.innerHTML="<span>✨ 新しいバージョンがあります</span><button>更新する</button><i>✕</i>";d.querySelector("button").onclick=()=>{location.replace("./?v="+Date.now());};d.querySelector("i").onclick=()=>d.remove();document.body.appendChild(d);}setTimeout(chk,8000);setInterval(chk,30*60*1000);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")setTimeout(chk,1500);});})();</script></body>
+<style>.knupd{position:fixed;left:12px;right:12px;bottom:calc(var(--tbh,0px) + 16px + env(safe-area-inset-bottom));z-index:60;display:flex;align-items:center;gap:10px;padding:10px 12px 10px 16px;border-radius:16px;background:#24443a;color:#fff;font-size:14px;box-shadow:0 6px 24px rgba(0,0,0,.25)}.knupd span{flex:1}.knupd button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:7px 14px;background:#27a77c;color:#fff}.knupd i{font-style:normal;padding:4px 6px;opacity:.7}</style><script>(function(){const KN_BUILD="f855f036f81c";let shown=false,busy=false;async function chk(){if(shown||busy||!navigator.onLine)return;busy=true;try{const r=await fetch("./?u="+Date.now(),{cache:"no-store"});if(r.ok){const t=await r.text();const m=/KN_BUILD="([0-9a-f]{12})"/.exec(t);if(m&&m[1]!==KN_BUILD)show();}}catch(e){}busy=false;}function show(){shown=true;const d=document.createElement("div");d.className="knupd";d.innerHTML="<span>✨ 新しいバージョンがあります</span><button>更新する</button><i>✕</i>";d.querySelector("button").onclick=()=>{location.replace("./?v="+Date.now());};d.querySelector("i").onclick=()=>d.remove();document.body.appendChild(d);}setTimeout(chk,8000);setInterval(chk,30*60*1000);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")setTimeout(chk,1500);});})();</script></body>
 </html>
