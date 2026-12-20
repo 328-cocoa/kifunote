@@ -1107,8 +1107,9 @@ html[data-graph=off] #gDock,html[data-graph=off] .h2t:has(#gtt),html[data-graph=
       <div id="bkSize" class="bksize"></div>
       <div id="bkList"></div>
       <div class="row"><label class="btn pri fileBtn">bookファイルを追加<input type="file" id="bkFile" multiple></label></div>
+      <div class="row hide" id="bkCocoaRow"><button class="btn" id="bkCocoa">📖 cocoaのbookを入れ直す</button></div>
       <div class="prog hide" id="bkProg"><div id="bkBar"></div></div>
-      <div class="hint">Egaroucid（.egbk3 / .egbk2 / .egbk）と Edax（.dat）に対応。数百MBの大きなファイルも、少しずつ端末に保存しながら取り込みます。リストの上のbookほど優先されます。</div>
+      <div class="hint">Egaroucid（.egbk3 / .egbk2 / .egbk）と Edax（.dat）に対応。数百MBの大きなファイルも、少しずつ端末に保存しながら取り込みます。リストの上のbookほど優先されます。cocoaのbookを消してしまったときは「📖 cocoaのbookを入れ直す」で戻せます。</div>
       <details class="bkgrp"><summary>🔍 bookを調べる</summary>
       <div class="row" style="margin:0 0 6px"><button class="btn" id="bkExplore">🌳 bookを探索（今の局面から）</button></div>
       <div class="row" style="margin:0 0 6px"><input id="bkQ" class="linp" placeholder="手順で探す（例: f5d6c3d3c4）" autocapitalize="off"><button class="btn" id="bkQGo" style="flex:0 0 auto">🔍 探す</button></div>
@@ -6981,6 +6982,7 @@ function renderBookList(){{const s=$id('bkExSel');if(s){const v=s.value;s.innerH
   const el=document.getElementById('bkList');
   document.getElementById('bkTotal').textContent=bookList.reduce((a,b)=>a+b.n,0).toLocaleString();
   bkSizeInfo();
+  {const r=$id('bkCocoaRow');if(r) r.classList.toggle('hide',bookList.some(b=>/cocoa/i.test(b.name||'')));}
   if(!bookList.length){el.innerHTML=emptyBox('まだ book がありません','Edax・Egaroucid の book を読み込むか、マイbookを育てよう 📖');return;}
   el.innerHTML=bookList.map((b,i)=>`<div class="bkrow"><span class="ix">${i+1}</span><div><div class="nm">${b.name.replace(/[<&]/g,'')}</div><div class="sub">${b.fmt} · ${b.n.toLocaleString()}局面 · 深さ≤${b.depth}</div><div class="sz"><b>${fmtSize(bkBytes(b))}</b>${b.kind==='bucket'?'<span>端末に保存</span>':'<span>メモリに展開</span>'}</div></div><div class="ops"><button data-a="up" data-i="${i}">↑</button><button data-a="down" data-i="${i}">↓</button><button data-a="del" data-i="${i}">✕</button></div></div>`).join('');
 }
@@ -7090,21 +7092,35 @@ async function bkImportFiles(files){
   }
   prog.classList.add('hide');bkBusy=false;bkResumeBanner();await rebuildBook();
 }
-// 最初から入っている book（cocoaのbook）。一度だけ取り込む。消した人には二度と入れない
+// 最初から入っている book（cocoaのbook）。一度だけ自動で取り込む。消した人には二度と自動では入れない（「📖 cocoaのbookを入れ直す」で手動なら入れられる）
+async function bkCocoaBlob(){let blob=null;
+  try{const r=await fetch('cocoa_book.dat');if(r.ok) blob=await r.blob();}catch(e){}
+  if(!blob){const r=await fetch('cocoa_book.b64.txt');if(!r.ok) return null;const t=(await r.text()).trim();const bin=atob(t);const u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++) u[i]=bin.charCodeAt(i);blob=new Blob([u]);}
+  return blob&&blob.size>=42?blob:null;
+}
 async function bkDefaultBook(){
   try{if(localStorage.getItem('kn_defbook')) return;}catch(e){return;}
   const done=()=>{try{localStorage.setItem('kn_defbook','1');}catch(e){}};
   if(bookList.some(b=>/cocoa/i.test(b.name||''))){done();return;}
   if(bkBusy){setTimeout(bkDefaultBook,5000);return;}
-  try{let blob=null;
-    try{const r=await fetch('cocoa_book.dat');if(r.ok) blob=await r.blob();}catch(e){}
-    if(!blob){const r=await fetch('cocoa_book.b64.txt');if(!r.ok) return;const t=(await r.text()).trim();const bin=atob(t);const u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++) u[i]=bin.charCodeAt(i);blob=new Blob([u]);}
-    if(!blob||blob.size<42) return;
+  try{const blob=await bkCocoaBlob();if(!blob) return;
     const n0=bookList.length;toast('📖 最初のbook「cocoaのbook」を入れています…',3000);
     await bkImportFiles([new File([blob],'cocoaのbook.dat')]);
     if(bookList.length>n0) done();
   }catch(e){}
 }
+document.getElementById('bkCocoa').onclick=async()=>{
+  if(bookList.some(b=>/cocoa/i.test(b.name||''))){toast('cocoaのbookはもう入っています');renderBookList();return;}
+  if(bkBusy){toast('ほかのbookを処理中です。終わってからもう一度押してね');return;}
+  const btn=$id('bkCocoa');btn.disabled=true;
+  try{toast('📖 cocoaのbookを読み込んでいます…',3000);setBkState('cocoaのbookを準備中…');
+    const blob=await bkCocoaBlob();
+    if(!blob){toast('cocoaのbookを読み込めませんでした。電波のよいところでもう一度試してね',5000);setBkState(bookList.length?'使用中':'bookなし');return;}
+    const n0=bookList.length;await bkImportFiles([new File([blob],'cocoaのbook.dat')]);
+    if(bookList.length>n0){try{localStorage.setItem('kn_defbook','1');}catch(e){}toast('📖 cocoaのbookを入れ直しました',3000);}
+  }catch(e){toast('cocoaのbookを入れられませんでした',5000);}
+  finally{btn.disabled=false;renderBookList();}
+};
 function zipStore(name,parts,crc,n){ // single-file ZIP (stored)
   const nm=new TextEncoder().encode(name);
   const lh=new DataView(new ArrayBuffer(30));lh.setUint32(0,0x04034b50,true);lh.setUint16(4,20,true);lh.setUint32(14,crc,true);lh.setUint32(18,n,true);lh.setUint32(22,n,true);lh.setUint16(26,nm.length,true);
