@@ -1149,7 +1149,7 @@ html[data-graph=off] #gDock,html[data-graph=off] .h2t:has(#gtt),html[data-graph=
         <div class="set"><label>うみがめ数の条件（白番）<small>白から見た評価値の下限</small></label><div class="seg" data-k="umiW"><button class="jp" data-v="best">最善</button><button data-v="2">≥+2</button><button data-v="0">≥0</button><button data-v="-2">≥−2</button><button data-v="-4">≥−4</button></div></div>
       </details>
       <details class="adv"><summary>説明</summary>
-      <p class="note"><b>マイbook</b>: 「現局面までを追加」は今の局面（最終手）を解析して登録し、初手に向かって1手ずつ戻りながら、各局面の値を「bookにある子の値」と「bookにない最善手（リーフ）の評価」の良い方として計算し直します（Edax の book store と同じ）。「Book学習」は条件を満たすリーフを1つずつ登録して逆伝播を繰り返し（Edax の book deviate）、「Book修正」はマイbook全体を終盤側から再計算します。マイbookは常にリストの一番上（最優先）です。<br><b>うみがめ数</b>: その局面から book の最善手だけを打つとき、黒・白それぞれが覚える必要のある局面数の最小値（Egaroucid と同じ定義）。大きいbookでは数え終わるまで少し時間がかかることがあり、そのあいだは「計算中…」と出ます。一度数えた局面は端末に覚えておくので、次からはすぐ出ます。盤上では各手を打った後の値を「●黒 ○白」で表示します。<br><b>完全・不完全</b>: 盤の下の数は、今の局面から book を抜けるまでの経路の総数（Edax の book show と同じ）。抜ける局面の空きが「完全読みの深さ」以下なら完全、それより多ければ不完全です。<br>書き出しは Edax 形式（.dat）が標準で、Egaroucid・Edax の両方で読み込めます。</p>
+      <p class="note"><b>マイbook</b>: 「現局面までを追加」は今の局面（最終手）を解析して登録し、初手に向かって1手ずつ戻りながら、各局面の値を「bookにある子の値」と「bookにない最善手（リーフ）の評価」の良い方として計算し直します（Edax の book store と同じ）。「Book学習」は条件を満たすリーフを1つずつ登録して逆伝播を繰り返し（Edax の book deviate）、「Book修正」はマイbook全体を終盤側から再計算します。マイbookは常にリストの一番上（最優先）です。<br><b>うみがめ数</b>: その局面から book の最善手だけを打つとき、黒・白それぞれが覚える必要のある局面数の最小値（Egaroucid と同じ定義）。大きいbookで時間がかかる局面では「計算中…」と出て、数え終わると表示されます。一度数えた局面は端末に覚えておくので、次からはすぐ出ます。盤上では各手を打った後の値を「●黒 ○白」で表示します。<br><b>完全・不完全</b>: 盤の下の数は、今の局面から book を抜けるまでの経路の総数（Edax の book show と同じ）。抜ける局面の空きが「完全読みの深さ」以下なら完全、それより多ければ不完全です。<br>書き出しは Edax 形式（.dat）が標準で、Egaroucid・Edax の両方で読み込めます。</p>
       </details>
     </div>
 
@@ -3391,9 +3391,36 @@ function bestOf(n){const vs=valsOf(n);let bv=null,bk=null;const rank=k=>(n.bound
 // ---------------- book ----------------
 let bookVer=0;const memTabs={};const bucketCache=new Map();
 function halves(b,me){let pl=0,ph=0,ol=0,oh=0;for(let s=0;s<64;s++){const v=b[s];if(!v) continue;if(v===me){if(s<32)pl|=1<<s;else ph|=1<<(s-32);}else{if(s<32)ol|=1<<s;else oh|=1<<(s-32);}}return [pl>>>0,ph>>>0,ol>>>0,oh>>>0];}
-// 端末に保存した大きいbookの1区画（バケツ）を読み出して、すぐ引けるハッシュ表にしておく（以前は引くたびに全件を順に見ていた）
-const bucketLoading=new Map();let bucketGen=0;
-function bucketReset(){bucketCache.clear();bucketCache.bytes=0;bucketLoading.clear();bucketGen++;LC.t=null;}
+async function loadBucket(id,b){
+  const key=id+':'+b;
+  if(bucketCache.has(key)){const v=bucketCache.get(key);bucketCache.delete(key);bucketCache.set(key,v);return v;}
+  const db=await idb();
+  const runs=await BKZ.unAll(await new Promise((res,rej)=>{const q=db.transaction('bk').objectStore('bk').getAll(IDBKeyRange.bound([id,b,0],[id,b,1e9]));q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error);}));
+  let sz=0;for(const r of runs) sz+=r.k.byteLength+r.v.length*4;runs.sz=sz;bucketCache.set(key,runs);bucketCache.bytes=(bucketCache.bytes||0)+sz;
+  while(bucketCache.size>1&&(bucketCache.bytes>24*1048576||bucketCache.size>400)){const k0=bucketCache.keys().next().value;bucketCache.bytes-=bucketCache.get(k0).sz||0;bucketCache.delete(k0);}
+  return runs;
+}
+// 1つのbookだけを引く（探索・比較用）
+async function bookAtOne(bk,b,me){const [pl,ph,ol,oh]=halves(b,me);const s=BK.canon(pl,ph,ol,oh);const k0=BK.K[0],k1=BK.K[1],k2=BK.K[2],k3=BK.K[3];
+  if(bk.kind==='bucket'){const bu=BK.hash(k0,k1,k2,k3)>>>20;let runs;try{runs=await loadBucket(bk.id,bu);}catch(e){return null;}let best=null;
+    for(const r of runs){const k=r.k;for(let i=0;i<r.v.length;i++){const j=i*4;if(k[j]===k0&&k[j+1]===k1&&k[j+2]===k2&&k[j+3]===k3){const lv=r.l?r.l[i]:60;if(!best||lv>best.lvl) best={v:r.v[i],lvl:lv};}}}return best;}
+  const t=memTabs[bk.id];return t?BK.find(t,pl,ph,ol,oh):null;}
+async function bookAt(b,me,skip){
+  if(!bookList.length) return null;
+  const [pl,ph,ol,oh]=halves(b,me);
+  const s=BK.canon(pl,ph,ol,oh);const k0=BK.K[0],k1=BK.K[1],k2=BK.K[2],k3=BK.K[3];const bu=BK.hash(k0,k1,k2,k3)>>>20;
+  for(const bk of bookList){if(bk.id===skip) continue;
+    if(bk.kind==='bucket'){
+      let runs;try{runs=await loadBucket(bk.id,bu);}catch(e){continue;}
+      let best=null;
+      for(const r of runs){const k=r.k;for(let i=0;i<r.v.length;i++){const j=i*4;
+        if(k[j]===k0&&k[j+1]===k1&&k[j+2]===k2&&k[j+3]===k3){const lv=r.l?r.l[i]:60;if(best&&best.lvl>=lv) continue;const lm=r.lm[i];best={v:r.v[i],lvl:lv,leafMove:lm>=0&&lm<64?BK.invSq(lm,s):-1,leafVal:r.lv[i]};if(!r.l) break;}}
+        if(best&&!r.l) break;}
+      if(best) return best;
+    }else{const t=memTabs[bk.id];if(t){const e=BK.find(t,pl,ph,ol,oh);if(e) return e;}}
+  }
+  return null;
+}
 // 一度引いた局面の値（なしも）を覚えておく小さな表（うみがめ数を計算し直すとき、保存領域を読み直さなくてすむ）
 const LC={t:null,v:null,n:0,cap:1<<20};
 function lcGet(a,b,c,d){const t=LC.t;if(!t) return undefined;const mask=LC.cap-1;let i=BK.hash(a,b,c,d)&mask;
@@ -3401,72 +3428,8 @@ function lcGet(a,b,c,d){const t=LC.t;if(!t) return undefined;const mask=LC.cap-1
 function lcSet(a,b,c,d,v){if(!LC.t||LC.n>LC.cap*0.7){LC.t=new Uint32Array(LC.cap*4);LC.v=new Int8Array(LC.cap);LC.n=0;}
   const t=LC.t,mask=LC.cap-1;let i=BK.hash(a,b,c,d)&mask;
   for(;;){const j=i*4;if(t[j]===0&&t[j+1]===0&&t[j+2]===0&&t[j+3]===0){t[j]=a;t[j+1]=b;t[j+2]=c;t[j+3]=d;LC.v[i]=v===null?127:v;LC.n++;return;}if(t[j]===a&&t[j+1]===b&&t[j+2]===c&&t[j+3]===d) return;i=(i+1)&mask;}}
-const BKC_MAX=()=>((typeof senOn==='function'&&senOn())?24:80)*1048576; // Sensei は1GB使うので控えめに
-function bucketTab(runs){let n=0;for(const r of runs) n+=r.v.length;const cap=Math.max(8,Math.ceil(n*1.3)+1);
-  const keys=new Uint32Array(cap*4),val=new Int8Array(cap),lvl=new Int8Array(cap),lmv=new Int8Array(cap).fill(-1),lvv=new Int8Array(cap);
-  for(const r of runs){const k=r.k,L=r.l,V=r.v,LM=r.lm,LV=r.lv;
-    for(let i=0;i<V.length;i++){const j=i*4,a=k[j],bb=k[j+1],c=k[j+2],d=k[j+3],lv=L?L[i]:60;
-      let x=Math.floor(BK.hash(a,bb,c,d)*cap/4294967296);
-      for(;;){const y=x*4;
-        if(keys[y]===0&&keys[y+1]===0&&keys[y+2]===0&&keys[y+3]===0){keys[y]=a;keys[y+1]=bb;keys[y+2]=c;keys[y+3]=d;val[x]=V[i];lvl[x]=lv;if(LM){lmv[x]=LM[i];lvv[x]=LV[i];}break;}
-        if(keys[y]===a&&keys[y+1]===bb&&keys[y+2]===c&&keys[y+3]===d){if(lv>lvl[x]){val[x]=V[i];lvl[x]=lv;lmv[x]=LM?LM[i]:-1;lvv[x]=LV?LV[i]:0;}break;} // 重複は level の高いほう（同じなら先のほう）
-        if(++x===cap) x=0;}}}
-  return {cap,keys,val,lvl,lmv,lvv,sz:cap*20+64};}
-// 鍵（BK.K と同じ並び）で引く。見つからなければ -1
-function bucketFind(t,k0,k1,k2,k3){const cap=t.cap,keys=t.keys;let x=Math.floor(BK.hash(k0,k1,k2,k3)*cap/4294967296);
-  for(;;){const y=x*4;if(keys[y]===k0&&keys[y+1]===k1&&keys[y+2]===k2&&keys[y+3]===k3) return x;
-    if(keys[y]===0&&keys[y+1]===0&&keys[y+2]===0&&keys[y+3]===0) return -1;if(++x===cap) x=0;}}
-const bucketCached=(id,b)=>{const key=id+':'+b,v=bucketCache.get(key);if(v){bucketCache.delete(key);bucketCache.set(key,v);}return v||null;};
-function loadBucket(id,b){
-  const v=bucketCached(id,b);if(v) return Promise.resolve(v);
-  const key=id+':'+b;let p=bucketLoading.get(key);if(p) return p;const gen=bucketGen;
-  p=(async()=>{const db=await idb();
-    const runs=await BKZ.unAll(await new Promise((res,rej)=>{const q=db.transaction('bk').objectStore('bk').getAll(IDBKeyRange.bound([id,b,0],[id,b,1e9]));q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error);}));
-    const t=bucketTab(runs);BKST.loads++;
-    if(runs.length>1) bkCompactLater(id,b,t);
-    if(gen===bucketGen){bucketCache.set(key,t);bucketCache.bytes=(bucketCache.bytes||0)+t.sz;const mx=BKC_MAX();
-      while(bucketCache.size>1&&bucketCache.bytes>mx){const k0=bucketCache.keys().next().value;bucketCache.bytes-=bucketCache.get(k0).sz||0;bucketCache.delete(k0);}}
-    return t;})();
-  p.finally(()=>{if(bucketLoading.get(key)===p) bucketLoading.delete(key);}).catch(()=>{});
-  bucketLoading.set(key,p);return p;
-}
-const BKST={loads:0};
-// 取り込みのとき1つのバケツが何十個にも分かれて保存されている（大きいbookで約30個）。一度読んだバケツは1つにまとめて保存し直すと、次から速く読める
-const bkCQ=[];let bkCRun=false;
-function bkCompactLater(id,b,t){const it=bookList.find(x=>x.id===id);if(it&&it.cmp) return;if(bkCQ.length<64) bkCQ.push([id,b,t]);if(!bkCRun){bkCRun=true;setTimeout(bkCompactRun,1500);}}
-async function bkCompactRun(){
-  try{while(bkCQ.length){
-    if(bkBusy||bucketLoading.size){await new Promise(r=>setTimeout(r,800));continue;} // 読み出し中・取り込み中は待つ
-    const [id,b,t]=bkCQ.shift();const it=bookList.find(x=>x.id===id&&x.kind==='bucket');if(!it) continue;
-    let n=0;const K=t.keys,cap=t.cap;for(let x=0;x<cap;x++){const y=x*4;if(K[y]|K[y+1]|K[y+2]|K[y+3]) n++;}
-    const k=new Uint32Array(n*4),v=new Int8Array(n),l=new Int8Array(n),lm=new Int8Array(n),lv=new Int8Array(n);let i=0;
-    for(let x=0;x<cap;x++){const y=x*4;if(!(K[y]|K[y+1]|K[y+2]|K[y+3])) continue;k[i*4]=K[y];k[i*4+1]=K[y+1];k[i*4+2]=K[y+2];k[i*4+3]=K[y+3];v[i]=t.val[x];l[i]=t.lvl[x];lm[i]=t.lmv[x];lv[i]=t.lvv[x];i++;}
-    const rec=it.z&&BKZ.ok?await BKZ.pack(k,v,l,lm,lv):{k,v,l,lm,lv};
-    if(bkBusy||!bookList.includes(it)) continue;
-    const db=await idb();await new Promise(res=>{const tx=db.transaction('bk','readwrite');const st=tx.objectStore('bk');
-      st.delete(IDBKeyRange.bound([id,b,1],[id,b,1e9]));st.put(rec,[id,b,0]);tx.oncomplete=res;tx.onerror=tx.onabort=res;});
-    await new Promise(r=>setTimeout(r,50));}}
-  catch(e){console.error(e);}finally{bkCRun=false;}
-}
-// 1つのbookだけを引く（探索・比較用）
-async function bookAtOne(bk,b,me){const [pl,ph,ol,oh]=halves(b,me);BK.canon(pl,ph,ol,oh);const k0=BK.K[0],k1=BK.K[1],k2=BK.K[2],k3=BK.K[3];
-  if(bk.kind==='bucket'){let t;try{t=await loadBucket(bk.id,BK.hash(k0,k1,k2,k3)>>>20);}catch(e){return null;}const x=bucketFind(t,k0,k1,k2,k3);return x<0?null:{v:t.val[x],lvl:t.lvl[x]};}
-  const t=memTabs[bk.id];return t?BK.find(t,pl,ph,ol,oh):null;}
-const bkEntry=(t,x,s)=>{const lm=t.lmv[x];return {v:t.val[x],lvl:t.lvl[x],leafMove:lm>=0&&lm<64?BK.invSq(lm,s):-1,leafVal:t.lvv[x]};};
-async function bookAt(b,me,skip){
-  if(!bookList.length) return null;
-  const [pl,ph,ol,oh]=halves(b,me);
-  const s=BK.canon(pl,ph,ol,oh);const k0=BK.K[0],k1=BK.K[1],k2=BK.K[2],k3=BK.K[3];const bu=BK.hash(k0,k1,k2,k3)>>>20;
-  for(const bk of bookList){if(bk.id===skip) continue;
-    if(bk.kind==='bucket'){
-      let t;try{t=await loadBucket(bk.id,bu);}catch(e){continue;}
-      const x=bucketFind(t,k0,k1,k2,k3);if(x>=0) return bkEntry(t,x,s);
-    }else{const t=memTabs[bk.id];if(t){const e=BK.find(t,pl,ph,ol,oh);if(e) return e;}}
-  }
-  return null;
-}
 // たくさんの局面をまとめて引く（qs: [[k0,k1,k2,k3], ...] 正規化ずみの鍵）→ 値（なければ null）の配列。
-// 同じバケツの局面はまとめて1回で読み、読み出しは並行して行う
+// 20秒で数えきれなかった局面の続きを数えるときだけ使う。同じバケツの局面はまとめて1回で読む
 async function bookValsMany(qs,tok){
   const out=new Array(qs.length).fill(null),todo=new Uint8Array(qs.length).fill(1);let left=qs.length;
   for(let q=0;q<qs.length;q++){const [a,b,c,d]=qs[q],v=lcGet(a,b,c,d);if(v!==undefined){out[q]=v;todo[q]=0;left--;}}
@@ -3478,11 +3441,15 @@ async function bookValsMany(qs,tok){
       continue;}
     const groups=new Map();
     for(let q=0;q<qs.length;q++){if(!todo[q]) continue;const [a,b,c,d]=qs[q],bu=BK.hash(a,b,c,d)>>>20;let g=groups.get(bu);if(!g) groups.set(bu,g=[]);g.push(q);}
-    const look=(t,g)=>{for(const q of g){const [a,b,c,d]=qs[q];const x=bucketFind(t,a,b,c,d);if(x>=0){out[q]=t.val[x];todo[q]=0;left--;}}};
-    const need=[];for(const [bu,g] of groups){const t=bucketCached(bk.id,bu);if(t) look(t,g);else need.push([bu,g]);}
-    if(tok){tok.rdN=need.length;tok.rdI=0;}
-    let i=0;const worker=async()=>{while(i<need.length){if(tok&&tok.cancel) return;const [bu,g]=need[i++];let t;try{t=await loadBucket(bk.id,bu);}catch(e){continue;}look(t,g);if(tok){tok.rdI++;if(tok.onProg) tok.onProg();}}};
-    await Promise.all(Array.from({length:Math.min(4,need.length)},worker));if(tok) tok.rdN=0;
+    const look=runs=>{ // 1つのバケツの中の局面をまとめて探す（level の高いほう・同じなら先のほう。bookAt と同じ）
+      const g=runs._g,by=new Map();for(const q of g){const k0=qs[q][0];let a=by.get(k0);if(!a) by.set(k0,a=[]);a.push(q);}
+      const bl=new Map();
+      for(const r of runs){const k=r.k;for(let i=0;i<r.v.length;i++){const j=i*4,a=by.get(k[j]);if(!a) continue;
+        for(const q of a){const Q=qs[q];if(k[j+1]===Q[1]&&k[j+2]===Q[2]&&k[j+3]===Q[3]){const lv=r.l?r.l[i]:60;const pb=bl.get(q);if(pb===undefined||lv>pb){bl.set(q,lv);out[q]=r.v[i];}}}}}
+      for(const q of bl.keys()){if(todo[q]){todo[q]=0;left--;}}};
+    const need=[...groups];if(tok){tok.rdN=need.length;tok.rdI=0;}
+    let i=0;const worker=async()=>{while(i<need.length){if(tok&&tok.cancel) return;const [bu,g]=need[i++];let runs;try{runs=await loadBucket(bk.id,bu);}catch(e){continue;}runs._g=g;look(runs);delete runs._g;if(tok){tok.rdI++;if(tok.onProg) tok.onProg();}}};
+    await Promise.all(Array.from({length:Math.min(3,need.length)},worker));if(tok) tok.rdN=0;
     if(tok&&tok.cancel) return out;
   }
   for(const q of miss){const [a,b,c,d]=qs[q];lcSet(a,b,c,d,out[q]);}
@@ -3560,6 +3527,28 @@ function umiCond(me){const s=me===1?cfg.umiB:cfg.umiW;if(s==='best'||s===undefin
   if(b!==null&&w!==null&&b>-w) return null; // no common range: fall back to the best line
   return +s;}
 const umiSig=()=>bookVer+'/'+cfg.umiB+'/'+cfg.umiW;
+async function umi(b,me,dl,tok){
+  if(tok.cancel||performance.now()>dl) throw UMI_TIMEOUT;
+  if(!movesOf(b,me).length){if(!movesOf(b,-me).length) return [1,1];me=-me;}
+  BK.canon(...halves(b,me));const key=BK.K.join(',')+(me===1?'b':'w');
+  const c=umiMemo.get(key);if(c) return c;
+  let r=[1,1];
+  if(await bookAt(b,me)){
+    const ch=[];let best=-999;
+    for(const m of movesOf(b,me)){const nb=applyMove(b,m,me);let v=null;
+      if(movesOf(nb,-me).length){const ce=await bookAt(nb,-me);if(ce) v=-ce.v;}
+      else if(movesOf(nb,me).length){const ce=await bookAt(nb,me);if(ce) v=ce.v;}
+      if(v!==null){ch.push([nb,v]);if(v>best) best=v;}}
+    const L=umiCond(me);
+    if(ch.length&&L!==null&&!ch.some(([,v])=>v>=L)) ch.length=0;
+    if(ch.length){let mine=Infinity,opp=0;
+      for(const [nb,v] of ch){if(L===null?v!==best:v<L) continue;const cr=await umi(nb,-me,dl,tok);
+        mine=Math.min(mine,me===1?cr[0]:cr[1]);opp+=me===1?cr[1]:cr[0];}
+      r=me===1?[mine,opp]:[opp,mine];}
+  }
+  if(umiMemo.size>2e6) umiMemo.clear();
+  umiMemo.set(key,r);return r;
+}
 // 計算した値は端末にも残す（開き直しても、同じ局面ならすぐ出る）
 const UMI_LS='kn_umi';let umiSaved=null,umiSaveT=0;
 const umiDiskSig=()=>bookList.map(b=>b.id+':'+b.n).join('|')+'/'+(localStorage.getItem('kn_bkrev')||0)+'/'+cfg.umiB+'/'+cfg.umiW; // マイbookを直したら kn_bkrev が変わる
@@ -3630,20 +3619,25 @@ let umiTok=null;
 async function computeUmigame(n){
   if(umiMemoVer!==umiSig()){umiMemo=new Map();umiMemoVer=umiSig();}
   if(umiTok) umiTok.cancel=true;const tok={cancel:false,seen:0};umiTok=tok;
-  const ver=bookVer;n.umi={};n.umiVer=umiSig();n.umiRoot=null;n.umiTimeout=false;n.umiTok=tok;
+  const ver=bookVer;n.umi={};n.umiVer=umiSig();n.umiRoot=null;n.umiTimeout=false;n.umiTok=null;
+  // 端末に覚えている値を先に入れておく（開き直してもすぐ出る）
+  const D=umiDisk().d;const pre=(b,me)=>{if(!movesOf(b,me).length){if(!movesOf(b,-me).length) return null;me=-me;}const k=umiKeyOf(b,me);if(D[k]&&!umiMemo.has(k)) umiMemo.set(k,D[k]);return k;};
+  const keep=(b,me,r)=>{const k=pre(b,me);if(k&&r) umiKeep(k,r);};
+  const dl=performance.now()+20000;let slow=false;
   let lastR=0;tok.onProg=()=>{const t=performance.now();if(t-lastR>400&&n===node()){lastR=t;scheduleRender();}};
+  // いままでと同じやり方（20秒まで）。数えきれなかったら、そこから先だけ別のやり方で続きを数える
+  const one=async(b,me)=>{
+    if(!slow){try{return await umi(b,me,dl,tok);}catch(e){if(e!==UMI_TIMEOUT||tok.cancel) throw e;slow=true;n.umiTok=tok;scheduleRender();}}
+    const r=await umiMany([[b,me]],tok);if(!r||tok.cancel) throw UMI_TIMEOUT;return r[0];};
   try{
-    const key=umiKeyOf(n.b,n.me);
-    const [r]=await umiMany([[n.b,n.me]],tok);if(!r||tok.cancel){n.umiVer=-1;return;}
-    n.umiRoot=r;umiKeep(key,r);scheduleRender();
+    pre(n.b,n.me);
+    n.umiRoot=await one(n.b,n.me);keep(n.b,n.me,n.umiRoot);scheduleRender();
     const bk=n.bk||{};
     const ms=Object.keys(bk).map(Number).filter(m=>!bk[m].leaf).sort((a,b)=>bk[b].v-bk[a].v);
-    if(ms.length){const bs=ms.map(m=>applyMove(n.b,m,n.me));
-      const rs=await umiMany(bs.map(b=>[b,-n.me]),tok);if(!rs||tok.cancel||ver!==bookVer){if(tok.cancel) n.umiVer=-1;return;}
-      ms.forEach((m,i)=>{n.umi[m]=rs[i];let me=-n.me;if(!movesOf(bs[i],me).length) me=-me;if(movesOf(bs[i],me).length) umiKeep(umiKeyOf(bs[i],me),rs[i]);});scheduleRender();}
+    for(const m of ms){if(ver!==bookVer) return;const cb=applyMove(n.b,m,n.me);pre(cb,-n.me);n.umi[m]=await one(cb,-n.me);keep(cb,-n.me,n.umi[m]);scheduleRender();}
   }catch(e){if(e===UMI_TIMEOUT&&!tok.cancel){n.umiTimeout=true;scheduleRender();}else if(e!==UMI_TIMEOUT) console.error(e);
     if(tok.cancel) n.umiVer=-1;}
-  finally{if(n.umiTok===tok) n.umiTok=null;}
+  finally{if(n.umiTok===tok){n.umiTok=null;scheduleRender();}}
 }
 // 読みの途中経過で画面を描き直す回数を抑える（省電力では さらに少なく）
 let trT=0,tgT=0;
@@ -7137,7 +7131,7 @@ async function bkPut(id,data){try{await idbPut('book:'+id,data);delete memBooks[
 async function bkGet(id){if(memBooks[id]) return memBooks[id];try{return await idbGet('book:'+id);}catch(e){return null;}}
 async function bkDel(item){delete memBooks[item.id];delete memTabs[item.id];
   try{if(item.kind==='bucket'){await bkTrashAdd(item.id);await bkDeleteBucket(item.id,item.name);}else{const db=await idb();db.transaction('kv','readwrite').objectStore('kv').delete('book:'+item.id);}}catch(e){}
-  bucketReset();}
+  bucketCache.clear();bucketCache.bytes=0;LC.t=null;}
 async function saveBookList(){try{await idbPut('bookList',bookList);}catch(e){}}
 function setBkState(t){document.getElementById('bkState').textContent=t;}
 const bkBar=p=>document.getElementById('bkBar').style.width=Math.round(p*100)+'%';
@@ -7149,7 +7143,7 @@ async function rebuildBook(){
     try{memTabs[b.id]=await bw({type:'build',books:[d]});}catch(e){toast(b.name+': '+e.message,4000);}
   }
   for(const id in memTabs) if(!bookList.some(b=>b.id===id)) delete memTabs[id];
-  bucketReset();bookVer++;
+  bucketCache.clear();bucketCache.bytes=0;LC.t=null;bookVer++;
   if(bookList.length) setBkState('使用中');
   renderBookList();render();if(!ana.running) think();
 }
@@ -7297,7 +7291,7 @@ document.getElementById('bkPrep').onclick=async()=>{
         setBkState(`まとめ直し中 ${Math.floor(m.b/4096*100)}%${rest!==null?` · 残り約${rest>90?Math.ceil(rest/60)+'分':Math.ceil(rest)+'秒'}`:''}`);
         if(m.b-lastSave>=128){lastSave=m.b;saveBookList();}});
       it.cmp=1;delete it.cmpAt;await saveBookList();}
-    bkCQ.length=0;bucketReset();toast('🐢 準備ができました。うみがめ数が速く出るようになります',4000);
+    bucketCache.clear();bucketCache.bytes=0;LC.t=null;toast('🐢 準備ができました。うみがめ数が速く出るようになります',4000);
   }catch(e){await saveBookList();toast('まとめ直しが途中で止まりました。もう一度押すと続きからできます',5000);}
   finally{bkBusy=false;btn.disabled=false;wakeOff();prog.classList.add('hide');setBkState(bookList.length?'使用中':'bookなし');renderBookList();}
 };
@@ -8381,5 +8375,5 @@ if(!restored) newGame(); else settle();
 libInit();
 loadEval();
 </script>
-<style>.knupd{position:fixed;left:12px;right:12px;bottom:calc(var(--tbh,0px) + 16px + env(safe-area-inset-bottom));z-index:60;display:flex;align-items:center;gap:10px;padding:10px 12px 10px 16px;border-radius:16px;background:#24443a;color:#fff;font-size:14px;box-shadow:0 6px 24px rgba(0,0,0,.25)}.knupd span{flex:1}.knupd button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:7px 14px;background:#27a77c;color:#fff}.knupd i{font-style:normal;padding:4px 6px;opacity:.7}</style><script>(function(){const KN_BUILD="4a8b6b4f3848";let shown=false,busy=false;async function chk(){if(shown||busy||!navigator.onLine)return;busy=true;try{const r=await fetch("./?u="+Date.now(),{cache:"no-store"});if(r.ok){const t=await r.text();const m=/KN_BUILD="([0-9a-f]{12})"/.exec(t);if(m&&m[1]!==KN_BUILD)show();}}catch(e){}busy=false;}function show(){shown=true;const d=document.createElement("div");d.className="knupd";d.innerHTML="<span>✨ 新しいバージョンがあります</span><button>更新する</button><i>✕</i>";d.querySelector("button").onclick=()=>{location.replace("./?v="+Date.now());};d.querySelector("i").onclick=()=>d.remove();document.body.appendChild(d);}setTimeout(chk,8000);setInterval(chk,30*60*1000);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")setTimeout(chk,1500);});})();</script></body>
+<style>.knupd{position:fixed;left:12px;right:12px;bottom:calc(var(--tbh,0px) + 16px + env(safe-area-inset-bottom));z-index:60;display:flex;align-items:center;gap:10px;padding:10px 12px 10px 16px;border-radius:16px;background:#24443a;color:#fff;font-size:14px;box-shadow:0 6px 24px rgba(0,0,0,.25)}.knupd span{flex:1}.knupd button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:7px 14px;background:#27a77c;color:#fff}.knupd i{font-style:normal;padding:4px 6px;opacity:.7}</style><script>(function(){const KN_BUILD="d60b6f8e72bc";let shown=false,busy=false;async function chk(){if(shown||busy||!navigator.onLine)return;busy=true;try{const r=await fetch("./?u="+Date.now(),{cache:"no-store"});if(r.ok){const t=await r.text();const m=/KN_BUILD="([0-9a-f]{12})"/.exec(t);if(m&&m[1]!==KN_BUILD)show();}}catch(e){}busy=false;}function show(){shown=true;const d=document.createElement("div");d.className="knupd";d.innerHTML="<span>✨ 新しいバージョンがあります</span><button>更新する</button><i>✕</i>";d.querySelector("button").onclick=()=>{location.replace("./?v="+Date.now());};d.querySelector("i").onclick=()=>d.remove();document.body.appendChild(d);}setTimeout(chk,8000);setInterval(chk,30*60*1000);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")setTimeout(chk,1500);});})();</script></body>
 </html>
