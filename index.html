@@ -2992,11 +2992,18 @@ function bestRaw(n){ // best of the engine values; reliability = the least prove
     const qk=bd?(sl?5000+parseInt(sl):10000):qOf(n.depths[k],n.exact[k],sl,false);
     if(qk<q) q=qk;
     if(bd) continue;const v=n.vals[k];
-    if(!r||v>r.v) r={v,d:n.depths[k]||0};
+    if(!r||v>r.v) r={v,d:n.depths[k]||0,k:+k};
   }
   if(!r) return null;
+  // 中盤の深さ: 最善手に近い手（3石以内）だけで決める。ずっと悪い手が浅くても、この局面の値はほぼ変わらない
+  // （Sensei は悪い手をあまり読まないので、全部の手の一番浅い深さにすると、深く読んだ子の値が親に上がらなかった）
+  if(q<5000){let qn=Infinity;const E=emptiesOf(n.b);
+    for(const k in n.vals){const bd=n.bound&&n.bound[k];if(!bd&&n.vals[k]<r.v-300) continue;const sl=n.sel?n.sel[k]:null;
+      let qk=bd?(sl?5000+parseInt(sl):10000):qOf(n.depths[k],n.exact[k],sl,false);if(qk>=5000) qk=E;if(qk<qn) qn=qk;}
+    if(qn>q&&qn<Infinity) q=qn;}
   if(Object.keys(n.vals).length<movesOf(n.b,n.me).length){q=0;r.d=0;} // unevaluated moves: the position is not proven
   r.q=q;r.ex=q>=10000;r.sel=q>=5000&&q<10000?(q-5000)+'%':null;if(q<5000) r.d=Math.min(r.d,q);
+  r.n=Math.max(n.nodes||0,(n.mn&&n.mn[r.k])||0);r.pv=n.pv&&n.pv[r.k]?n.pv[r.k]:null;
   return r;
 }
 function setMoveVal(p,mv,c){ // c: {v,d,ex,sel,q}; true if p changed
@@ -3004,6 +3011,9 @@ function setMoveVal(p,mv,c){ // c: {v,d,ex,sel,q}; true if p changed
   if(c.q<qold||(c.q===qold&&p.vals[mv]===c.v)) return false;
   if(c.q===qold&&c.q<5000) return false; // same midgame depth: keep the position's own search
   p.vals[mv]=c.v;p.depths[mv]=c.d;p.exact[mv]=c.ex;(p.sel||(p.sel={}))[mv]=c.sel;(p.bound||(p.bound={}))[mv]=false;
+  // ⬆ 子から上がってきた値: この手の局面より浅い読みでは上書きしない（onEngineMsg・rsApply）
+  (p.pq||(p.pq={}))[mv]=c.q;if(c.n>0){(p.pn||(p.pn={}))[mv]=c.n;(p.mn||(p.mn={}))[mv]=Math.max(p.mn[mv]||0,c.n);}
+  if(c.pv&&p.pv) p.pv[mv]=[mv].concat(c.pv);
   return true;
 }
 function ecStore(n){const b=bestRaw(n);if(!b) return;const [key]=posKey(n.b,n.me);const e=EC.get(key);
@@ -3020,25 +3030,29 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 const RS={k:null,m:null,t:0};const rsKey=()=>'kn_rsnap:'+(cfg.eng==='sensei'?'sensei':cfg.klver==='1'?'kl':'kl'+KLV());
 function rsMap(){const k=rsKey();if(RS.k!==k){RS.k=k;RS.m=new Map();try{for(const [b,x] of JSON.parse(localStorage.getItem(k)||'[]')) RS.m.set(b,x);}catch(e){}}return RS.m;}
 function rsNote(n){if(!n||!n.vals||!Object.keys(n.vals).length||!(n.nodes>0)) return;const m=rsMap(),b=senBoardStr(n.b,n.me);
-  m.delete(b);m.set(b,{v:n.vals,d:n.depths,x:n.exact,p:n.pv,s:n.sel||{},o:n.bound||{},mn:n.mn||{},n:n.nodes,f:n.senFin||0});
+  m.delete(b);m.set(b,{v:n.vals,d:n.depths,x:n.exact,p:n.pv,s:n.sel||{},o:n.bound||{},mn:n.mn||{},pq:n.pq||{},pn:n.pn||{},n:n.nodes,f:n.senFin||0});
   while(m.size>150) m.delete(m.keys().next().value);if(!RS.t) RS.t=setTimeout(rsSave,4000);} // 読み続けている間も4秒ごとに保存
 function rsSave(){clearTimeout(RS.t);RS.t=0;if(!RS.m) return;try{localStorage.setItem(RS.k,JSON.stringify([...RS.m]));}catch(e){}}
 function rsApply(n){const x=rsMap().get(senBoardStr(n.b,n.me));if(!x||!(x.n>(Object.keys(n.vals||{}).length?(n.nodes||0):0))) return false;const cp=o=>JSON.parse(JSON.stringify(o||{}));
-  if(!n.sel) n.sel={};if(!n.bound) n.bound={};if(!n.mn) n.mn={};
-  for(const k in x.v){if(n.exact&&n.exact[k]&&!x.x[k]) continue;n.vals[k]=x.v[k];n.depths[k]=x.d[k];n.exact[k]=x.x[k];n.pv[k]=cp(x.p[k]);n.sel[k]=x.s[k]??null;n.bound[k]=!!x.o[k];n.mn[k]=Math.max(n.mn[k]||0,x.mn[k]||0);}
+  if(!n.sel) n.sel={};if(!n.bound) n.bound={};if(!n.mn) n.mn={};if(!n.pq) n.pq={};if(!n.pn) n.pn={};
+  for(const k in x.v){if(n.exact&&n.exact[k]&&!x.x[k]) continue;
+    const xq=x.pq&&x.pq[k]!=null?x.pq[k]:qOf(x.d[k],x.x[k],x.s[k],x.o[k]);if(n.pq[k]!=null&&n.vals[k]!==undefined&&xq<n.pq[k]) continue; // 子から上がってきた、より深い値を残す
+    if(x.pq&&x.pq[k]!=null){n.pq[k]=x.pq[k];if(x.pn&&x.pn[k]) n.pn[k]=x.pn[k];}else{delete n.pq[k];delete n.pn[k];}
+    n.vals[k]=x.v[k];n.depths[k]=x.d[k];n.exact[k]=x.x[k];n.pv[k]=cp(x.p[k]);n.sel[k]=x.s[k]??null;n.bound[k]=!!x.o[k];n.mn[k]=Math.max(n.mn[k]||0,x.mn[k]||0);}
   n.nodes=x.n;if(x.f) n.senFin=x.f;return true;}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden') rsSave();});addEventListener('pagehide',rsSave);
 // push the best value of hist[i] up the game line
 function propagateUp(i){
   let n=S.hist[i];ecStore(n);let b=bestRaw(n);if(!b) return;
-  let carry={v:b.v,d:b.d,ex:b.ex,sel:b.sel,q:b.q};
+  let carry={v:b.v,d:b.d,ex:b.ex,sel:b.sel,q:b.q,n:b.n,pv:b.pv};
   for(;i>0;i--){
     const ch=S.hist[i],p=S.hist[i-1];
-    if(ch.mv===-1){carry={...carry,v:-carry.v,d:carry.d};continue;} // p passes: its value is minus the child's
-    const c={v:-carry.v,d:carry.d+1,ex:carry.ex,sel:carry.sel,q:carry.q>=5000?carry.q:carry.q+1};
+    if(ch.mv===-1){carry={...carry,v:-carry.v,d:carry.d,pv:null};continue;} // p passes: its value is minus the child's
+    const c={v:-carry.v,d:carry.d+1,ex:carry.ex,sel:carry.sel,q:carry.q>=5000?carry.q:carry.q+1,n:carry.n,pv:carry.pv};
     if(!setMoveVal(p,ch.mv,c)) break;
+    rsNote(p); // 開き直したときも上がった値が残るように
     ecStore(p);const pb=bestRaw(p);if(!pb) break;
-    carry={v:pb.v,d:pb.d,ex:pb.ex,sel:pb.sel,q:pb.q};
+    carry={v:pb.v,d:pb.d,ex:pb.ex,sel:pb.sel,q:pb.q,n:pb.n,pv:pb.pv};
   }
 }
 // pull values for the moves of n from the shared cache (positions evaluated in any line)
@@ -3058,7 +3072,7 @@ const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='Mac
 const pool=[];let reqId=0,curGroup=null,evalReady=false,evalLoadedOnce=false;
 // いま待っている読み（curGroup）を「結果なし」で終わらせる / すべてのスレッドに中断を送る
 function dropGroup(){if(curGroup){const g=curGroup;curGroup=null;g.resolve(null);}}
-const clearVals=n=>{n.vals={};n.depths={};n.exact={};n.pv={};n.nodes=0;};
+const clearVals=n=>{n.vals={};n.depths={};n.exact={};n.pv={};n.nodes=0;n.pq={};n.pn={};};
 function abortPool(){for(const e of pool) e.w.postMessage({type:'abort'});}
 const maxThreads=Math.max(1,Math.min(8,navigator.hardwareConcurrency||4));
 function mkEngine(small){
@@ -3333,7 +3347,9 @@ function onEngineMsg(e,m){
     const nd=m.depths[k],ne=m.exact[k],od=n.depths[k]||0,oe=n.exact[k];
     // Sensei の読み直し: 前の読みに届くまでは前の（深い）値を出したままにする。手ごとに、その手の局面数が前回を超えたら新しい値に切りかえる
     const hold=m.raw&&!ne&&g.base>0&&n.vals[k]!==undefined&&(g.mn0[k]?(m.mnodes&&m.mnodes[k]||0)<g.mn0[k]:(m.nodes||0)<g.base);if(hold) held++;
-    if(!hold&&(ne||m.raw||(!oe&&nd>=od))){n.vals[k]=m.vals[k];n.depths[k]=nd;n.exact[k]=ne;n.pv[k]=m.pv[k];
+    // ⬆ 子から上がってきた値は、この局面の読みがそれより深くなるまで残す（Sensei は手ごとの局面数、ほかは深さで比べる）
+    const up=!ne&&n.pq&&n.pq[k]!=null&&n.vals[k]!==undefined&&(m.raw&&n.pn&&n.pn[k]?((m.mnodes&&m.mnodes[k])||0)<n.pn[k]:qOf(nd,ne,m.sel?m.sel[k]:null,m.bound&&m.bound[k])<n.pq[k]);
+    if(!hold&&!up&&(ne||m.raw||(!oe&&nd>=od))){n.vals[k]=m.vals[k];n.depths[k]=nd;n.exact[k]=ne;n.pv[k]=m.pv[k];if(n.pq) delete n.pq[k];if(n.pn) delete n.pn[k];
       (n.sel||(n.sel={}))[k]=m.sel?m.sel[k]:null;(n.bound||(n.bound={}))[k]=m.bound?!!m.bound[k]:false;}
     if(m.mnodes&&m.mnodes[k]!==undefined) (n.mn||(n.mn={}))[k]=Math.max((n.mn&&n.mn[k])||0,m.mnodes[k]);
   }
@@ -3767,7 +3783,7 @@ async function think(retry){const tq=++thinkSeq;
     else if((n.aiTry=(n.aiTry||0)+1)<=2) aiTimer=setTimeout(()=>{if(n===node()&&isAI(n.me)) think();},150); // 読み直し
     else aiTimer=setTimeout(()=>{if(n===node()&&isAI(n.me)) play(aiQuick(n));},100); // それでもだめなら簡易判断で必ず打つ
     return;}
-  pullFromCache(n);rsApply(n);
+  rsApply(n);pullFromCache(n); // 保存してあった読みを戻してから、子の深い値を上げる
   // Sensei の連続: 保存してあった読みがもう上限（設定）まで届いていれば、読み直さない
   if(senOn()&&cfg.lvMode==='inf'&&+cfg.senMax>0&&(n.nodes||0)>=+cfg.senMax&&movesOf(n.b,n.me).every(m=>n.vals[m]!==undefined)){n.prog=1;n.stage='sensei';render();return;}
   {const lp=lvParams(n);if(lp&&levelDone(n,lp)){n.prog=1;n.stage=n.stage||'cache';render();return;}}
@@ -8465,5 +8481,5 @@ if(!restored) newGame(); else settle();
 libInit();
 loadEval();
 </script>
-<style>.knupd{position:fixed;left:12px;right:12px;bottom:calc(var(--tbh,0px) + 16px + env(safe-area-inset-bottom));z-index:60;display:flex;align-items:center;gap:10px;padding:10px 12px 10px 16px;border-radius:16px;background:#24443a;color:#fff;font-size:14px;box-shadow:0 6px 24px rgba(0,0,0,.25)}.knupd span{flex:1}.knupd button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:7px 14px;background:#27a77c;color:#fff}.knupd i{font-style:normal;padding:4px 6px;opacity:.7}</style><script>(function(){const KN_BUILD="421da4cbdef2";let shown=false,busy=false;async function chk(){if(shown||busy||!navigator.onLine)return;busy=true;try{const r=await fetch("./?u="+Date.now(),{cache:"no-store"});if(r.ok){const t=await r.text();const m=/KN_BUILD="([0-9a-f]{12})"/.exec(t);if(m&&m[1]!==KN_BUILD)show();}}catch(e){}busy=false;}function show(){shown=true;const d=document.createElement("div");d.className="knupd";d.innerHTML="<span>✨ 新しいバージョンがあります</span><button>更新する</button><i>✕</i>";d.querySelector("button").onclick=()=>{location.replace("./?v="+Date.now());};d.querySelector("i").onclick=()=>d.remove();document.body.appendChild(d);}setTimeout(chk,8000);setInterval(chk,30*60*1000);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")setTimeout(chk,1500);});})();</script></body>
+<style>.knupd{position:fixed;left:12px;right:12px;bottom:calc(var(--tbh,0px) + 16px + env(safe-area-inset-bottom));z-index:60;display:flex;align-items:center;gap:10px;padding:10px 12px 10px 16px;border-radius:16px;background:#24443a;color:#fff;font-size:14px;box-shadow:0 6px 24px rgba(0,0,0,.25)}.knupd span{flex:1}.knupd button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:7px 14px;background:#27a77c;color:#fff}.knupd i{font-style:normal;padding:4px 6px;opacity:.7}</style><script>(function(){const KN_BUILD="5df3c251da5a";let shown=false,busy=false;async function chk(){if(shown||busy||!navigator.onLine)return;busy=true;try{const r=await fetch("./?u="+Date.now(),{cache:"no-store"});if(r.ok){const t=await r.text();const m=/KN_BUILD="([0-9a-f]{12})"/.exec(t);if(m&&m[1]!==KN_BUILD)show();}}catch(e){}busy=false;}function show(){shown=true;const d=document.createElement("div");d.className="knupd";d.innerHTML="<span>✨ 新しいバージョンがあります</span><button>更新する</button><i>✕</i>";d.querySelector("button").onclick=()=>{location.replace("./?v="+Date.now());};d.querySelector("i").onclick=()=>d.remove();document.body.appendChild(d);}setTimeout(chk,8000);setInterval(chk,30*60*1000);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")setTimeout(chk,1500);});})();</script></body>
 </html>
