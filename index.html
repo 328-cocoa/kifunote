@@ -221,13 +221,16 @@ html[data-th^=hw] .sfind{border-radius:var(--wob2);box-shadow:1.5px 2px 0 var(--
 .sfnone{color:var(--mu);font-size:13px;text-align:center;padding:16px 0}
 /* 🎯 手番の表示と、マス表示の切り替え */
 .bw{position:relative}
-.turnp{position:absolute;left:50%;bottom:-13px;transform:translateX(-50%);z-index:4;display:inline-flex;align-items:center;gap:6px;padding:3px 12px 3px 6px;border-radius:999px;background:var(--s1);font:700 12px var(--body,inherit);color:var(--tx);box-shadow:0 0 0 1.5px var(--ln),0 3px 8px -4px rgba(0,0,0,.35);white-space:nowrap;pointer-events:none;transition:opacity .2s}
+.turnp{position:absolute;left:50%;bottom:auto;top:calc(100% + 3px);transform:translateX(-50%);z-index:4;display:inline-flex;align-items:center;gap:6px;padding:3px 12px 3px 6px;border-radius:999px;background:var(--s1);font:700 12px var(--body,inherit);color:var(--tx);box-shadow:0 0 0 1.5px var(--ln),0 3px 8px -4px rgba(0,0,0,.35);white-space:nowrap;pointer-events:none;transition:opacity .2s}
 .turnp i{width:15px;height:15px;border-radius:50%;box-shadow:0 0 0 1.5px #1b1f1d;animation:tpp 1.8s ease-in-out infinite}
 .turnp i.B{background:radial-gradient(circle at 35% 30%,#5c625f,#0b0d0c 70%)}.turnp i.W{background:radial-gradient(circle at 35% 30%,#fff,#d9dcd6 85%)}
 @keyframes tpp{50%{transform:scale(.82)}}
 html[data-th^=hw] .turnp{border-radius:var(--wob2);box-shadow:0 0 0 1.5px var(--ink),1.5px 2px 0 var(--sh);font-family:var(--hand)}
 .turnp.off{opacity:0}
-.cvb{position:absolute;right:6px;bottom:-14px;z-index:4;height:28px;min-width:28px;padding:0 9px;border-radius:999px;background:var(--s1);color:var(--tx);font:700 11.5px var(--num);box-shadow:0 0 0 1.5px var(--ln),0 3px 8px -4px rgba(0,0,0,.35);display:inline-flex;align-items:center;gap:4px}
+/* 手番・.00・123 のまるは盤のすぐ下（盤にかぶらない）。そのぶん下をあける */
+#boardbox{margin-bottom:36px}
+@media (orientation:landscape) and (max-height:560px){#boardbox{margin-bottom:0}}
+.cvb{position:absolute;right:6px;bottom:auto;top:calc(100% + 3px);z-index:4;height:28px;min-width:28px;padding:0 9px;border-radius:999px;background:var(--s1);color:var(--tx);font:700 11.5px var(--num);box-shadow:0 0 0 1.5px var(--ln),0 3px 8px -4px rgba(0,0,0,.35);display:inline-flex;align-items:center;gap:4px}
 html[data-th^=hw] .cvb{border-radius:var(--wob2);box-shadow:0 0 0 1.5px var(--ink),1.5px 2px 0 var(--sh)}
 .cvb:active{transform:scale(.94)}
 html[data-cellv=val] #board .cell :is(.h2,.h3,.ub){display:none}
@@ -368,6 +371,10 @@ html[data-anim=off] .lvinfo .bar.inf i{animation:none;width:100%;opacity:.5}
 .bkc b{font:600 15px var(--num);color:var(--tx);margin:0 2px}
 .bkc .cx b{color:var(--ac)}
 .bkc .tag2{font-size:11px;color:var(--dim);margin-left:auto}
+/* 📖 完全・不完全を Lv・深さの段の下へ（cfg.bkPos=lv） */
+.bfoot>.bkc{flex:1 0 100%;margin:2px 0 0;padding-top:0;border-top:0!important}
+/* 手順チップ・定石名のオン/オフ（cfg.mvc / cfg.opn） */
+html[data-mvc=off] #mvChips{display:none!important}html[data-opn=off] #gop{display:none!important}
 .bico svg{width:15px;height:15px;color:#f2b84b;vertical-align:-3px}
 .lastc{margin-top:8px;padding-top:8px;border-top:1px solid var(--ln);display:grid;grid-template-columns:auto 1fr;gap:3px 10px;align-items:center;font-size:13px}
 .lastc .k2{font-size:11.5px;color:var(--dim)}
@@ -968,7 +975,7 @@ html[data-graph=off] #gDock,html[data-graph=off] .h2t:has(#gtt),html[data-graph=
 .gdock .h2t small{font-size:11px}
 .gdock .fig{height:clamp(84px,14svh,120px)}
 @media (orientation:portrait) and (max-width:899px){
-  body[data-view=an] #boardbox{width:min(100%,calc(100svh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 330px));margin:0 auto}
+  body[data-view=an] #boardbox{width:min(100%,calc(100svh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 330px));margin:0 auto 36px}
 }
 
 .sc-pv{background:var(--s2);border-radius:18px;padding:10px;margin:8px 0 12px;text-align:center;min-height:120px}.sc-pv img{width:100%;max-width:420px;border-radius:12px;box-shadow:0 4px 14px rgba(0,0,0,.15)}.sc-pv img:not([src]){display:none}
@@ -987,7 +994,7 @@ html[data-graph=off] #gDock,html[data-graph=off] .h2t:has(#gtt),html[data-graph=
   .ctlph{display:none}body[data-view=an] .ctlph.on{display:block}
   body[data-view=an]:not([data-nav=bottom]) main{padding-bottom:calc(var(--tbh,0px) + 24px)!important}
   body[data-view=an] .gdock{margin-top:6px}
-  body[data-view=an] #mvChips{margin-top:4px}body[data-view=an] .bfoot{margin-top:24px!important}
+  body[data-view=an] #mvChips{margin-top:4px}body[data-view=an] .bfoot{margin-top:8px!important}
 }
 .senstk{position:fixed;left:12px;right:12px;bottom:calc(var(--tbh,0px) + 16px + env(safe-area-inset-bottom));z-index:61;display:flex;align-items:center;gap:10px;padding:10px 12px 10px 16px;border-radius:16px;background:#5a3a24;color:#fff;font-size:14px;line-height:1.45;box-shadow:0 6px 24px rgba(0,0,0,.25)}.senstk span{flex:1}.senstk button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:7px 12px;background:#e08a3c;color:#fff;white-space:nowrap}.senstk i{font-style:normal;padding:4px 6px;opacity:.7}
 </style>
@@ -1201,6 +1208,9 @@ html[data-graph=off] #gDock,html[data-graph=off] .h2t:has(#gtt),html[data-graph=
     <div class="sect">表示</div>
     <div class="set"><label>合法手に評価値を表示</label><div class="seg" data-k="hints"><button class="jp" data-v="on">表示</button><button class="jp" data-v="off">隠す</button></div></div>
     <div class="set"><label>評価値グラフ<small>オフにすると、グラフのぶん下の情報が上に詰まります</small></label><div class="seg" data-k="graph"><button class="jp" data-v="on">表示</button><button class="jp" data-v="off">かくす</button></div></div>
+    <div class="set"><label>手順のスライドバー<small>盤の下に横に並ぶ「b3 17」「c7 18」などの手（横にスライドして選べる）</small></label><div class="seg" data-k="mvc"><button class="jp" data-v="on">表示</button><button class="jp" data-v="off">かくす</button></div></div>
+    <div class="set"><label>定石名<small>盤の下に出る定石の名前。「名前だけ」にすると勝率と局面数を出さず、名前だけを右に寄せて出します</small></label><div class="seg wrap" data-k="opn"><button class="jp" data-v="on">名前＋勝率</button><button class="jp" data-v="name">名前だけ</button><button class="jp" data-v="off">かくす</button></div></div>
+    <div class="set"><label>book の完全・不完全の場所<small>「完全 ○ 不完全 ○ Lv ○」の行を、評価値のカードの中か、盤の下の「Lv・深さ・進捗」の段のすぐ下に出します。「かくす」で出さなくなります</small></label><div class="seg wrap" data-k="bkPos"><button class="jp" data-v="panel">カードの中</button><button class="jp" data-v="lv">Lvの段の下</button><button class="jp" data-v="off">かくす</button></div></div>
     <div class="set"><label>評価値の表し方<small>マスや評価値の数字を、整数か小数で表示します</small></label><div class="seg" data-k="evDec"><button class="jp" data-v="0">整数</button><button class="jp" data-v="1">小数1けた</button><button class="jp" data-v="2">小数2けた</button></div></div>
     <div class="set"><label>◀ ▶ のバーの動き<small>手を進める・戻すバーを、スクロールしたときどうするか（縦向きのスマホ）</small></label><div class="seg wrap" data-k="navPin"><button class="jp" data-v="top">上にくっつく</button><button class="jp" data-v="bottom">画面の下に固定</button><button class="jp" data-v="off">動かない</button></div></div>
     <div class="set"><label>評価値を出す手</label><div class="seg" data-k="topn"><button class="jp" data-v="0">すべて</button><button class="jp" data-v="3">上位3手</button><button class="jp" data-v="1">最善のみ</button></div></div>
@@ -2839,7 +2849,7 @@ const count=b=>{let x=0,o=0;for(const v of b){if(v===1)x++;else if(v===-1)o++;}r
 // ================= config / state =================
 // HTML に入れる文字を安全にする（共通）
 function escH(x){return String(x||'').replace(/[<&>"]/g,c=>'&#'+c.charCodeAt(0)+';');}
-const cfg={cfgv:6,eng:'kl',senMax:'1e8',navPin:'top',evDec:'2',evc:'std',evw:'500',pal:'mint',bookDeep:'on',prswap:'off',lvOp:'same',lvMid:'same',lvEnd:'same',pclockAI:'off',conf:'on',anim:'normal',coords:'on',klver:'2',sound:'off',vib:'off',speak:'off',fz:'1',openv:'off',reply:'off',thermo:'off',opwarn:'on',pchar:'normal',teach:'off',begin:'off',promo:'off',pclock:'0',parity:'off',bskin:'def',sskin:'def',lvNum:'21',mode:'play',black:'human',white:'ai',level:'max',aiTime:'1000',hintTime:'inf',exact:'24',anaTime:'1000',hints:'on',detail:'on',round:'2',flip:'off',bookUse:'on',bookAI:'on',bookDepth:'39',umigame:'on',bookFmt:'dat',bkExact:'24',umiB:'best',umiW:'best',stage:'on',exactAll:'all',lvMode:'21',threads:'auto',prune:'2',halfGap:'4',myTime:'auto',lrnD:'30',lrnE1:'2',lrnEs:'4',topn:'0',stab:'off',bmode:'ev',pcolor:'1',pstart:'init',pguard:'3',phide:'on',gmode:'ev',prk:'mis',prth:'4',pre:'12',prmid:'28',propen:'40',prpre:'20',prbal:'on',prrs:'all',prrg:'4',pthm:'pass',me:'',prsrc:'me',premis:'on',theme:'hwl',pauto:'on',phand:'0',popen:'',evalSrc:'kl',eco:'off',idleStop:'90000',bestRing:'on',pstyle:'normal',popp:''};
+const cfg={cfgv:6,bkPos:'panel',mvc:'on',opn:'on',eng:'kl',senMax:'1e8',navPin:'top',evDec:'2',evc:'std',evw:'500',pal:'mint',bookDeep:'on',prswap:'off',lvOp:'same',lvMid:'same',lvEnd:'same',pclockAI:'off',conf:'on',anim:'normal',coords:'on',klver:'2',sound:'off',vib:'off',speak:'off',fz:'1',openv:'off',reply:'off',thermo:'off',opwarn:'on',pchar:'normal',teach:'off',begin:'off',promo:'off',pclock:'0',parity:'off',bskin:'def',sskin:'def',lvNum:'21',mode:'play',black:'human',white:'ai',level:'max',aiTime:'1000',hintTime:'inf',exact:'24',anaTime:'1000',hints:'on',detail:'on',round:'2',flip:'off',bookUse:'on',bookAI:'on',bookDepth:'39',umigame:'on',bookFmt:'dat',bkExact:'24',umiB:'best',umiW:'best',stage:'on',exactAll:'all',lvMode:'21',threads:'auto',prune:'2',halfGap:'4',myTime:'auto',lrnD:'30',lrnE1:'2',lrnEs:'4',topn:'0',stab:'off',bmode:'ev',pcolor:'1',pstart:'init',pguard:'3',phide:'on',gmode:'ev',prk:'mis',prth:'4',pre:'12',prmid:'28',propen:'40',prpre:'20',prbal:'on',prrs:'all',prrg:'4',pthm:'pass',me:'',prsrc:'me',premis:'on',theme:'hwl',pauto:'on',phand:'0',popen:'',evalSrc:'kl',eco:'off',idleStop:'90000',bestRing:'on',pstyle:'normal',popp:''};
 try{Object.assign(cfg,JSON.parse(localStorage.getItem('oa_cfg')||'{}'));}catch(e){}
 cfg.mode='study'; // v3: always open in analysis (AI対局 is started from its sheet)
 if((cfg.cfgv||1)<2){cfg.hintTime='inf';cfg.exact='24';cfg.cfgv=2;}
@@ -3528,12 +3538,25 @@ async function lineMany(b0,me0,X,tok){
     if((id&16383)===0&&performance.now()-lastY>30){await new Promise(r=>setTimeout(r,0));lastY=performance.now();if(tok.cancel) return null;}}
   return [C[0],I[0]];
 }
+// 数え終わった完全・不完全は端末にも残す（開き直しても、同じ局面ならすぐ出る）。bookの中身や順番が変わったら使わない
+const BC_LS='kn_bc';let bcSaved=null,bcSaveT=0;
+const bcDiskSig=()=>bookList.map(b=>b.id+':'+b.n).join('|')+'/'+(localStorage.getItem('kn_bkrev')||0);
+function bcDisk(){const sg=bcDiskSig();if(bcSaved&&bcSaved.sig===sg) return bcSaved;
+  let o=null;try{o=JSON.parse(localStorage.getItem(BC_LS)||'null');}catch(e){}
+  bcSaved=o&&o.sig===sg&&o.d?o:{sig:sg,d:{}};return bcSaved;}
+function bcKeyOf(b,me,X){if(!movesOf(b,me).length){if(!movesOf(b,-me).length) return null;me=-me;}BK.canon(...halves(b,me));return X+'/'+BK.K.join(',');}
+function bcKeep(key,r){if(!key) return;const D=bcDisk().d;delete D[key];D[key]=r;
+  if(!bcSaveT) bcSaveT=setTimeout(()=>{bcSaveT=0;const o=bcDisk(),ks=Object.keys(o.d);if(ks.length>3000) for(const k of ks.slice(0,ks.length-3000)) delete o.d[k];
+    try{localStorage.setItem(BC_LS,JSON.stringify(o));}catch(e){}},1500);}
 async function bookCount(n){
   if(bcTok) bcTok.cancel=true;const tok={cancel:false,seen:0};bcTok=tok;
   const X=+cfg.bkExact,ver=bookVer,sig=ver+'/'+X;
   if(lineMemoSig!==sig){lineMemo=new Map();lineMemoSig=sig;}
   const st=n.bc={ver,X,c:0,i:0,lv:null,done:false,trunc:false,slow:false,tok};
+  const dk=bcKeyOf(n.b,n.me,X),hit=dk&&bcDisk().d[dk];
+  if(hit){st.c=hit[0];st.i=hit[1];st.done=true;} // 前に数えた結果をすぐ出す（Lv だけ引く）
   const e=await bookAt(n.b,n.me);if(e) st.lv=e.lvl;
+  if(hit){if(!tok.cancel) scheduleRender();return;}
   try{const r=await lineCount(n.b,n.me,X,tok,performance.now()+25000,0);if(r){st.c=r[0];st.i=r[1];}st.done=true;}
   catch(err){
     if(err===LINE_TO&&!tok.cancel){ // いままでのやり方で25秒たっても数えきれなかったときだけ、続きを別のやり方で数える
@@ -3542,13 +3565,14 @@ async function bookCount(n){
       catch(e2){if(e2===LINE_TO) st.trunc=true;else console.error(e2);}
       st.slow=false;
     }else if(err===LINE_TO) st.trunc=true;else if(err!==UMI_TIMEOUT) console.error(err);}
+  if(st.done&&!tok.cancel&&ver===bookVer) bcKeep(dk,[st.c,st.i]);
   if(!tok.cancel) scheduleRender();
 }
 const jpNum=x=>x>=1e8?(x/1e8).toFixed(x>=1e10?0:1).replace(/\.0$/,'')+'億':x>=1e4?Math.round(x/1e4).toLocaleString()+'万':String(Math.round(x));
 const bigFmt=x=>x>=1e12?x.toExponential(2).replace('e+','e'):Math.round(x).toLocaleString();
 function renderBookCount(n,editing){
   const el=document.getElementById('bkCount');
-  const show=!editing&&cfg.bookUse==='on'&&bookList.length&&n.bkVer===bookVer&&n.bkRoot;
+  const show=!editing&&cfg.bkPos!=='off'&&cfg.bookUse==='on'&&bookList.length&&n.bkVer===bookVer&&n.bkRoot;
   el.classList.toggle('hide',!show);if(!show) return;
   if(!n.bc||n.bc.ver!==bookVer||n.bc.X!==+cfg.bkExact||(!n.bc.done&&!n.bc.trunc&&n.bc.tok.cancel)) bookCount(n);
   const st=n.bc;
@@ -4160,7 +4184,7 @@ function renderNav(n,editing){
   {const t=editing?'盤面編集':gameTitle(),m=!editing&&/^(.+?) vs (.+)$/.exec(t),esc=x=>x.replace(/[<&>"]/g,c=>'&#'+c.charCodeAt(0)+';');
    const h=m?`<span class="pl"><i class="k b"></i>${esc(m[1])}</span><span class="vs">vs</span><span class="pl"><i class="k w"></i>${esc(m[2])}</span>`:esc(t);
    const g=$id('gtitle');if(g._h!==h){g.innerHTML=h;g._h=h;}}
-  {const e=editing?null:(openingEnt(S.cur)||openingEnt(S.hist.length-1));const h=e?`${e[1].replace(/[<&]/g,'')}${opStat(e)}`:'';const g=$id('gop');if(g._h!==h){g.innerHTML=h;g._h=h;}}
+  {const e=editing?null:(openingEnt(S.cur)||openingEnt(S.hist.length-1));const h=e?`${e[1].replace(/[<&]/g,'')}${cfg.opn==='name'?'':opStat(e)}`:'';const g=$id('gop');if(g._h!==h){g.innerHTML=h;g._h=h;}}
   renderOpTree();
   $id('mvn').textContent=tot+'手';$id('mainb').classList.toggle('hide',!S.main);
   // the move that led to this position
@@ -4588,7 +4612,7 @@ document.querySelectorAll('.seg[data-k]').forEach(seg=>{
     if(k==='eco'){applyEco();evalReady=false;setThreads();return;}
     if(k==='idleStop') return;
     if(k==='pstyle'){aiStyleUI();return;}
-    if(k==='navPin'){applyNav();return;}if(k==='fz'){applyFz();return;}if(k==='anim'||k==='coords'){applyAnim();return;}if(k==='graph'){applyAnim();try{lsPlace();}catch(_){}try{drawGraph();}catch(_){}return;}if(k==='evDec'){applyAnim();render();try{drawGraph();}catch(_){}if(typeof PR!=='undefined'&&PR.q) try{prDraw();}catch(_){}return;}
+    if(k==='navPin'){applyNav();return;}if(k==='fz'){applyFz();return;}if(k==='anim'||k==='coords'){applyAnim();return;}if(k==='graph'){applyAnim();try{lsPlace();}catch(_){}try{drawGraph();}catch(_){}return;}if(k==='mvc'||k==='opn'||k==='bkPos'){applyAnim();render();return;}if(k==='evDec'){applyAnim();render();try{drawGraph();}catch(_){}if(typeof PR!=='undefined'&&PR.q) try{prDraw();}catch(_){}return;}
     if(k==='klver'){(async()=>{let x=await idbGet(klKey()).catch(()=>null);if(!(x&&x.w&&x.w.length===KL_LEN)){try{x=await klLoadBundled();}catch(e){x=null;}}if(x){klW=x;klSend();if(cfg.evalSrc==='kl') evalSwitched();toast(cfg.klver==='1'?'もとの版の評価関数にしました':'🧠 学習版の評価関数にしました',3000);}klStatus();})();return;}if(k==='sound'&&cfg.sound==='on'){snd('ok');return;}if(k==='vib'&&cfg.vib==='on'){buzz(30);return;}if(k==='speak'&&cfg.speak==='on'){sayMove(37);return;}
     if(k==='promo'){if(cfg.promo==='on'){const P=prLoad('oa_promo',{lv:'k10',lose:0});cfg.level=P.lv;saveCfg();if(typeof syncLevelUI==='function') syncLevelUI();toast(`🥋 昇段モード: いまのAIは${LVNAME[P.lv]}`,3000);}return;}
     if(k==='pclock') return;
@@ -4775,6 +4799,9 @@ function openQuick(){const seg=(k,opts,cur)=>`<div class="seg" data-q="${k}">${o
     <div class="qr"><span>🔢 評価値</span>${seg('evDec',[['0','整数'],['1','小数1'],['2','小数2']],String(evD()))}</div>
     <div class="qr"><span>🔢 マスの表示</span>${seg('cellm',[['all','ぜんぶ'],['val','評価値だけ'],['off','かくす']],cellm)}</div>
     <div class="qr"><span>🌡️ ヒートマップ</span>${seg('heat',[['on','オン'],['off','オフ']],cfg.heat==='on'?'on':'off')}</div>
+    <div class="qr"><span>👣 手順のスライドバー</span>${seg('mvc',[['on','表示'],['off','かくす']],cfg.mvc==='off'?'off':'on')}</div>
+    <div class="qr"><span>🏷️ 定石名</span>${seg('opn',[['on','名前＋勝率'],['name','名前だけ'],['off','かくす']],cfg.opn==='off'||cfg.opn==='name'?cfg.opn:'on')}</div>
+    <div class="qr"><span>📖 book の完全・不完全</span>${seg('bkPos',[['panel','カードの中'],['lv','Lvの段の下'],['off','かくす']],cfg.bkPos==='lv'||cfg.bkPos==='off'?cfg.bkPos:'panel')}</div>
     <div class="qr"><span>⭐ 最善手の外枠</span>${seg('bestRing',[['on','オン'],['off','オフ']],cfg.bestRing==='off'?'off':'on')}</div>
     <div class="qr"><span>🌡️ 練習（答えたあと）</span>${seg('prHeat',[['on','オン'],['off','オフ']],cfg.prHeat==='off'?'off':'on')}</div>
     <div class="qr"><span>🔁 盤の向き</span>${seg('flip',[['off','黒が手前'],['on','白が手前']],cfg.flip==='on'?'on':'off')}</div>
@@ -5274,7 +5301,10 @@ let HAP=null;function buzz(p){try{if(navigator.vibrate){navigator.vibrate(p);ret
 const SAY_L={a:'エー',b:'ビー',c:'シー',d:'ディー',e:'イー',f:'エフ',g:'ジー',h:'エイチ'},SAY_N=['','いち','に','さん','よん','ご','ろく','なな','はち'];
 function sayMove(sq){try{if(!window.speechSynthesis) return;const s=sqName(sq);const u=new SpeechSynthesisUtterance(SAY_L[s[0]]+' '+SAY_N[+s[1]]);u.lang='ja-JP';u.rate=1.1;speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){}}
 function applyNav(){document.body.dataset.nav=cfg.navPin||'top';try{dispatchEvent(new Event('scroll'));}catch(_){}}
-function applyAnim(){const R=document.documentElement;R.dataset.anim=cfg.anim||'normal';R.dataset.coords=cfg.coords||'on';R.dataset.cellv=cfg.cellv||'all';R.dataset.evdec=String(evD());R.dataset.graph=cfg.graph==='off'?'off':'on';}setTimeout(applyAnim,0);
+function applyAnim(){const R=document.documentElement;R.dataset.anim=cfg.anim||'normal';R.dataset.coords=cfg.coords||'on';R.dataset.cellv=cfg.cellv||'all';R.dataset.evdec=String(evD());R.dataset.graph=cfg.graph==='off'?'off':'on';R.dataset.mvc=cfg.mvc==='off'?'off':'on';R.dataset.opn=cfg.opn==='off'?'off':'on';try{const g=$id('gop');if(g) g._h=null;}catch(e){}try{placeBk();}catch(e){}}setTimeout(applyAnim,0);
+// 📖 完全・不完全の置き場所: パネルの中（いつもの）か、Lv・深さ・進捗の段のすぐ下
+function placeBk(){const el=$id('bkCount'),li=$id('lvInfo'),lc=$id('lastCard');if(!el||!li||!lc) return;
+  if(cfg.bkPos==='lv'){if(el.previousElementSibling!==li) li.after(el);}else if(el.nextElementSibling!==lc) lc.before(el);}
 function applyFz(){try{document.body.style.zoom=cfg.fz&&cfg.fz!=='1'?cfg.fz:'';}catch(e){}}
 try{applyNav();}catch(_){}
 setTimeout(applyFz,0);
@@ -8435,5 +8465,5 @@ if(!restored) newGame(); else settle();
 libInit();
 loadEval();
 </script>
-<style>.knupd{position:fixed;left:12px;right:12px;bottom:calc(var(--tbh,0px) + 16px + env(safe-area-inset-bottom));z-index:60;display:flex;align-items:center;gap:10px;padding:10px 12px 10px 16px;border-radius:16px;background:#24443a;color:#fff;font-size:14px;box-shadow:0 6px 24px rgba(0,0,0,.25)}.knupd span{flex:1}.knupd button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:7px 14px;background:#27a77c;color:#fff}.knupd i{font-style:normal;padding:4px 6px;opacity:.7}</style><script>(function(){const KN_BUILD="f773fce66125";let shown=false,busy=false;async function chk(){if(shown||busy||!navigator.onLine)return;busy=true;try{const r=await fetch("./?u="+Date.now(),{cache:"no-store"});if(r.ok){const t=await r.text();const m=/KN_BUILD="([0-9a-f]{12})"/.exec(t);if(m&&m[1]!==KN_BUILD)show();}}catch(e){}busy=false;}function show(){shown=true;const d=document.createElement("div");d.className="knupd";d.innerHTML="<span>✨ 新しいバージョンがあります</span><button>更新する</button><i>✕</i>";d.querySelector("button").onclick=()=>{location.replace("./?v="+Date.now());};d.querySelector("i").onclick=()=>d.remove();document.body.appendChild(d);}setTimeout(chk,8000);setInterval(chk,30*60*1000);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")setTimeout(chk,1500);});})();</script></body>
+<style>.knupd{position:fixed;left:12px;right:12px;bottom:calc(var(--tbh,0px) + 16px + env(safe-area-inset-bottom));z-index:60;display:flex;align-items:center;gap:10px;padding:10px 12px 10px 16px;border-radius:16px;background:#24443a;color:#fff;font-size:14px;box-shadow:0 6px 24px rgba(0,0,0,.25)}.knupd span{flex:1}.knupd button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:7px 14px;background:#27a77c;color:#fff}.knupd i{font-style:normal;padding:4px 6px;opacity:.7}</style><script>(function(){const KN_BUILD="8bf544dd8512";let shown=false,busy=false;async function chk(){if(shown||busy||!navigator.onLine)return;busy=true;try{const r=await fetch("./?u="+Date.now(),{cache:"no-store"});if(r.ok){const t=await r.text();const m=/KN_BUILD="([0-9a-f]{12})"/.exec(t);if(m&&m[1]!==KN_BUILD)show();}}catch(e){}busy=false;}function show(){shown=true;const d=document.createElement("div");d.className="knupd";d.innerHTML="<span>✨ 新しいバージョンがあります</span><button>更新する</button><i>✕</i>";d.querySelector("button").onclick=()=>{location.replace("./?v="+Date.now());};d.querySelector("i").onclick=()=>d.remove();document.body.appendChild(d);}setTimeout(chk,8000);setInterval(chk,30*60*1000);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")setTimeout(chk,1500);});})();</script></body>
 </html>
