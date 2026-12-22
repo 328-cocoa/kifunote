@@ -1028,6 +1028,120 @@ html[data-graph=off] #gDock,html[data-graph=off] .h2t:has(#gtt),html[data-graph=
 }
 .senstk{position:fixed;left:12px;right:12px;bottom:calc(var(--tbh,0px) + 16px + env(safe-area-inset-bottom));z-index:61;display:flex;align-items:center;gap:10px;padding:10px 12px 10px 16px;border-radius:16px;background:#5a3a24;color:#fff;font-size:14px;line-height:1.45;box-shadow:0 6px 24px rgba(0,0,0,.25)}.senstk span{flex:1}.senstk button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:7px 12px;background:#e08a3c;color:#fff;white-space:nowrap}.senstk i{font-style:normal;padding:4px 6px;opacity:.7}
 </style>
+<style id="polish">
+/* ===== 見た目の仕上げ（2026-12-22）: 面の明るさで重なりを見せ、線はへらす。色と質感はここで上書きする ===== */
+html[data-th=hwl]:is([data-pal=mint],:not([data-pal])){--bg:#e4f2ea;--s1:#fcfefc;--s2:#e8f4ed;--s3:#d3e8dc;--ln:#cbe2d6;--ln2:#a3c8b5;--dim:#628071;--mu:#476b5b;--ac:#1f9a71;--ac2:#157a58;--acbg:rgba(31,154,113,.13);--hl:rgba(104,214,166,.5);--sh:rgba(30,80,60,.12)}
+html[data-th=hwl]{--key:var(--s1);--edge:color-mix(in srgb,var(--ln2) 78%,var(--s1));--rim:var(--ln2);--lift:0 14px 26px -20px rgba(20,70,50,.55)}
+html[data-th=hw]{--key:var(--s2);--edge:color-mix(in srgb,#000 26%,var(--s2));--rim:color-mix(in srgb,var(--ln2) 55%,transparent);--lift:0 14px 26px -18px rgba(0,0,0,.6)}
+html[data-th=hw]:is([data-pal=mint],:not([data-pal])){--hl:rgba(94,214,164,.36);--ac:#2fb588;--ac2:#1f8a66;--onac:#06281c}
+html[data-th^=hw] body{line-break:strict;text-wrap-style:pretty}
+html[data-th^=hw] :is(h1,h2,h3,h4,.btn,.qb){text-wrap-style:balance}
+html[data-th^=hw] input:is([type=checkbox],[type=radio],[type=range]){accent-color:var(--ac)}
+html[data-th^=hw] input:is([type=checkbox],[type=radio]){width:20px;height:20px;flex:none;vertical-align:-4px}
+
+/* カード: ぎざぎざの線をやめて、白い紙がそっと浮く形に */
+html[data-th^=hw] :is(.pn,.edt,#bkResume)::after{filter:none;border:1.5px solid var(--rim);opacity:.75}
+html[data-th^=hw] :is(.pn,.edt){box-shadow:0 2px 0 var(--edge),var(--lift)}
+html[data-th^=hw] .side{gap:14px}
+
+/* ボタン: 下のふちに厚みがある、押せる形 */
+html[data-th^=hw] :is(.btn,.ib,.qb,.psr,.swb,.dq,.chip,.otr,.pmi,.riv){background:var(--key);border:0;box-shadow:inset 0 0 0 1.5px var(--rim),0 2.5px 0 var(--edge)}
+html[data-th^=hw] :is(.btn,.ib)::after{display:none}
+html[data-th^=hw] :is(.btn,.ib,.qb,.psr,.swb,.dq,.chip,.otr):active{transform:translateY(2.5px);box-shadow:inset 0 0 0 1.5px var(--rim),0 0 0 var(--edge)}
+html[data-th^=hw] .btn{padding-inline:10px;font-weight:600}
+html[data-th^=hw] :is(.btn.pri,.chip.pri,.swb.cur){background:var(--ac);color:var(--onac);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.28),0 3px 0 var(--ac2)}
+html[data-th^=hw] :is(.btn.pri,.chip.pri,.swb.cur):active{box-shadow:inset 0 1.5px 0 rgba(255,255,255,.2),0 0 0 var(--ac2)}
+html[data-th^=hw] .btn.run{background:var(--acbg);color:var(--ac)}
+html[data-th^=hw] .pmi.on{outline:0;background:var(--acbg);box-shadow:inset 0 0 0 2px var(--ac),0 2.5px 0 color-mix(in srgb,var(--ac) 45%,var(--edge))}
+html[data-th^=hw] .row{gap:10px}
+html[data-th^=hw] .row+.hint{margin-top:12px}
+
+html[data-th^=hw] .row>.btn{flex:1 0 0;min-width:fit-content;max-width:100%}
+html[data-th^=hw] :is(.tiles,.mgrid,.qbar){gap:8px}
+html[data-th^=hw] .qbar .qb span{font-size:11px;font-weight:600}
+html[data-th^=hw] .top .ib{border-radius:50%;width:42px;height:42px}
+html[data-th^=hw] .top :is(.hqs,.hset){margin-left:0}
+
+/* 切りかえ: みぞの中を白い札が動く */
+html[data-th^=hw] .seg{background:color-mix(in srgb,var(--s3) 72%,var(--s2));border-radius:14px;box-shadow:inset 0 1.5px 3px var(--sh)}
+html[data-th^=hw] .seg::after{display:none}
+html[data-th^=hw] .seg button{border-radius:11px;color:var(--mu)}
+html[data-th^=hw] .seg button:is(.on,[aria-pressed=true]){background:var(--key);color:var(--ac2);box-shadow:0 1.5px 3px rgba(20,60,45,.28)}
+html[data-th=hw] .seg button:is(.on,[aria-pressed=true]){background:var(--ac);color:var(--onac)}
+html[data-th^=hw] .set>.seg button{flex:1 0 auto;padding-inline:11px}
+
+/* 見出し: 緑のマーカーにそろえる */
+html[data-th^=hw] .sb h2{max-width:calc(100% - 60px);padding:0;margin:2px 0 14px;line-height:1.5;text-decoration:none;background:none;text-wrap-style:balance}
+/* 見出しのマーカー: 文字のある所だけ、行ごとに引く（.mk は markHeads() が付ける）。両はしは、ペン先のななめ */
+html[data-th^=hw] .mk{--mk:linear-gradient(108deg,transparent .13em,var(--hl) .17em calc(100% - .17em),transparent calc(100% - .13em));padding:0 .3em;margin-left:-.12em;-webkit-box-decoration-break:clone;box-decoration-break:clone;background:var(--mk) no-repeat 0 82%/100% .5em}
+html[data-th^=hw] :is(h1,h2,.sect):has(>.mk){background:none}
+html[data-th^=hw] .sect:has(>.mk){padding:0;line-height:1.55}
+html[data-th^=hw] .lh h1:has(>.mk){padding:0}
+.mk:has(wbr){word-break:keep-all;overflow-wrap:anywhere}
+html[data-th^=hw] .sect{font-size:14px;letter-spacing:.03em;margin:22px 0 4px}
+html[data-th^=hw] .sect.first{margin-top:6px}
+html[data-th^=hw] .lh{margin:6px 0 14px}
+html[data-th^=hw] .bfoot .op{background:var(--acbg)}
+
+
+/* 入力らん: 点線をやめて、選ぶ所には矢印 */
+html[data-th^=hw] :is(.lsel,.linp,textarea,.f input,.f select,.kifu,.mylog,.oppq){border:1.5px solid var(--ln2);background-color:var(--s1)}
+html[data-th^=hw] :is(.daily,.bksize){border:0}
+html[data-th^=hw] :is(select.lsel,.f select){-webkit-appearance:none;appearance:none;padding:9px 26px 9px 10px;max-width:100%;letter-spacing:-.02em;text-overflow:ellipsis;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23628071' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 9px center;background-size:12px}
+
+/* 盤と石 */
+html[data-th^=hw]:is([data-bs=def],:not([data-bs])){--felt:#3f8c68;--grid:rgba(8,46,30,.46)}
+html[data-th^=hw]:is([data-bs=def],:not([data-bs])) :is(#board,.pboard){background:radial-gradient(120% 95% at 18% 0%,#56a57f,#3f8c68 58%,#37805e)}
+html[data-th^=hw] :is(#board,.pboard){box-shadow:0 0 0 1.5px rgba(255,255,255,.22),0 0 0 4.5px #23493a,0 7px 0 1px #17342a,0 20px 26px -14px rgba(15,50,35,.55)}
+html[data-th^=hw] .mb{border-radius:9px;box-shadow:0 0 0 2px #23493a}
+html[data-th^=hw] :is(.cl,.rl){font-size:12px}
+html[data-th^=hw] .cl{top:-6px}html[data-th^=hw] .rl{left:-5px}
+#boardbox{margin-bottom:46px}
+:is(.turnp,.cvb){top:calc(100% + 12px)}
+html[data-th^=hw] :is(.turnp,.cvb){background:var(--key);box-shadow:inset 0 0 0 1.5px var(--rim),0 2px 0 var(--edge)}
+@media (orientation:landscape) and (max-height:560px){#boardbox{margin-bottom:0}.bw .cvb{top:-4px}html[data-th^=hw] .top{background:color-mix(in srgb,var(--bg) 92%,transparent)!important}html[data-th^=hw] :is(#board,.pboard){box-shadow:0 0 0 1.5px rgba(255,255,255,.22),0 0 0 4px #23493a}}
+@media (orientation:portrait) and (max-width:899px){body[data-view=an] #boardbox{margin-bottom:46px}body[data-view=an] .bfoot{margin-top:4px!important}}
+/* 6文字の評価値（−25.66 など）が、となりのマスとくっつかないように */
+:is(#board,.pboard) .h1.w6{letter-spacing:-.065em;transform:scaleX(.9)}
+/* 練習の「実戦」「あなた」が評価値にかぶらないように */
+.pboard .cell.pl:has(.h1) .h1{margin-top:9px}.pboard .cell.ch:has(.h1) .h1{margin-bottom:9px}
+.pboard .cell.pl .h3,.pboard .cell.pl.ch .h2,.pboard .cell:is(.pl,.ch) .h3{display:none}
+.pboard .cell.pl.ch .h1{margin:0}
+
+/* 手順チップ・下のタブ */
+html[data-th^=hw] .mvc{gap:7px}
+html[data-th^=hw] .mvc button{background:var(--key);box-shadow:inset 0 0 0 1.5px var(--rim);border:0;padding:6.5px 10.5px}
+html[data-th^=hw] .mvc button.bad{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--bad) 65%,transparent)}
+html[data-th^=hw] .mvc button.warn{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--warn) 65%,transparent)}
+html[data-th^=hw] .mvc button.cur{background:var(--ac);box-shadow:0 2px 0 var(--ac2)}
+@media (max-width:899px) and (orientation:portrait){
+  html[data-th^=hw] .vtabs.btm{background:var(--s1);border-top:0;box-shadow:0 -1.5px 0 var(--ln),0 -10px 20px -16px rgba(20,60,45,.6)}
+  html[data-th^=hw] .vtabs.btm button[aria-selected=true]{transform:none;box-shadow:none;color:var(--ac2)}
+  html[data-th=hw] .vtabs.btm button[aria-selected=true]{color:#8fe3c2}
+}
+
+/* ホーム・まとめ・練習 */
+.hm-hi{margin:0 0 14px}
+html[data-th^=hw] .hm-g{gap:10px;margin:0 0 14px}
+html[data-th^=hw] .hm-g>div{padding:12px 6px 10px}
+html[data-th^=hw] .hm-g b{font-size:23px;line-height:1.2}
+html[data-th^=hw] .hm-a{gap:10px;margin:0 0 14px}
+html[data-th^=hw] .dq{margin:0 0 10px;padding:12px 14px}
+html[data-th^=hw] .psl{gap:9px}
+html[data-th^=hw] :is(.gsc,.sgrid>div){box-shadow:none}
+html[data-th^=hw] .alb button{background:var(--key);box-shadow:inset 0 0 0 1.5px var(--rim),0 2.5px 0 var(--edge)}
+#v-pr #prset .qchips{flex-wrap:nowrap;gap:7px}#v-pr #prset .qchips .chip{flex:0 1 auto;padding-inline:10px;white-space:nowrap}
+html[data-th^=hw] .tipb.warn{background:color-mix(in srgb,var(--warn) 15%,var(--s1));box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--warn) 32%,transparent)}
+html[data-th^=hw] .aiCard{border:0}
+
+/* 省電力モードでは影も省く */
+html.eco :is(.qb,.psr,.swb,.dq,.chip,.pmi,.riv,.mvc button,.seg){box-shadow:inset 0 0 0 1.5px var(--rim)!important}
+html.eco :is(.btn,.ib){box-shadow:inset 0 0 0 1.5px var(--rim)!important}
+html.eco .top{box-shadow:none!important}
+html[data-th^=hw] .set>.lsel{flex:0 0 auto}
+#libFolder{flex:1 1 0}
+html[data-th^=hw] #p-book>.hint{margin-top:12px}
+</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="rough" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
@@ -3646,7 +3760,7 @@ function render(){
           const mnv=n.mn&&n.mn[sq];
           const l3=!isBk&&mnv?`<div class="h3">${nodeFmt(mnv)}</div>`:'';
           const ub=u?`<span class="ub l ${n.me===1?'B':'W'}">${umiFmt(n.me===1?u[0]:u[1])}</span><span class="ub r ${n.me===1?'W':'B'}">${umiFmt(n.me===1?u[1]:u[0])}</span>`:'';
-          html=`${ub}<div class="h1">${fmt(x)}</div><div class="h2">${l2}</div>${l3}`;
+          html=`${ub}<div class="h1${wide(fmt(x))}">${fmt(x)}</div><div class="h2">${l2}</div>${l3}`;
         }else if(!isAI(n.me)) html='<div class="dot"></div>';
       }
     }
@@ -3935,7 +4049,7 @@ function drawGraph(){if(cfg.graph==='off'){try{renderSwings();}catch(e){}return;
     h+=`<line x1="${X(S.cur)}" x2="${X(S.cur)}" y1="${T}" y2="${H-Bm}" stroke="var(--tx)" stroke-opacity=".55" stroke-width="1.5"/>`;
     if(!hideEv()) for(let i=1;i<N;i++){const a=vals[i-1],c=vals[i];if(a!=null&&c!=null&&Math.abs(a)>=1&&Math.abs(c)>=1&&Math.sign(a)!==Math.sign(c)) h+=`<text x="${X(i)}" y="${H-Bm-3}" font-size="11" text-anchor="middle" fill="var(--ac)" font-weight="700">⇄</text>`;}
     if(vals[S.cur]!=null) h+=`<circle cx="${X(S.cur)}" cy="${Y(vals[S.cur])}" r="5" fill="var(--ac)" stroke="var(--s1)" stroke-width="2"/>`;
-    if(W>=300) h+=`<text x="${W-R-8}" y="${T+16}" text-anchor="end" font-size="12" fill="var(--mu)" font-family="Inter Tight">+${mx}</text><text x="${W-R-8}" y="${H-Bm-8}" text-anchor="end" font-size="12" fill="var(--mu)" font-family="Inter Tight">−${mx}</text>`;
+    if(W>=300) h+=`<text x="${L+6}" y="${T+16}" font-size="12" fill="var(--mu)" font-family="Inter Tight">+${mx}</text><text x="${L+6}" y="${H-Bm-8}" font-size="12" fill="var(--mu)" font-family="Inter Tight">−${mx}</text>`;
   }
   renderSwings();
   if(gsv._h!==h){gsv.innerHTML=h;gsv._h=h;}gsv._x=px=>{const sw=cfg.gmode!=='loss'&&gsv._sw||[];for(const [xx,i] of sw) if(Math.abs(px-xx)<=11) return i;return Math.round((px-L)/(W-L-R)*span);};}
@@ -4010,6 +4124,7 @@ $id('mainb').onclick=()=>{if(!S.main) return;S.hist=S.main.hist;S.impValid=S.mai
 $id('segm').onclick=e=>{const b=e.target.closest('[data-m]');if(!b) return;cfg.bmode=b.dataset.m;saveCfg();
   if(cfg.bmode==='st'&&(typeof LIB==='undefined'||!LIB.games.length)) toast('棋譜タブで棋譜Boxの .kbz を取り込むと、各手の局数と勝率が出ます',4000);render();};
 // ---- views ----
+function wide(s){return String(s).replace(/<[^>]*>/g,'').length>5?' w6':'';} // 長い評価値は少し細く
 let curView='an';document.body.dataset.view='an';
 // 横向きレイアウト用：上のバーの高さを測って盤の大きさを決める
 function setHdrVar(){try{const h=document.querySelector('header.top');if(h) document.documentElement.style.setProperty('--hdr',h.offsetHeight+'px');}catch(e){}}
@@ -4045,6 +4160,8 @@ function setView(v){if(v===curView) return;curView=v;document.body.dataset.view=
 $id('vtabs').onclick=e=>{const b=e.target.closest('[data-v]');if(b) setView(b.dataset.v);};
 // ---- sheets ----
 let sheetNode=null;
+function markHeads(r){r.querySelectorAll('h2,.sect,.lh h1').forEach(h=>{const f=h.firstElementChild;if(!h.firstChild||f&&f.className==='mk'&&h.childNodes.length===1) return;const m=document.createElement('span');m.className='mk';m.append(...h.childNodes);h.append(m);});}
+markHeads(document.body);new MutationObserver(()=>markHeads($id('sb'))).observe($id('sb'),{childList:true,subtree:true});
 function openSheet(content){closeSheet();const sb=$id('sb');
   if(typeof content==='string') sb.innerHTML=content;else{sb.innerHTML='';sb.appendChild(content);sheetNode=content;}
   $id('sh').classList.remove('hide');}
@@ -6097,7 +6214,7 @@ const TZ_READ=[
   ['Xラインの四連','四連を持っている側の評価は、平均で少しマイナスでした。四連は「Xライン通しの権利」であって、それだけで有利というわけではないようです。']]}];
 // 図の例（実戦の局面。向きは f5 始まりにそろえた）: [局面＋手番, 打った手, その手の評価, くらべる手, その評価, 実戦のこのあと4手, 何手目]。評価は打つ側から見た石差（AIの読みで確かめた局面）
 const TZ_EX={
-  one:[["---O-X----OXX----OXXOO--OXOXXO--OOXXXX--OOXXX-------------------O",2,1,52,-9.3,"e1g1b2d7",24],["----------O------XXXXX---OXXX---OOOXXX---OOXXX----OOXX---OOO-X--O",24,1.4,29,-3.5,"a6a7e8g8",26]],
+  one:[["-------------------XX-----OXXXX---OOXO----OOOO-----O------------X",38,0.2,52,-0.8,"c3f7d2e7",13],["--------------------O------OO------OOX----XXXX-----XOX----------O",34,-0.5,59,-1.4,"c4d8c8b8",10]],
   cut:[["-----------------OOOOO--OOOOOO---XOOOXX-XXXXXXX----XOO----------O",59,-0.1,32,-2,"c8b8e2c7",24],["--X-------XXOX---OXOOO--OXOXOO--OOXXXO--OOXXX-O-----------------X",4,-2,16,-5.2,"f1a3a2g4",25]],
   chiraka:[["---OO-----OOO----OOXXO--OOXXXXX--XXXXX--XXXXX-------------------O",53,-4.2,45,2.6,"f6a5f2c7",24],["------------X----XXXXX---OXXOOX--OOXOOO---OXOO-----XXO----OX----O",11,-7.8,61,1.9,"f2c2g3h4",24]],
   xline:[["---OOOOO--XXXOO---XXOOX-OOXOOXXXOOOOXXXXOOXXXXXXO-XOOOXX-XXXX--XO",49,0,2,-2,"h2h3g8f8",48],["OOOOOO--XXXOOO--XXOXXOXXOXOOOXXXOOXOOXOO-OOXXXXX--OXXX----OXXO--O",14,2,55,-2,"g1h1h2g7",48]],
@@ -6107,7 +6224,7 @@ const TZ_EX={
   triX:[["-OOO-X----OXOO-XOOXOXOX-OXXOOXOOOXOOOOXOOOOXXXOOOOOOXX-O-XXXXX--X",14,-8,6,0,"h1g1h3a8",49],["XX-OOOO-OXXOOO--XXXXOOXXXXOXXOXXXXXOXOOOXXXXXXOO--XOXOO--XXXXXX-O",14,-4,49,0,"h1c1h2b7",52]],
   stop:[["XOOOOX-XXXXXOOXOXXXXXXOOXOXXXOXOXOXXXXXOXOXXXXXOX-XXXX-OX---X---O",6,0,58,-10,"b7g7h8b8",52],["-XXXXXXOX-XXXXXXXOOXOOXXXOOOOOXXXOXOOXXXXXOOOOXOX-OOXXO---OOOOOOX",55,-2,49,-16,"b7b2a1a8",55]],
   totsuR:[["OXOOOOO-OOOOOO--XOOOOOO--XOOXOOOXXXXOXOXOOOOOOXX--OOOXXX-OOOO-X-X",7,0,61,-4,"f8a8a4h3",51],["-O-XXXX---OOOX--OOOOXOXXOXXXOOOOOXXOOXOOOXXXXXO-O-XXXX--OXXXXXO-X",55,2,14,-6,"b7h8h2h6",49]],
-  kyokai:[["-OOO-X----OOOX---XOOXXX--XOOOXX---OOOO----OOOO------------------X",33,-1.1,50,-7.4,"g5b6h4h6",25],["-----------OX--X--XXXX-X--XXXOXX--XOXOXX--OOOOO------O-O--------O",22,-2.8,33,-12.9,"f2e1f1g1",24]],
+  kyokai:[["-----------------OOOOO----OOOO----OOXX----XXX-------------------X",33,0.2,22,0,"b6b4a4a6",13],["-----------XOO---X-XOO----XOOXX---OOOO----OOOO------------------X",22,0.7,46,0,"c3b4b5c2",17]],
   pull:[["-----------------XXX-----XXOOO--XXOOOO----XOOO----XOOO-----O----O",58,1.6,11,-5.4,"f8b6e8g8",20],["--XX------XXX----XOXXXX-OOOOXXX--OOOOO----OOOO------------------O",16,1.2,5,-1.5,"b6f1e1b1",24]],
   xsq:[["--------O-------OOOOOO--OXOOOO--OOXOOXX-OOOXXXX-O-XXXX----XOOX--X",49,-4.6,30,3.7,"a8b8g7g4",33],["-XXXXX----XOXX-O-XXOOXOO--XOOOXO--XOOOOO--XOOO-----OO-----------O",14,-9.9,41,-2.5,"h6h7c7b6",32]],
   yoyuU:[["----------------X-XXXX---XXXX---XXXOOOO-OOOOOO-----O------------O",24,-3.8,11,-7.5,"a7b3c7c8",20],["------------------XO-OOX--XXOOO----XXXXX---XXXO----XXO-------X--O",58,-1.2,60,-3.4,"h6e8h4e3",20]],
@@ -6118,11 +6235,11 @@ const TZ_EX={
   awaseX:[["-OOOOOOOX-OOXXXXOXOOXOXOOXXXOXOOOXOOXOOOOOXXOOOOO-XXOX----XXXX--O",49,0,0,-10,"a8b8g7h8",52],["XOXXXXX-XOOXXX--XOXOXXOOXOXXOOOOXXOXXXOOXXOOXXXOX-OOOXXO--OOOOXOX",14,-4,49,-12,"b7a8b8h1",55]],
   tof:[["-OOOOOOOX-OOOOO-XXXOOOOOXXXXOOOOXXXXOOOO-XOOOOO---OOOO----OOO---X",54,0,49,-8,"a7f8h8h6",47],["--OOO-----OOOO--OOOOOO---OOOXXX--OXXXX--OO-X-------X------------X",9,-1.5,32,-10.6,"c6c7c8a4",25]],
   yoyu:[["----O-------OX----XXXXOOOOOXOOOOOXXXXXXOOXOXXXOOO-XXXX-----XXX--O",5,0,10,-2,"a3a2b3b8",38],["------------XO---XXXXX--XXXXXX--XXXXXX--XXOOOOO-----OO-------O--O",16,-0.3,30,-3.4,"a2g5f1g4",26]],
-  nakaP:[["------------OX----XXXO-O---XXXXX--XXXXOX--XOOOOO--O-OO----------O",22,-1.3,10,-11.2,"f1b6d7c8",24],["------------------XOXX-----OOX-X--OOOOX---OOOXOO---OXO-----OOOO-X",26,1.1,50,-6.2,"b5c2h5h7",23]],
+  nakaP:[["-----------------OOO-X----OOXX-----XOX-----X-O-----X------------X",44,0.3,11,-2.2,"c6e7f8e8",11],["------------X------XXO----XOOO---OOOXX----OOX-------------------X",18,0.3,38,-1.4,"f2g4g3f1",13]],
   niseki:[["-----O-----OO---OXXXXX--OXXXXX--OOOXOX--OOOOXO----OX------------O",52,-9.6,30,-1.6,"f7f2e8g6",26],["-------------------OX---X-OXOO-X-OXOOOO-OXOXOX-O---OOX------OX--X",18,-6.2,22,1.6,"c7c8g8g3",23]],
   hardX:[["--OOOOO-XX-OXO-X-XOOOOXXXOOXXXOXOOOXOOOX-XOXOXXX---OXO-X--OOOOO-X",49,2,10,-2,"c7a7a6a8",47],["-OOOOOO---OOXO--OXOOOX-OXXOXOXOOXXXXXXOOOXXXOXOO--XXXXX----XOX-XX",14,0,9,-6,"b7g3h1h2",47]],
   wing:[["-----------------OOOOO--OOOOOO---XXOOXX-XXXXOX----XXXO-----OOOO-O",58,-6.6,30,-0.8,"g3a5f2g4",28],["-XXXX---O-XXXO-XOOXXXO-XOOXOXXOXOOXOXOXX-OXXOOO---XXXX-O--XXXX--X",5,-6,48,-2,"g3a7g8h6",45]],
-  naka:[["--------------------XX-X---XXXXX-OOOXXXX--OOXXXX---XOO----XX-O--O",50,0.4,22,-1.9,"b8d3c3e2",24],["---------------X-------X--OOOOOX-OOOOOOX--OOXXXX--OX-X----------X",22,1.8,41,-1.1,"d8f3e7d3",21]],
+  naka:[["-----------X-----OOX-----OOOOO----OXXX-----O--------------------X",20,1.6,16,-0.3,"f3c2e2b5",11],["-------------------OOO-X---OOOX---OOOXX---XXXXX---O-------------O",51,-0.5,47,-2.3,"b5b4g3e7",16]],
   gyaku:[["-XXXXX----XXO--XOXXOOOOXXXOOXXXXXXOOOXXXO-XOOXOX--OXXO-X-OOOOOO-O",41,-2,9,-14,"b7a8a7b2",48],["OXOOOOO--XXOOO--OXOXOXX-OOOOXOX-OOOXOXO-OOOOOOOO--OXXO-X-OOOOOO-X",39,0,7,-10,"h4h3h2h1",49]],
   hole:[["-XX-OOO-X-XOOO--XXOXOXXXXOOOXXXXXXOOXXOXX-OOXOOX-O-XXX-X--XXXX--X",50,-8,9,-2,"g2h1h2d1",47],["-OOOOO----OOOOXOXXOOOXXOXXOOOOXOOXXXOOXOOOXOOOOO--XXXXO---X-----O",8,-8,9,0,"b7f8d8e8",46]],
   stoner:[["----------X--------XX-X--OOOXXX--XOOXX---XOOOO----OOOO-----OOOO-X",49,-0.7,18,-4.1,"g5c8f3h8",25],["---OOOO----OOO--X-OOOOO--XXXOOO-XXXXOOOO-XXXXXOO---X---O--------X",14,-2.1,31,-6.6,"g7h4e7e8",33]],
@@ -6478,7 +6595,7 @@ function prDraw(){const q=PR.q;
         const ex=nd&&nd.exact[i],dp=nd&&nd.depths[i],mnv=nd&&nd.mn&&nd.mn[i];
         if(!done&&!ex) cls+=' prov';
         const l2=ex?'<span class="ok">✓</span>':dp?`d${dp}`:'';
-        h=`<div class="h1">${fmt(e)}</div><div class="h2">${l2}</div>${mnv?`<div class="h3">${nodeFmt(mnv)}</div>`:''}`;}
+        h=`<div class="h1${wide(fmt(e))}">${fmt(e)}</div><div class="h2">${l2}</div>${mnv?`<div class="h3">${nodeFmt(mnv)}</div>`:''}`;}
       else h='<div class="dot"></div>';}
     if(q.ans!=null&&q.ans>=0&&q.ans===i) cls+=' ch';
     if(q.ans!=null&&q.played!=null&&q.played===i) cls+=' pl';
@@ -6833,7 +6950,7 @@ function myqStart(){const L=prLoad('oa_myq',[]);if(!L.length){openSheet('<h2>�
 // ---- 📚 棋譜帳の対局からまとめてマイbookに追加 ----
 let BATCH=null;
 $id('myBkBatch').onclick=()=>{if(typeof LIB==='undefined'||!LIB.games.length){toast('棋譜帳に棋譜がありません',2500);return;}const L=libFiltered().map(x=>x[0]).filter(g=>!g.root&&g.moves.length>=20);
-  openSheet(`<h2>📚 まとめてマイbookに追加</h2><p>棋譜帳で<b>いま表示している対局</b>（${L.length.toLocaleString()}局）から、新しい順に追加します。しぼりこみで対局を選んでおくと便利です。</p>
+  openSheet(`<h2>📚 まとめて<wbr>マイbookに追加</h2><p>棋譜帳で<b>いま表示している対局</b>（${L.length.toLocaleString()}局）から、新しい順に追加します。しぼりこみで対局を選んでおくと便利です。</p>
     <div class="lgrid"><label class="st">局数<select id="mbN" class="lsel"><option>5</option><option selected>10</option><option>30</option><option>100</option></select></label><label class="st">何手目まで<select id="mbP" class="lsel"><option>16</option><option selected>20</option><option>24</option><option>30</option></select></label></div>
     <p class="st" style="font-size:12px">1局面ごとにAIが読みます（bookの「1局面の解析時間」）。すでにbookにある局面はとばすので、同じ定石が多いほど速く終わります。</p><div id="mbOut"></div><div class="row"><button class="btn" data-x>閉じる</button><button class="btn pri" id="mbGo">はじめる</button></div>`);
   $id('mbGo').onclick=async()=>{if(BATCH){BATCH.stop=true;$id('mbGo').textContent='止めています…';return;}const N=+$id('mbN').value,P=+$id('mbP').value;const G=L.slice().sort((x,y)=>libWhen(y).localeCompare(libWhen(x))).slice(0,N);BATCH={stop:false};$id('mbGo').textContent='止める';
@@ -6912,7 +7029,7 @@ setTimeout(async()=>{try{
   const meta=await cbMeta();if(!meta) {setTimeout(()=>cbSave(false),60000);return;}
   const emptyLocal=typeof LIB!=='undefined'&&LIB.loadOk!==false&&LIB.games.length===0&&!localStorage.getItem('oa_cbMeta');
   if(emptyLocal&&(meta.games||meta.keys)){whenFree(()=>{
-    openSheet(`<h2>☁️ クラウドにバックアップがあります</h2><p>この端末のデータが空になっています。${new Date(meta.t).toLocaleString('ja-JP')} に保存した、自分の対局 ${(meta.games||0).toLocaleString()}局と設定など ${meta.keys||0}項目を戻せます。</p><p class="st">bookはバックアップに入っていないので、もう一度「bookファイルを追加」から取り込んでね。</p><div class="row"><button class="btn" data-x>あとで</button><button class="btn pri" id="cbGo">⬇️ 戻す</button></div>`);
+    openSheet(`<h2>☁️ クラウドに<wbr>バックアップが<wbr>あります</h2><p>この端末のデータが空になっています。${new Date(meta.t).toLocaleString('ja-JP')} に保存した、自分の対局 ${(meta.games||0).toLocaleString()}局と設定など ${meta.keys||0}項目を戻せます。</p><p class="st">bookはバックアップに入っていないので、もう一度「bookファイルを追加」から取り込んでね。</p><div class="row"><button class="btn" data-x>あとで</button><button class="btn pri" id="cbGo">⬇️ 戻す</button></div>`);
     $id('cbGo').onclick=()=>{closeSheet();cbRestore(meta);};});return;}
   let m={};try{m=JSON.parse(localStorage.getItem('oa_cbMeta')||'{}');}catch(e){}
   if(!m.t||Date.now()-m.t>20*3600e3) setTimeout(()=>cbSave(false),60000);
@@ -6922,7 +7039,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 try{if(navigator.storage&&navigator.storage.persist) navigator.storage.persisted().then(p=>{if(!p) navigator.storage.persist();});}catch(e){}
 // ---- 💾 バックアップのお知らせ（週1回） ----
 setTimeout(()=>whenFree(()=>{try{if(typeof LIB==='undefined'||LIB.games.length<30) return;const last=+(localStorage.getItem('oa_lastBackup')||0),sn=+(localStorage.getItem('oa_bkSnooze')||0),now=Date.now();if(now-last<7*864e5||now-sn<3*864e5) return;
-  openSheet(`<h2>💾 バックアップしませんか？</h2><p>${last?`前のバックアップから ${Math.floor((now-last)/864e5)}日たちました。`:'まだ一度もバックアップしていません。'}棋譜帳（${LIB.games.length.toLocaleString()}局）や練習の記録は、この端末の中にだけ保存されています。</p><div class="row"><button class="btn" id="bkSn">3日後に</button><button class="btn pri" id="bkNow">今すぐ書き出す</button></div>`);
+  openSheet(`<h2>💾 バックアップ<wbr>しませんか？</h2><p>${last?`前のバックアップから ${Math.floor((now-last)/864e5)}日たちました。`:'まだ一度もバックアップしていません。'}棋譜帳（${LIB.games.length.toLocaleString()}局）や練習の記録は、この端末の中にだけ保存されています。</p><div class="row"><button class="btn" id="bkSn">3日後に</button><button class="btn pri" id="bkNow">今すぐ書き出す</button></div>`);
   $id('bkSn').onclick=()=>{localStorage.setItem('oa_bkSnooze',String(Date.now()));closeSheet();};$id('bkNow').onclick=()=>{closeSheet();libExport();};}catch(e){}}),12000);
 // ---- 📈 練習レーティング（自分と問題にレート・Elo方式） ----
 function qRate(q){const E=q.E||emptiesOf(q.b);return q.k==='end'?650+E*55:q.k==='mid'?1150+(36-Math.min(36,E))*15:q.k==='open'?1100:q.k==='pre'?1250+(E-16)*20:q.k==='resist'?1350:q.k==='mis'?1300:q.k==='theme'?1250:q.k==='op'?1100:q.k==='line'?1150:null;}
@@ -8090,7 +8207,7 @@ async function libImportFiles(files){
   toast(`${added.toLocaleString()}局を取り込みました${dup?`（重複${dup}局はスキップ${upd?`、うち${upd}局に評価値を追加`:''}）`:''}${fold?` · フォルダ${fold}個作成`:''}${nev?` · 棋譜Boxの評価値つき ${nev.toLocaleString()}局（練習の問題になります）`:''}${tUpd?` · ${tUpd.toLocaleString()}局に対局時刻を追加`:''}`,7000);
 }
 function libBigAsk(bytes){return new Promise(res=>{let done=false;const fin=v=>{if(done) return;done=true;closeSheet();res(v);};
-  openSheet(`<h2>📦 大きなファイルの取り込み</h2><p class="st">${(bytes/1e6).toFixed(0)}MB の大きなファイルです。少しずつ読んで保存するので途中で止まっても続きから保存されますが、念のため先にバックアップを書き出しておくと安心です。</p>
+  openSheet(`<h2>📦 大きなファイルの<wbr>取り込み</h2><p class="st">${(bytes/1e6).toFixed(0)}MB の大きなファイルです。少しずつ読んで保存するので途中で止まっても続きから保存されますが、念のため先にバックアップを書き出しておくと安心です。</p>
   <div class="row" style="flex-direction:column;gap:8px"><button class="btn pri" id="bgB">💾 バックアップしてから取り込む</button><button class="btn" id="bgG">このまま取り込む</button><button class="btn" id="bgC">やめる</button></div>`);
   document.getElementById('bgB').onclick=()=>fin('backup');document.getElementById('bgG').onclick=()=>fin('go');document.getElementById('bgC').onclick=()=>fin('cancel');
   const obs=setInterval(()=>{if(!document.getElementById('bgB')){clearInterval(obs);fin('cancel');}},500);});}
@@ -8457,5 +8574,5 @@ if(!restored) newGame(); else settle();
 libInit();
 loadEval();
 </script>
-<style>.knupd{position:fixed;left:12px;right:12px;bottom:calc(var(--tbh,0px) + 16px + env(safe-area-inset-bottom));z-index:60;display:flex;align-items:center;gap:10px;padding:10px 12px 10px 16px;border-radius:16px;background:#24443a;color:#fff;font-size:14px;box-shadow:0 6px 24px rgba(0,0,0,.25)}.knupd span{flex:1}.knupd button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:7px 14px;background:#27a77c;color:#fff}.knupd i{font-style:normal;padding:4px 6px;opacity:.7}</style><script>(function(){const KN_BUILD="c2a3bc08dbd6";let shown=false,busy=false;async function chk(){if(shown||busy||!navigator.onLine)return;busy=true;try{const r=await fetch("./?u="+Date.now(),{cache:"no-store"});if(r.ok){const t=await r.text();const m=/KN_BUILD="([0-9a-f]{12})"/.exec(t);if(m&&m[1]!==KN_BUILD)show();}}catch(e){}busy=false;}function show(){shown=true;const d=document.createElement("div");d.className="knupd";d.innerHTML="<span>✨ 新しいバージョンがあります</span><button>更新する</button><i>✕</i>";d.querySelector("button").onclick=()=>{location.replace("./?v="+Date.now());};d.querySelector("i").onclick=()=>d.remove();document.body.appendChild(d);}setTimeout(chk,8000);setInterval(chk,30*60*1000);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")setTimeout(chk,1500);});})();</script></body>
+<style>.knupd{position:fixed;left:12px;right:12px;bottom:calc(var(--tbh,0px) + 16px + env(safe-area-inset-bottom));z-index:60;display:flex;align-items:center;gap:10px;padding:10px 12px 10px 16px;border-radius:16px;background:#24443a;color:#fff;font-size:14px;box-shadow:0 6px 24px rgba(0,0,0,.25)}.knupd span{flex:1}.knupd button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:7px 14px;background:#27a77c;color:#fff}.knupd i{font-style:normal;padding:4px 6px;opacity:.7}</style><script>(function(){const KN_BUILD="d1350d0df6ba";let shown=false,busy=false;async function chk(){if(shown||busy||!navigator.onLine)return;busy=true;try{const r=await fetch("./?u="+Date.now(),{cache:"no-store"});if(r.ok){const t=await r.text();const m=/KN_BUILD="([0-9a-f]{12})"/.exec(t);if(m&&m[1]!==KN_BUILD)show();}}catch(e){}busy=false;}function show(){shown=true;const d=document.createElement("div");d.className="knupd";d.innerHTML="<span>✨ 新しいバージョンがあります</span><button>更新する</button><i>✕</i>";d.querySelector("button").onclick=()=>{location.replace("./?v="+Date.now());};d.querySelector("i").onclick=()=>d.remove();document.body.appendChild(d);}setTimeout(chk,8000);setInterval(chk,30*60*1000);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")setTimeout(chk,1500);});})();</script></body>
 </html>
