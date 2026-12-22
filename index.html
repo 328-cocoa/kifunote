@@ -942,6 +942,7 @@ html[data-ss=ring] .dB{background:#1a1d1c!important;box-shadow:inset 0 0 0 4px #
 .tzF{max-width:310px;margin:4px auto 6px}.tzG{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;margin:6px 0 10px}.tzG.c3{grid-template-columns:repeat(3,1fr)}.tzG>div{display:flex;flex-direction:column;gap:3px;font-size:12.5px}.tzG>div .tzs{margin-top:auto}.tzG span{font-family:var(--num);font-weight:600;text-align:right}.tzG.c3 span{display:none}
 .tzXL{display:grid;gap:10px;margin:6px 0 10px}.tzXL>div{display:flex;gap:12px;align-items:center}.tzXL .tzs{width:76px;flex:none}.tzXL p{margin:0;font-size:13.5px;line-height:1.6}
 .tzR{display:grid;gap:7px;margin:6px 0 10px}.tzR>div{display:grid;grid-template-columns:9.5em 1fr 4em;gap:8px;align-items:center;font-size:13px;line-height:1.35}.tzR em{position:relative;height:12px;border-radius:99px;background:var(--s2)}.tzR em i{display:block;height:100%;border-radius:99px;background:var(--mu)}.tzR em i.g{background:var(--ac)}.tzR em i.r{background:var(--bad)}.tzR u{position:absolute;left:55.55%;top:-3px;bottom:-3px;width:1.5px;background:var(--tx);opacity:.45}.tzR b{text-align:right;font-family:var(--num)}
+.tzTb{display:grid;gap:8px;margin:4px 0 8px}.tzTb>div{display:grid;grid-template-columns:7em 1fr;gap:1px 10px;padding-bottom:7px;border-bottom:1px dashed var(--ln);font-size:14px;line-height:1.55}.tzTb em{font-style:normal;font-weight:700;color:var(--ac2)}.tzTb span{grid-column:2;color:var(--mu);font-size:13.5px}
 .tzO1{display:flex;gap:8px;align-items:center;margin:8px 0}
 @media(min-width:560px){.tzKs{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .tz .tzBar .seg button{flex:1 1 0}
@@ -5131,8 +5132,8 @@ function bookPoints(b,me,best,other){const P=[],N=[];let E=0;for(const v of b) i
     const ob=edgeShape2(nb2,i,-me);if(L.includes(other)&&ob&&EDGE_GOOD.includes(ob)&&ob!==edgeShape2(na,i,-me)) N.push(`${sqName(other)} だと相手の${EDGE_NM[i]}が${ob}になります。${ob.startsWith('余裕')?'C打ちの余裕手を残した、相手にとって得な形です':'相手にとって安定した形です'}`);});}
   // 手筋タグ
   if(TA.tags.includes('tof')) P.push(`${sqName(best)} はTOF。相手の色に囲まれた隅の空きに中辺を返さずXを打ち、相手が隅を取ると残りが自分の余裕手になります`);
-  if(TA.tags.includes('stoner')) P.push(`${sqName(best)} はストナー。次に隅を取れる形にするX打ちで、中盤で勝負を決められる数少ないXです`);
-  if(TB&&TB.tags.includes('niseki')&&!TA.tags.includes('niseki')) N.push(`${sqName(other)} は別々の方向に1石ずつ返す悪形の二石割りで、相手に新しい好形の手を与えやすい手です`);
+  if(TA.tags.includes('stoner')) P.push(`${sqName(best)} はストナー。次に辺の石へ当てて隅をねらうX打ちで、中盤で勝負を決められる数少ないXです`);
+  if(TB&&TB.tags.includes('niseki')&&!TA.tags.includes('niseki')) N.push(`${sqName(other)} は別々の方向に1石ずつ返す二石返しで、相手に新しい好形の手を与えやすい手です`);
   if(TB&&TB.tags.includes('baka6')&&!TA.tags.includes('baka6')) N.push(`${sqName(other)} は辺のバカ六（辺と中辺の2×3が自分の色にそろい、横のAと中Aが空く形）を作り、相手にAや中Aから辺に入られて一手稼がれる筋を残します`);
   if(TB&&TB.tags.includes('hole')) N.push(`${sqName(other)} はブラックホール（自分の色に囲まれた隅のななめ2個空き）を作ります`);
   // 争点・余裕手の温存
@@ -5187,7 +5188,7 @@ function backFlip(b,m,me){const f=flipsOf(b,m,me);const ch=new Set([m,...f]);con
 function moveFacts(b,me,m){const nb=applyMove(b,m,me);const f=flipsOf(b,m,me).length;const st=stableOf(nb);let sme=0;for(let i=0;i<64;i++) if(st[i]&&nb[i]===me) sme++;let st0=0;const s0=stableOf(b);for(let i=0;i<64;i++) if(s0[i]&&b[i]===me) st0++;
   const e=nb.filter(v=>!v).length;return {f,opMob:movesOf(nb,-me).length,myMob:movesOf(nb,me).length,open:openness(b,m,me),back:backFlip(b,m,me),cb:cleanBack(b,m,me),cen:centerLeft(b,m,me),stab:sme-st0,corner:CORN.includes(m),x:XSQ[m]!==undefined&&!b[XSQ[m]],c:CSQ[m]!==undefined&&!b[CSQ[m]],edge:isEdge(m),odd:e<=20?regionOdd(b,m):null,pass:!movesOf(nb,-me).length&&movesOf(nb,me).length>0};}
 // 解説で使う言葉 → 手筋ずかんの項目
-const EXK=[['ラストボックス','naka','sec:🎯'],['中割り','naka'],['境界の石','kyokai'],['散らか','chiraka'],['破り','yabure'],['二石割り','niseki'],['二重返し','nijuu'],['バカ六','baka6'],['TOF','tof'],['ストナー','stoner'],['余裕手','yoyuU'],['ブラックホール','hole'],['C取り','cTake'],['連打','tempo'],['偶数','par'],['三角空き','triX'],['X打ち','xsq'],['C打ち','csq'],['争点','sec:🎯'],['付け','sec:🎯'],['手数志向','sec:🎯'],['四辺確定','sec:📐'],['不安定','block','sec:🌱'],['セミウイング','wing','sec:🌱'],['ミニウイング','wing','sec:🌱'],['セミブロック','block','sec:🌱'],['ウイング','wing'],['余裕山','sec:🌱'],['余裕ウイング','sec:🌱'],['ブロック','block'],['山','yama'],['一石返し','one'],['手止まり','stop'],['パス','pass'],['隅','corner'],['開放度','one']];
+const EXK=[['ラストボックス','naka','sec:🎯'],['中割り','naka'],['境界の石','kyokai'],['散らか','chiraka'],['破り','yabure'],['二石','niseki'],['二重返し','nijuu'],['バカ六','baka6'],['TOF','tof'],['ストナー','stoner'],['余裕手','yoyuU'],['ブラックホール','hole'],['C取り','cTake'],['連打','tempo'],['偶数','par'],['三角空き','triX'],['X打ち','xsq'],['C打ち','csq'],['争点','sec:🎯'],['付け','sec:🎯'],['手数志向','sec:🎯'],['四辺確定','sec:📐'],['不安定','block','sec:🌱'],['セミウイング','wing','sec:🌱'],['ミニウイング','wing','sec:🌱'],['セミブロック','block','sec:🌱'],['ウイング','wing'],['余裕山','sec:🌱'],['余裕ウイング','sec:🌱'],['ブロック','block'],['山','yama'],['一石返し','one'],['手止まり','par'],['パス','pass'],['隅','corner'],['開放度','one']];
 function exLinks(txts){const seen=new Set(),out=[];const t=txts.join(' ');for(const [w,k,sec] of EXK){if(!t.includes(w)) continue;const key=sec||k;if(seen.has(key)) continue;seen.add(key);out.push([w,k,sec]);if(out.length>=5) break;}return out;}
 function exLinkHTML(L){return L.length?`<div class="exk">${L.map(([w,k,sec])=>`<button class="exkb" data-k="${k}" ${sec?`data-sec="${sec.slice(4)}"`:''}>📖 ${w}</button>`).join('')}</div>`:'';}
 function exBind(root){root.querySelectorAll('.exkb').forEach(e=>e.onclick=ev=>{ev.stopPropagation();openTesujiDoc([e.dataset.k],e.dataset.sec||null);});}
@@ -5486,22 +5487,22 @@ const TSJ_DOC={
   one:['一石返し','1枚だけ返す静かな手。形をくずさずに手番を相手にわたして、相手の打ちたくない手を待ちます。',1],
   yoyu:['余裕手','相手は打てず、自分だけが打てる場所。急がずに残しておき、打つ場所に困ったときに使える“貯金”です。',1],
   yoyuU:['余裕手を使う','自分だけが打てる場所を使って手番をわたす手。ほかに良い手がないときの切り札です。',1],
-  stop:['手止まり','打ったあと、相手の打てる場所が2か所以下に。相手は苦しい手を打たされやすくなります。',1],
+  stop:['相手を追いこむ','打ったあと、相手の打てる場所が2か所以下に。相手は苦しい手を打たされやすくなります。',1],
   cut:['相手の手を減らす','相手の打てる場所を大きく減らす手。手数の差がそのまま形勢の差になります。',1],
   par:['偶数理論','終盤、奇数個の空きの区画に先に打ち、偶数の空きは相手から打たせる。各区画の最後の1マス（手止まり）を自分が打ちやすくなります。ただし、先に打ってもあまり得をしない「稼げない奇数空き」もあります。',1],
   yama:['山','辺の真ん中6マスが自分の石。隅をねらわれにくい、強い辺の形です。',1],
   block:['ブロック','辺の真ん中4マスを自分の石で固めた形。相手に辺を利用されにくくなります。',1],
   pull:['引っ張り','相手の石のかたまりの端の石を返して、相手の打てる場所を増やさない手。',1],
   xline:['対角線通しのX打ち','ふだんは危ないX打ちも、対角線が自分の石で通っていれば相手は隅を取れません。終盤には良い手に変わることがあります。',1],
-  stoner:['ストナー','X打ちで相手の辺に攻めこみ、次に隅を取れる形にする攻撃。条件がそろうと大きく得をします。',1],
+  stoner:['ストナー','相手のセミウイングやミニウイングの空いている側でXに打ち、次に辺の石へ当てて隅を取りにいく攻撃。相手が受けにくいのが強みです。',1],
   tempo:['手数を稼ぐ（連打）','相手が打てず自分だけが打てる場所を同じ区画に2つ以上残す手。続けて打つ（連打）ことで手数で得をします。連打は、中辺・Xライン・Cラインのどれかが一色になったときや、隅のまわりの特殊な空き方（凸型など）で生まれます。',1],
   gyaku:['逆偶数理論','相手が打てない奇数空きは、すぐ埋めずに温存。ほかの空きで手止まりを打ちやすくなります（黒がよく使う手筋）。',1],
-  tsuke:['付け手','相手の辺の石のすぐとなりに打って、辺の形を決めさせる手。辺の攻防の基本です。',1],
+  tsuke:['付け手','相手の辺の石のとなりのBに打つ手。相手がその辺を取りにくいときに打つと、形を決めながら1手分のプレッシャーをかけられます。',1],
   cTake:['四角空きのC取り','隅をふくむ2×2の4個空きに、辺を固めながらCで打つ手。終盤で見落としやすい、とても大きい手です。',1],
   hardX:['ハードX','相手に隅を取られても、となりのCが「相手は打てない・自分は打てる」場所として残るX打ち。逆偶数をつくる強い手です。',1],
   cStrong:['最強のC取り','隅の縦2個空き（隅とCだけが空き）に、辺を取りながらCで打って「辺・中辺・Cライン」の3方向を返す手。2個空きでいちばん稼げる形になりやすい手です（捨てる手は先に、稼ぐ手は後に）。',1],
   tof:['TOF（Three of Four）','相手の色に囲まれた隅の空き（四角空き、またはそこに辺のマスが1〜2個つながった形）に、中辺を返さず斜めだけを返してXに打つ手。相手が隅を取ると残りが自分の余裕手のようになり、手数で得をしやすい、中盤で数少ない有力なX打ちです。まわりの中辺を埋めきってから打つのがコツで、中辺が空いたままのTOFは失敗しやすいです（アプリでは中辺の空きが3つ以上ならTOFとして扱いません）。',1],
-  totsuR:['凸型連打','凸型空き（隅・C・X と、Cの先の辺のマス）のCに打って、残りの空きに相手は打てず、自分だけが続けて打てる形にする手。連打で手数を大きく稼げます。',1],
+  totsuR:['凸型連打','凸型空き（隅・C・X と、Cの先のA）で隅から打ち、続けてXにも打つ連打。Cから入れる形もあります。残りの空きに相手が入れないので、手数を大きく稼げます。',1],
   awaseX:['合わせX','相手が隅を取りそうなとき、その直前に自分からXに打っておく手。奇数空きでよく出る手筋です。',1],
   softX:['ソフトX','隅を取られるとそれっきりになりやすいX打ち。相手に辺を確定させ、偶数の形にもなりやすいので注意が必要です。',0],
   two:['2個空きの形決め','2個空きは早く形を決めないのが基本。打つ順番の選択肢を残しておいた方が得になりやすいです。',0],
@@ -5511,7 +5512,7 @@ const TSJ_DOC={
   csq:['C打ち','隅のとなり。隅が空いていると、辺の攻防で不利になりやすい手です。',0],
   baka6:['辺のバカ六','辺の3マスとその内側3マスが自分の色で2×3にそろい、すぐ横のAと中Aが空いた形を作る手。相手がそのAか中Aにすぐ打てる状態だと、辺に入られて一手稼がれる筋が残る悪形です。特にBに打って直上の中Bを返してバカ六を作る手ははっきり悪手。Aで作る手も放置の方がましなことが多いです。',0],
   chiraka:['石を散らかす破り','相手の壁を外側から、斜めに刺したり二方向以上をまとめて返したりして破る手。どうせ破るなら、相手一色の列を一方向だけきれいに返すほうがずっとましです。',0],
-  niseki:['悪形の二石割り','中盤で、別々の方向の石を1つずつ計2石返す手。相手に新しい好形の手を与えやすく、相手の好手を止める目的がないなら避けたい形です。',0],
+  niseki:['二方向の二石返し','中盤で、別々の方向の石を1つずつ計2石返す手。相手に新しい好形の手を与えやすく、相手の好手を止める目的がないなら避けたい形です。',0],
   yabure:['壁の破り','相手の壁（外側で同じ色が3つ縦か横に並んだ真ん中の石や、L字に並んだ角の石）を、外側から返す手。相手に新しい打ち場所を与えやすく、序中盤ではいちばん避けたい返し方です。',0],
   kyokai:['境界の石を返す','黒と白にはさまれた石（境界の石）を返す手。相手の打てる場所が増えにくく、中割りの次に良い返し方です。',1],
   nijuu:['二重返し','縦（横）と斜めを同時に返す手。相手の打てる場所が増えやすく、序中盤では原則として避けたい手です。斜めに返した石を相手が返し戻せないときは例外です。',0],
@@ -5598,6 +5599,9 @@ function baka6(b,me){const res=[];EDGE_LINES.forEach((L,i)=>{for(let k=1;k+2<=6;
     if(!ok) continue;for(const j of [k-1,k+3]) if((j===2||j===5)&&!b[L[j]]&&!b[L[j]+EDGE_IN[i]]) res.push(L[j]+EDGE_IN[i]);}});return res;}
 // TOFの隅に面した中辺（2列目・2行目の中央4マスずつ）の空き数
 function tofMidEmpty(b,m){const r=m>>3,c=m&7,ir=r<4?1:6,ic=c<4?1:6;let e=0;for(let k=2;k<=5;k++){if(!b[ir*8+k]) e++;if(!b[k*8+ic]) e++;}return e;}
+// ストナーの形: 隅 c からのびる辺に相手のセミウイング・ミニウイングがあり、次にそのとなりへ当てられる
+function stonerAt(nb,me,c,myA){return EDGE_LINES.some(L0=>{if(!L0.includes(c)) return false;const L=L0[0]===c?L0:[...L0].reverse();const v=L.map(x=>nb[x]===-me?'x':nb[x]?'o':'-').join('');
+  return v==='---xxxx-'?myA.includes(L[2]):v==='----xxx-'?myA.includes(L[3]):false;});}
 function tesujiOf(b,me,m){const f=flipsOf(b,m,me);if(!f.length) return null;const nb=applyMove(b,m,me);
   const adjE=new Set();for(const s of f) for(const t of NB8[s]) if(!nb[t]) adjE.add(t);const open=adjE.size;
   const oppB=movesOf(b,-me),oppA=movesOf(nb,-me),myA=movesOf(nb,me);let E=0;for(const v of b) if(!v) E++;
@@ -5620,15 +5624,18 @@ function tesujiOf(b,me,m){const f=flipsOf(b,m,me);if(!f.length) return null;cons
   if(edge&&!CORN.includes(m)){for(const L of EDGE_LINES){if(!L.includes(m)) continue;const v=L.map(x=>nb[x]===me?'o':nb[x]?'x':'-').join('');
     if(v==='-oooooo-') add('yama');else if(v==='--oooo--') add('block');else if(v==='-ooooo--'||v==='--ooooo-') add('wing');
     {const i=L.indexOf(m);for(const d of [-1,1]){const a=L[i+d],o=L[i-d];if(a===undefined||b[a]!==-me||(o!==undefined&&b[o])) continue; // 付け手: となりの相手の辺石は1〜2個だけ、反対側は空き
-      let n=0,j=i+d;while(L[j]!==undefined&&b[L[j]]===-me){n++;j+=d;}if(n<=2&&!T.includes('tsuke')) add('tsuke');}}}}
+      let n=0,j=i+d;while(L[j]!==undefined&&b[L[j]]===-me){n++;j+=d;}if(n<=2&&(i===3||i===4)&&!T.includes('tsuke')) add('tsuke');}}}}
   if(!edge&&f.length>=2&&!T.includes('naka')&&!T.includes('nakaP')){ // 引っ張り: 相手のかたまりの端を返し、相手の打てる場所が増えない
     const grp=f.every(s=>NB8[s].some(t=>b[t]===-me));if(grp&&oppA.length<=oppB.length&&open<=3) add('pull');}
   if(XSQ[m]!==undefined&&!b[XSQ[m]]){const c=XSQ[m];
-    if(!oppA.includes(c)&&myA.includes(c)&&E>=20) add('stoner');else if(!oppA.includes(c)) add('xline');
+    if(!oppA.includes(c)&&stonerAt(nb,me,c,myA)) add('stoner');else if(!oppA.includes(c)) add('xline');
     else{ // 相手が隅を取ったあと、となりのCが「相手は打てず自分は打てる」ならハードX
       const b2=applyMove(nb,c,-me),cs=Object.keys(CSQ).map(Number).filter(x=>CSQ[x]===c&&!b2[x]);
       const hard=cs.some(x=>flipsOf(b2,x,me).length&&!flipsOf(b2,x,-me).length);
       add(hard&&f.length===1?'hardX':E<=24?'softX':'xsq');}}else if(CSQ[m]!==undefined&&!b[CSQ[m]]&&!T.includes('yama')&&!T.includes('block')) add('csq');
+  if(CORN.includes(m)&&E<=26){const r=tsjRegions(b),q=r.list[r.of[m]]; // 凸型空きの隅から入る連打
+    if(q.length===4){const cs=Object.keys(CSQ).map(Number).filter(k=>CSQ[k]===m&&q.includes(k)),x=+Object.keys(XSQ).find(k=>XSQ[k]===m);
+      if(cs.length===1&&q.includes(x)&&q.includes(cs[0]+(cs[0]-m))&&!movesOf(nb,-me).some(t=>q.includes(t))&&movesOf(nb,me).includes(x)) add('totsuR');}}
   if(E<=26){const R0=tsjRegions(b),r0=R0.list[R0.of[m]],st0=new Set(r0),nd=flipDirs(m,f);
     if(CSQ[m]!==undefined&&r0.length===2&&st0.has(CSQ[m])&&nd>=3&&f.some(s=>isEdge(s))) add('cStrong');
     if(CSQ[m]!==undefined&&r0.length===4){const c=CSQ[m],x=+Object.keys(XSQ).find(k=>XSQ[k]===c),a=m+(m-c);
@@ -5753,16 +5760,16 @@ const TZ_X={
     h:'辺のAとBが4つとも自分の色になる手をさがします。',
     c:'すぐ内側の中Aの色で、あとの打ちやすさが変わります。考え方の「辺の形」も見てみましょう。',r:['yama','wing','tsuke']},
   tsuke:{g:'edge',lv:2,s:'相手の辺の石のとなりにくっつける',
-    w:'辺の形が早く決まり、相手がその辺でもう1手打つ余地を減らせます。一方向だけ返す付けは特に価値が大きいです。',
-    h:'相手の石が1〜2個だけの辺をさがし、そのとなりに打てるかを見ます。',
+    w:'相手がその辺をすぐ取りにくいので、形を決めながら1手分のプレッシャーをかけられます。一方向だけ返す付けは特に価値が大きいです。',
+    h:'相手の石が1〜2個だけの辺をさがし、となりのBに打てるかを見ます。打ったあと、相手に取り返されにくいかも確かめます。',
     c:'縦と斜めを同時に返す付けは、悪い形になりやすいです。',r:['block','nijuu','baka6']},
   xline:{g:'edge',lv:3,s:'斜めのラインが通っていれば、Xも安全',
     w:'隅を取るには、Xの石をはさむ相手の石が斜めの先に必要です。斜めが自分の石でそろっていれば、相手はすぐには隅に打てません。',
     h:'Xから反対の隅へ向かう斜めのラインを見ます。打ったあとに相手の石が残らなければ通っています。',
     c:'相手がラインの石を1つでも返すと、とたんに隅を取られます。辺づたいに隅を取られないかも確かめます。',r:['stoner','hardX','xsq']},
   stoner:{g:'edge',lv:3,s:'Xに打って、次に隅を取りにいく',
-    w:'相手の辺の弱い形につけこみ、「次に隅を取るぞ」とせまる攻撃です。相手が受けても、こちらが隅を取れる形になりやすいです。',
-    h:'相手の辺の片側に空きが2つある形（ウイングなど）を見つけたら、その側のXを考えます。',
+    w:'Xの石があるので、次に辺へ当てた石を相手が取ると、こちらに隅がまわります。取らなければ、そのまま辺を荒らせます。どちらでも相手がこまる攻撃です。',
+    h:'相手の辺がセミウイング（4石）かミニウイング（3石）で片寄っていたら、空きの多い側のXを考えます。',
     c:'相手がすぐ斜めのラインを切って隅を取れるなら失敗です。中盤の早い時期は特に慎重に。',r:['xline','wing','corner']},
   hardX:{g:'edge',lv:3,s:'隅をあげても、となりのCが自分だけのものに残る',
     w:'相手が隅を取ったあと、Cは「自分は打てる・相手は打てない」場所になります。1手の貯金ができ、最後に打つ順番も入れかわります。',
@@ -5788,9 +5795,9 @@ const TZ_X={
     w:'辺・中辺・Cラインの3方向をまとめて返せるので、2個空きの中でいちばん石をかせげる形です。',
     h:'隅とCだけがあいている所をさがし、Cに打つと何方向返るかをかぞえます。',
     c:'かせぐ手は後に、捨てる手は先に。早く打つと抜き返されやすくなります。',r:['cTake','two','corner']},
-  totsuR:{g:'end',lv:3,s:'凸の形の空きで、自分だけ続けて打つ',
-    w:'Cに打ったあと、残りの空きに相手は入れず、自分だけが打てる形になります。連打で手数を大きくかせげます。',
-    h:'隅・C・Xと、Cの先の辺のマスがあいた形（凸型空き）をさがします。',
+  totsuR:{g:'end',lv:3,s:'凸の形の空きで、隅→Xと続けて打つ',
+    w:'隅に打ったあと、残りの空きに相手は入れず、自分だけが打てる形になります。連打で手数を大きくかせげます。',
+    h:'隅・C・Xと、Cの先のAがあいた形（凸型空き）をさがし、隅のあとにXも打てるかを見ます。Cから入れることもあります。',
     c:'返されると、逆に相手だけが打てる区画になる危険があります。まわりの色を確かめてから打ちます。',r:['tempo','cTake','triX']},
   awaseX:{g:'end',lv:3,s:'隅を取られる前に、自分からXに打っておく',
     w:'どうせ隅を取られるなら、先にXを打って1手かせぎます。奇数の空きの順番を自分に合わせられます。',
@@ -5833,9 +5840,9 @@ const TZ_X={
     h:'返る石が2枚で、方向がちがう手がこれです。同じ方向の2枚なら心配は少なめです。',
     c:'相手の好手を止めるなど、はっきりした目的があるときだけにします。',r:['nijuu','naka','one']},
   wing:{g:'bad',lv:2,s:'辺に5枚ならんで、片側だけ空きが2つ',
-    w:'空きが2つある側から、Xに打って隅をねらう攻撃（ストナー）を受けやすい形です。',
+    w:'空きが2つある側（根元）から、わざと隅を取らせて手数をかせぐ「ウイング攻め」を受けやすい形です。',
     h:'辺を取ったあとの数をかぞえます。5枚で片寄っていたらウイングです。',
-    c:'自分だけがあとで1手打てる「余裕山」になっているなら、逆に強い形です。',r:['stoner','yama','block']},
+    c:'自分だけがあとで1手打てる「余裕山」になっているなら、逆に強い形です。',r:['yama','block','baka6']},
   hole:{g:'bad',lv:3,s:'隅とXだけがあいて、まわりが全部自分の石',
     w:'相手だけが打てる2つ空きになりやすく、隅とXを続けて打たれて大きく損をします。',
     h:'Cを両方うめる前に、隅とXがどちらもあいていないかを見ます。',
@@ -5897,6 +5904,16 @@ const TZ_READ=[
   ['L字空き（隅・C・C と辺のもう1マス）','隅に打つのは緩手になりやすいです。'],
   ['ハイパー偶数','片方しか打てない偶数空き。打てない側は、自分から崩す手（斜めに返す手など）を探します。'],
   ['捨てる手は先に、稼ぐ手は後に','先に稼ぐと、あとで大きく抜き返されやすくなります。迷ったら、石の増減が少なく数えやすい進行を選びましょう。']]},
+ {k:'📒',t:'打ち方の名前',d:'突き・めくり・付け・離し・連打の種類',it:[
+  ['中央での返し方','@tbl:突き=まっすぐ縦に返す=返すのは、並んだ石のまん中（表面）の石,めくり=斜めに返す=返すのは、並んだ石のまん中（表面）の石,引き=辺に向かって縦に返す=返すのは、並びの端の石,刺し=外側へ斜めに返す=返すのは、並びの端の石,被せ=表面側へ斜めに返す=返すのは、並びの端の石,切り=斜めに返す=返すのは、内側にある石,横返し=同じ列の中で返す=ボックスどうし・中辺どうし@同じ「1枚返し」でも、どの石をどの向きに返すかで名前が変わります。名前がわかると、手を言葉で覚えやすくなります。'],
+  ['柱のまわり','中辺や辺に<b>1つだけ</b>立っている石を<b>柱</b>といいます。<ul><li><b>跳び</b>：柱を縦に返す</li><li><b>振り</b>：柱を斜めに返す</li><li><b>割付け</b>：柱のとなりを縦に突く</li><li><b>もたれ</b>：柱のとなりを斜めに返す</li><li><b>沿い</b>：柱のとなりへ縦に引く。中Bに沿う手は、たいてい良くありません</li></ul>'],
+  ['辺での打ち方','@row:付け=--x*----,固め=--o*----,外付け=--*x----,離し=--x-*---,A返し=--x--*--,ダブルA=--o--*--,挟み=--o-x*--,バネ=--x-x*--@<ul><li><b>付け</b>：相手が取りにくいのを見こして、となりのBに打つ</li><li><b>当て</b>：形は付けと似ていますが、こちらは取らせるつもりで打つ</li><li><b>固め</b>：自分の石のとなりのBに打って、つなげる</li><li><b>挟み</b>：あいだの1マスに相手を入らせたいときの形</li></ul>'],
+  ['辺を取る・もぐる','<ul><li><b>取り</b>：相手の辺の石を返す</li><li><b>切返し</b>：相手が切ってきた石を、こちらも切り返す</li><li><b>滑り</b>：すぐ内側の中辺は相手の色のまま、辺だけを取る</li><li><b>潜り</b>：となりに相手の石がある1マス空きに入り、取り返されずに残る</li><li><b>下がり</b>：中Bが相手の石のとき、Aに引く。相手がBに打ち返せなければ好手</li></ul>'],
+  ['付けの良し悪し','<ul><li><b>連続付け</b>：放っておかれても次の手がある、とても良い付け</li><li><b>空付け</b>：取られたあとに続く手がない、ききめのうすい付け</li><li><b>切付け</b>：付けながら、すぐ内側の石を斜めに切る</li><li><b>めくり付け</b>：付けながら、すぐ内側の石を斜めにめくる。たいてい悪い手</li></ul>'],
+  ['連打の種類','@tbl:ピュア連打=隅→C または C→X=中辺が自分の一色,XC連打=X→C=片方の中辺が自分・となりの中辺が相手の一色,X連打=X→隅 または C→隅=Xラインが自分の一色,滑り連打=C→隅=中辺が相手の一色,流星連打=隅→C=Xラインが相手の一色,AC連打=A→C=Cラインが自分の一色,CA連打=C→A=Cラインが相手の一色,凸型連打=隅→X=凸型空き,ホール連打=隅→X=ブラックホール@どれも、1手目のあとに相手がその区画へ入れないことが条件です。まわりの列が<b>どちらかの一色</b>になったら、連打がないかをさがしましょう。'],
+  ['手止まりと逆偶数','<ul><li><b>手止まり</b>：その区画の最後の1マスを打つこと</li><li><b>逆偶数</b>：白から打てない奇数の空き。黒の大事な武器です</li><li><b>逆偶数の相殺</b>：お互いに同じ数だけ逆偶数があって、ふつうの偶数理論にもどった状態</li><li><b>見合い</b>：打ちたい1マス空きが2つあり、1つずつ分け合うことになる形</li></ul>黒が偶数理論に立ち向かう方法は、<b>逆偶数・連打・Xライン通し</b>の3つです。'],
+  ['Xのいろいろ','<ul><li><b>ハードX／ソフトX</b>：隅を取られたあと、Cが逆偶数として残るかどうかのちがい</li><li><b>差し込み</b>：隅を取られるつもりで、偶数の空きにソフトXを打つ</li><li><b>捨てX</b>：隅とXの2個空きで、ラインを通される前に自分からXに打つ</li><li><b>ダイレクトX</b>：相手のX打ちに、反対側のXへ打って隅をねらう</li><li><b>Xライン通し／切り</b>：Xラインを自分の一色にする／相手の一色のラインに自分の石をのせる</li></ul>'],
+  ['抜く・伸び・出過ぎ','<ul><li><b>抜く</b>：中辺・Xライン・Cラインなどの石を、1本まるごと返す</li><li><b>伸び</b>：余裕手を打ちながら、辺を1石のばす</li><li><b>確保</b>：いったん返されても、最後は自分の石になりそうなこと</li><li><b>出過ぎ</b>：価値の低い場所に先に出たせいで、もっと良い場所に打ちにくくなる手</li><li><b>天王山</b>：お互いに打てる大事な場所</li></ul>']]},
  {k:'📐',t:'ボックスのXラインと四辺確定',d:'四連・即発・地中・まだら',it:[
   ['Xラインの4つの並び','@xline<b>c3〜f6・f3〜c6 の4マス</b>の並びは、終盤の入口で見ておくと役に立ちます。解析タブの手筋の行に表示されます。'],
   ['四辺確定の目安','偶数理論どおりに進む終盤では、黒は「辺・中辺・Xライン」の計10本のうち、ほぼ埋めた線（7石以上）を<b>4本ぶん</b>確保できれば勝ちやすい、という目安があります。3本だとたいてい足りません。数え方は「🌱 序中盤の考え方」の四辺確定を見てください。']]},
@@ -5906,7 +5923,7 @@ const TZ_READ=[
   ['打つマス（空き24〜44）','@bar:ボックス=.79,中辺=.96,A=1.11,X=1.14「ボックス＞中辺＞辺＞X」は理論どおりでした。'],
   ['争点','@bar:争点に打つ=.8,争点以外に打つ=1.18お互いに打てる場所がある局面でくらべました。争点に打つほうが、はっきり良い結果です。'],
   ['壁の破り方','@bar:一色の列を一方向=1.18,斜めに刺す=1.52,二方向以上=1.63破るなら一方向だけ、が正解でした。'],
-  ['二石返し','@bar:同じ方向=.83,別々の方向=1.2辺上の二石割りは、全体ではむしろ損が少なく、「打ち過ぎ」は局面次第のようです。'],
+  ['二石返し','@bar:同じ方向=.83,別々の方向=1.2辺で2枚返す手は、全体ではむしろ損が少なく、「打ち過ぎ」は局面次第のようです。'],
   ['偶数理論（空き3〜14）','@bar:奇数空きに打つ=.97,偶数空きに打つ=1.22どちらにも打てるときは、奇数空きから。理論どおりでした。'],
   ['三角空き','@bar:隅=.57,C=1.22,X=1.38Xが一番悪いのは理論どおり。ただし実戦では、Cより隅の方がかなり良い結果でした。'],
   ['四角空き','@bar:C=1,X=1.26「まずC取りから考える」は理論どおりでした。'],
@@ -5916,46 +5933,46 @@ const TZ_READ=[
   ['辺の形','くわしい数字は「🌱 序中盤の考え方」の辺の形にのせています。「余裕」の付く形が強く、片側が欠けたり間が空いた形が弱いのは理論どおりでした。解析タブの「辺の形」で、マイナスになりやすい形には ⚠️ を付けています。'],
   ['四辺確定と勝率','@pct:三確=17,三確半=37,四確弱=56,四確=75,四確半=93,五確=98終局の盤面で、最後の一手を打てなかった側の勝率です。目安どおり、四確が勝ち負けの境目でした。'],
   ['Xラインの四連','四連を持っている側の評価は、平均で少しマイナスでした。四連は「Xライン通しの権利」であって、それだけで有利というわけではないようです。']]}];
-// 図の例: [局面＋手番, 打つ手, その手の評価, くらべる手, その評価, このあとの進み方]。評価は打つ側から見た石差（AIの読みで確かめた局面）
+// 図の例（実戦の局面。向きは f5 始まりにそろえた）: [局面＋手番, 打った手, その手の評価, くらべる手, その評価, 実戦のこのあと4手, 何手目]。評価は打つ側から見た石差（AIの読みで確かめた局面）
 const TZ_EX={
-  one:[["-XXX------XO----OOOXO----OXXXO---OOOOXO---XXXXX-----------------X",13,1,32,-7.5,"f7b6e7a6"],["-----------OOX---XOOOO--XXXXOO---OXOOOO-OXXXXX------------------X",32,1.8,3,-7,"a3h5f1g4"]],
-  cut:[["----------X------OXOO----XXOO-----XOO-----X---------------------O",24,2.3,41,-4.1,"f2d2a3a2"],["----XO----XOOO----OOXX---OOOX-----OXXX------OX------------------X",3,-0.3,43,-7.2,"c1d6f4b5"]],
-  chiraka:[["-------------------OOX----XOXOO---XXOOXX--XXOXXX--OOOO----O--O--X",18,-10.2,31,0.1,"b6h4b5b7"],["--X-XO-----XX----XXXXX---OOXOOO---OXOOO---OXOX-----O------------X",33,-11.3,52,0.9,"c7g6e7f7"]],
-  xline:[["-O-XXXX-O-OXXX--OXXOXO--OXOXOO--OXOOOO--OOXXOO--O-XXO----XXX-O--X",14,0,22,-5.3,"g3h3b2g4"],["--XXXXX-O-OOOO--OOXOOOO-OOOOOO-XOOOOXOXXOOXOOXXXO-OXXO-X-OOOOOO-X",14,6,23,-4,"b2a1b1b7"]],
-  baka6:[["--OOO-----XOO-X--XXXOXOO-XXXXOOOXXXXOOOO-XXOXO-O--X-OX-O--------O",58,-8.3,13,3.7,"e8d7d8f8"],["-------------------OOX----XOXOO---XXOOXX--XOXXXX--O-OO-------O--X",31,-9.1,59,1,"d7f2b6d8"]],
-  tempo:[["---XO------XXO-OXXXXOXOO-XOOOOXO-XXOOOXO-XXOOOOO--OOOO-O---OOO--O",5,5.6,2,0.5,"g7c1c2a6"],["--XXXX----XOXX--XXOXXXXXOOXOOXXX-OOXXOXXOOOOXXO---XOOX----XXXXX-O",47,9.5,54,4.6,"b2g7h7g1"]],
-  par:[["--OOOO----OOOO--XXOOOXXXXXOXOOXXXOXXXOXXXXXXOOO-X-OOOO-O--OOOOO-X",47,8,9,-8,"h2b2b1g2"],["--OOOOO---OXOO--XXXXXO-X-XOXOOX---XOXXX--XXXXXXX--XOOOX--XXX---XO",32,-1.5,33,-7.7,"b5b7b2a7"]],
-  triX:[["-XXXXXXX--XXXOOOXXOXXXOOOOXXXXOO-XXXOXOOXXOXXXOOX-OOXOOO--OOOOOXO",9,-10,8,0,"a5b7a1a2"],["XX-OOO-OXXXOOOO-XXXXXOXXXXXXXXOXXOOOOOOOXXOOOOOOX-OOXX-X--OOXX--O",54,-16,2,0,"c1b7h8g8"]],
-  stop:[["-O-XXXXXX-OOOOX-XXXOOXOOXXXOXXOXXXXXOOOXXXXOOXOX--OXXXOX-OOOOOOOO",15,4,48,-10,"c1a7a1b2"],["-OOOOOO---OXXO-O-XXOOXXX-XXXOOXXXXOOXOX-XOOOOXOOOOOOXOX-XXXXXXXXO",39,4,55,-2,"g2a4b2a1"]],
-  totsuR:[["--OOOOO---OOOO--XXXOOOOOXXXXXXXXXXXOXOXX-XXOOXXX--XXXXXX-XXXXXOXO",48,10,56,10,"g2a8h2a6"],["--OOO-----OOOO-O--OOOOOXXXXXOOXX-XXOOOOOXXXXXXOX--O-------------X",6,13.3,7,13.3,"b3h1d7g2"]],
-  kyokai:[["------------------XOOO----XXOXX---XOXX----XOXOXX--XOOO-----OO---O",22,2.4,33,-3.7,"d2h4g5e2"],["--XX----X-XX-O--XXXXO---XXXXOO---XXXO---OOXX--------------------O",12,1.7,32,-5.8,"f5f6f3d7"]],
-  pull:[["---XXXX---XXOO----OXOO---OOOOOO---OOXX----OXXX------------------X",38,2,33,-6.2,"b1h4d7d8"],["--------O--O----OOOOOO--OXXXXXX-OXOXX---OO-XX---O---------------O",42,7.7,31,-6.4,"c2c1d1e1"]],
-  xsq:[["----O-----O-O----OOOOOXX--OOOXXX--XOXXXX--XXOOX---XXO-------XO--X",9,-19.4,25,0.2,"b4f2d8a4"],["----------XOO----XOOOO---XXXOO---OXXXOX---OXXO-----OX-----------O",9,-33.8,24,-0.8,"b6d8c8e8"]],
-  yoyuU:[["-----O-----XOO-X---XXOXX--XXOXOX--XOXOO--XOOOOO-----OX----------O",2,1.6,40,-3,"e8d7d8c7"],["--X-OOOOX--XXXXOXXOXOXXOXOXOXXXOXXOOOOXOXOOXXOOO-OOOOOOO---XXX--O",3,4,10,-4,"a7b1c2b2"]],
-  wall:[["---X------XXO---OOOXXO--OOOXX-----OXX----XOXXO----O-X-----------O",60,-24.4,32,0.5,"a5b5a6e1"],["-----------X------OXXX----OXOXO--OOOXXOO-XXXXXO-----------------O",40,-18.3,50,1.6,"h3c2b3h4"]],
-  softX:[["-XXXXXX-X-XOOX--XXOXOXXXXOOXXOOOXOXXOXO-XXXOXOOOXXXXXX-XX-OOO-X-X",54,-30,39,0,"h2h5h8g2"],["-OOOOO--O-OOXX--OOXOOXOO-OXXOOXXXXXXXXXXXXXXXXX-X-OXXXX--OOOOO--O",14,-20,6,0,"h1h2g1g8"]],
-  two:[["OXXXXXXXOOOOOXOXOOOOXOOXOOXXOXXXOOXOOXX--XOOOXXXX-OOXX-X----OX-XO",54,-12,40,0,"h5g8b8a6"],["OOOOOOXX--XOOXXX-XXXXXXXOXXOXXXXOXOXXXXXOXOOOOXX-OXOOOO-OX--OOO-X",59,-10,48,0,"a7h7c8a2"]],
-  block:[["-----------------O-XXXXX-XXXXXXX--OOXOO---OOOOXX--OOOO---O--O---X",39,2.3,58,-6.8,"a3b5a4b6"],["-----------O----XXOO-O--XXOOO---XXOXX----OOXX-------------------X",40,4.5,50,-0.9,"c7d8f7f6"]],
-  awaseX:[["XOOXXX--XXOXXX-OXOXXOXXOXOXOOXXOXOOXXOXXXOOXOXXX--XXXX-----XO---O",14,6,55,2,"b7h7f8g8"],["-OOOOO----OXOO-XXOOOOOXOXOOOOXOOOOOOXOXOOOXXXXOOOOXX-X-OXOXXXX--X",14,2,63,-16,"e7h8g7g8"]],
-  tof:[["--OXO-----OOOO----OOOOOOXXOXOOOOXXOXOOOOXXOXOXOOX-XOXX-O-XXXXX--X",14,6,15,-10,"h2h1g8h8"],["-OOOOOO-X-OOXO--XXOOOX--XXXXOXXOXXXXXXXOXXXXXXOO--XXX-----XXX---O",49,16,54,-1.1,"g2h1g3a7"]],
-  yoyu:[["-----------XXO-OXXXXXXOO-XOOXOXO-XXOOOXO-XXOOOOO--OOOO-O---OOO--O",4,2.5,49,0.3,"d1f1g7c1"],["--XO------XXOO--XXXOXXXXOOXOOXXX-OOXXOXXOOOOOOO---XXXX----X-----O",4,14.1,1,5.6,"f1h6h7e8"]],
-  nakaP:[["----------OOOX----OOOX----OOOOXX--OXOXO----XXOO----XXX----------X",22,-2.5,41,-4.3,"h3h5c6h2"],["----------XXO---X-XXOO--OOOOOO--OOOOOO--XXOOOO------------------X",17,10.2,51,2.9,"c7f1b2c8"]],
-  niseki:[["-XXX------XO----OOOXO----OXXXO---OOOOXO---XXXXX-----------------X",12,-12.7,13,1,"f3b6f1h5"],["------------X-----OXXX---OOXXOX---OOOXO--XXOXO-----OOO----XO----X",46,-9.9,33,-1.9,"c7b5b3g3"]],
-  hardX:[["XO--XXX-XOOOOX--XOXOXXOOXXXXOOOOXXXXXOOOX--XXOOOX----O-------O--X",54,1.9,62,-3.8,"h8c1d1h7"],["-XXXXXX-X-OXXX--XOOXXXOOXXOXXXO-XXOXOXOO-XXXOX-XOXOOOO----OOOOO-O",54,4,14,-2,"h4g6h2a8"]],
-  wing:[["-OOOOO--X-OXX--XXXOOXXXXXOXXOXXXXXXXOXXXXXXXXOO-X-OXOO-----OOOO-X",47,-14,57,2,"g7c8b8h8"],["-XXXXXX---XOOX--OOOXOXX--OOXOXXO-OOOXXXO-OOOXXXO---XXO-O--XX-O--O",23,-15.5,60,-1.9,"e8b8b2g7"]],
-  naka:[["------------O-----OOO-----OXXX----OXX-------X-------------------X",10,0.6,11,-5.2,"g4f3d2f5"],["----------XO------OX-----XOOX-----OOO-----OOOO------------------O",12,-0.3,20,-5.6,"e1f5e3a3"]],
-  gyaku:[["-XXXXXX-O-XOOOO-OOXOOOO-OXOXXOOOOOXOXXO-OOOOOXX---XXOXX---XXXXX-O",47,6,57,-10,"h1h2b7a8"],["----O-----OOOX-XXXXXXXX--XXXOXO-XXXXOOXO-XOXOOOO--XOOOOO-XXXXX--O",5,6.7,40,-1.2,"g2h1b1a4"]],
-  hole:[["-OXXXXX--OOXXX---XOOXXOX--OOOOXX--OOXOOX--OOXXOX----XXXX----X--XX",15,-13.6,0,7.7,"h1d7g2b6"],["-XXXXXX-X-XOOX--XXOXOXXXXXOXXOOO-OOOOXO-OOOOOOX--OOOOO-X---OO---X",58,-20,56,-2,"a5a7a8b8"]],
-  stoner:[["--OXOOO---XXXO--XXOXOXO-XXXOXX-OXXXXXX--XXXXXXX-X-X-X-----X-----X",14,1.4,7,-2.3,"f7h1b2g5"],["----------------OOOOOXXXXXOOXXXXXXOXXXXXOOXOXXXXO-XXOX----XXXXX-X",49,15.1,9,0.2,"g7b2g2h1"]],
-  yabure:[["----X------X-O---XXXOO---XXOOXX--XOOOO--X-OOO-O---OO------------X",38,-10.8,12,-0.2,"f6e7b6f7"],["---XXXX---XXOO----OXOO---OOOOOO---OOXX----OXXX------------------X",50,-17.2,38,0.2,"g5g6d7d8"]],
-  nijuu:[["---O------OOX----OOOOXX--OOOXXX--OOOXOO---XXXX------------------X",16,-15,47,-1,"b6h6a5a4"],["-------------------XXX---OXXX-----OXXOO--XXOXOO---XOOO----OXXO--X",39,-21.8,33,0.6,"b5b7d2a5"]],
-  csq:[["-XXXXXX-X-XOOX--XXOXOXXXXOOXXOXXXOXXOXXXXXXOXOXXXXXXXX-XX-OOO-X-O",15,-12,14,0,"h1g2g7h8"],["-OOOOO--O-OOXX--OOXOOXOO-OXXOOXXXXXXXXXXXXXXXXX-X-OXXXX--OOOOO--O",55,-22,6,0,"h6b2h8a4"]],
-  tsuke:[["XXXXXX--XOOOXX--XOOXOXX-XOOOOOOOXOXXOXO-XXOOXOO-X-OOXX----OOO-X-X",23,6,55,0,"h2h5g1h1"],["----------X-O----XXOOOOOOOOOOO---OOXXOO--XXXX-OO--X-------------X",16,11.4,11,-0.1,"f6a5b2g4"]],
-  cTake:[["-XXOOO----OOOX---OXOOOXO-OXOXX-X-OOXXXX--OXXXXXXOOOOXX--XXXXXXX-X",6,2,9,-8,"g4a6h5h2"],["---OOO--X-OOOOX-XXOOOOO-XOOOOOO-OOOOOOO-OXXXXOO---XXXO------X---X",48,3.5,2,-30.4,"h1h4f8d8"]],
-  corner:[["--OOOOO--XOOOO--XOXXXOXXOOOOOOX-OXOOXOX--OXOXOXXOOOXOOX--XXXXO-XX",56,8,62,0,"a6b1h5h1"],["-OOOOO-XX-OOOOXOXXXOOXO-XOXOOOOOXXOXXXOOXXXOXXOOOXXXXXO-XXXXX--OO",0,2,23,-4,"b2h3h7g1"]],
-  yama:[["--XXXX--O-XXXXO--OXXXOOXXXXOOXOXXXXOXOXXXXOOOXXXXOOOXXXX-OOOOO--X",15,-4,9,-12,"h1g1h8g8"],["--OOOOO--XXXXO--OXXOOOOOXXOXXOOOXXOXXOXOOXOXOXXOOOXXXXXOXXXXX---O",1,10,8,-8,"a1a2h1h8"]],
-  cStrong:[["XXXXXO--XXXXOOOOOOOOXXXX-OOOOOXX-OOOXOOXXXOXXOXX--XOOXOXOOOOOOOOX",6,6,7,4,"h1a4a5a7"],["OOOOOX--XOOOOX--XOOXXXXXXOXXXXXXXXOXOOXXXXXXXO-X-XXXOO---OOOOO--O",48,10,14,10,"a8g2g6g1"]],
-  pass:[["OXXOOO--OXXOOO--OOXOOOO-OOXOOOO-OOXOOOO-XOOXOOO--OXXOO--OOOOOOO-X",48,8,39,-12,"h5h6h3h4"],["OXXOOOOXOOOOOOOXOXOOOXOXOOOOOOOXOOOXOXOXOOOOXOXX--OOOXOX---OXX-OX",62,-8,57,-18,"b8c8b7a7"]]};
+  one:[["---O-X----OXX----OXXOO--OXOXXO--OOXXXX--OOXXX-------------------O",2,1,52,-9.3,"e1g1b2d7",24],["----------O------XXXXX---OXXX---OOOXXX---OOXXX----OOXX---OOO-X--O",24,1.4,29,-3.5,"a6a7e8g8",26]],
+  cut:[["-----------------OOOOO--OOOOOO---XOOOXX-XXXXXXX----XOO----------O",59,-0.1,32,-2,"c8b8e2c7",24],["--X-------XXOX---OXOOO--OXOXOO--OOXXXO--OOXXX-O-----------------X",4,-2,16,-5.2,"f1a3a2g4",25]],
+  chiraka:[["---OO-----OOO----OOXXO--OOXXXXX--XXXXX--XXXXX-------------------O",53,-4.2,45,2.6,"f6a5f2c7",24],["------------X----XXXXX---OXXOOX--OOXOOO---OXOO-----XXO----OX----O",11,-7.8,61,1.9,"f2c2g3h4",24]],
+  xline:[["---OOOOO--XXXOO---XXOOX-OOXOOXXXOOOOXXXXOOXXXXXXO-XOOOXX-XXXX--XO",49,0,2,-2,"h2h3g8f8",48],["OOOOOO--XXXOOO--XXOXXOXXOXOOOXXXOOXOOXOO-OOXXXXX--OXXX----OXXO--O",14,2,55,-2,"g1h1h2g7",48]],
+  baka6:[["--XXXXX---XXOO--OOOXXOX--OXOXXOX-OOOOOXXOOOXOOXX-OXOO--XO-OOO---O",57,-8,15,-2,"f7h3h2f8",44],["------------------OOOOXX--XOOOOX--XXOXOX--XXXXXX---XXO------XO--O",59,-6.5,41,-1,"c7b3b4a4",26]],
+  tempo:[["--OOOO--X-OXOO-XXXXXXXOXXXXXXOOXXOXXOXO-XOXXOX-OXXXXXX--X-OXXX--O",57,-2,62,-4,"b2a1b1g6",48],["-OOOOO----OOXO-OOOOOXOOO-OOXOOX-XXOOOOXXXXOOOXXXX-XXOO-X--OXXO--X",24,0,14,-6,"a8b8b7b2",47]],
+  par:[["OOOOOO---OXXXO-OOXOXXXOOXXOOOOXOXXXXOOOOOOXXXOOO--XXXX----XXXX--X",8,0,55,-14,"g2h1g1h7",49],["O---XXXX-OXXXXXXXOOOOXOXOOOXXOXXXOXXXXXX-XXXXOXX-XXXOO----OOOO--X",8,0,40,-2,"b1a6h7h8",49]],
+  triX:[["-OOO-X----OXOO-XOOXOXOX-OXXOOXOOOXOOOOXOOOOXXXOOOOOOXX-O-XXXXX--X",14,-8,6,0,"h1g1h3a8",49],["XX-OOOO-OXXOOO--XXXXOOXXXXOXXOXXXXXOXOOOXXXXXXOO--XOXOO--XXXXXX-O",14,-4,49,0,"h1c1h2b7",52]],
+  stop:[["XOOOOX-XXXXXOOXOXXXXXXOOXOXXXOXOXOXXXXXOXOXXXXXOX-XXXX-OX---X---O",6,0,58,-10,"b7g7h8b8",52],["-XXXXXXOX-XXXXXXXOOXOOXXXOOOOOXXXOXOOXXXXXOOOOXOX-OOXXO---OOOOOOX",55,-2,49,-16,"b7b2a1a8",55]],
+  totsuR:[["OXOOOOO-OOOOOO--XOOOOOO--XOOXOOOXXXXOXOXOOOOOOXX--OOOXXX-OOOO-X-X",7,0,61,-4,"f8a8a4h3",51],["-O-XXXX---OOOX--OOOOXOXXOXXXOOOOOXXOOXOOOXXXXXO-O-XXXX--OXXXXXO-X",55,2,14,-6,"b7h8h2h6",49]],
+  kyokai:[["-OOO-X----OOOX---XOOXXX--XOOOXX---OOOO----OOOO------------------X",33,-1.1,50,-7.4,"g5b6h4h6",25],["-----------OX--X--XXXX-X--XXXOXX--XOXOXX--OOOOO------O-O--------O",22,-2.8,33,-12.9,"f2e1f1g1",24]],
+  pull:[["---OOOO----OXO---XOOOO----OOXO----OXXXX--XOXOO----X-------------O",51,-1.4,46,-3.2,"b4b5a5g4",24],["----OX-----OOX---XXOOO---OOOOO---OOOOO---XOXOO-----X------------X",50,1.8,10,-1,"e7a6c2c1",23]],
+  xsq:[["--------O-------OOOOOO--OXOOOO--OOXOOXX-OOOXXXX-O-XXXX----XOOX--X",49,-4.6,30,3.7,"a8b8g7g4",33],["-XXXXX----XOXX-O-XXOOXOO--XOOOXO--XOOOOO--XOOO-----OO-----------O",14,-9.9,41,-2.5,"h6h7c7b6",32]],
+  yoyuU:[["----------------X-XXXX---XXXX---XXXOOOO-OOOOOO-----O------------O",24,-3.8,11,-7.5,"a7b3c7c8",20],["------------------XO-OOX--XXOOO----XXXXX---XXXO----XXO-------X--O",58,-1.2,60,-3.4,"h6e8h4e3",20]],
+  wall:[["XOXXXX--XOOOOOOXXOXOXOOXXXOXOOOXXOXOXOOXXXOOOOO-X---------------X",47,-2,50,2,"e7f7f8d8",43],["------------------X-XX----XOXX---OOOOOO---XOO-------------------X",45,-8,53,-0.5,"b3b6d3a5",13]],
+  softX:[["XXXXXXX--XOOOX--XXOOXOOO-OOXXXOOOOOOXOO-XXXXXXO---XXX--O----XX--O",54,-6,14,0,"f7g2a4d8",44],["OXXOOX-XOXXOOX-XOXOOXOOXOOXOOXOXOOOXOOXXOOOOXOOX--OOOOOX--OOOOOXX",49,-6,14,0,"a7g2g1b8",55]],
+  two:[["-OOOOO----OXOO-XOOOXXOX-OOXXXXX-OXOOOXXXOXOOOOXXXXXXXOO-O--XO-O-O",57,-8,31,-2,"c8f8g2h1",48],["OOOOOO--XXXXOO--OXOOXOX--OXOOOX--OOXOOXXOOOXOOO---XOOO---XXX-O--O",24,-10,23,0,"h6h3h4h7",44]],
+  block:[["------------X---OXXXXXX-OOOXOXOOOXOOXOOOOOOOOOOXO-OOO-----OO----X",23,0,53,-14,"a2h7c2f7",35],["----------OXX---OOOOXX--XXXXOXX--OOOXXX-OOOOOXO-----------------O",32,-0.7,39,-4.1,"h6d1f7e7",26]],
+  awaseX:[["-OOOOOOOX-OOXXXXOXOOXOXOOXXXOXOOOXOOXOOOOOXXOOOOO-XXOX----XXXX--O",49,0,0,-10,"a8b8g7h8",52],["XOXXXXX-XOOXXX--XOXOXXOOXOXXOOOOXXOXXXOOXXOOXXXOX-OOOXXO--OOOOXOX",14,-4,49,-12,"b7a8b8h1",55]],
+  tof:[["-OOOOOOOX-OOOOO-XXXOOOOOXXXXOOOOXXXXOOOO-XOOOOO---OOOO----OOO---X",54,0,49,-8,"a7f8h8h6",47],["--OOO-----OOOO--OOOOOO---OOOXXX--OXXXX--OO-X-------X------------X",9,-1.5,32,-10.6,"c6c7c8a4",25]],
+  yoyu:[["----O-------OX----XXXXOOOOOXOOOOOXXXXXXOOXOXXXOOO-XXXX-----XXX--O",5,0,10,-2,"a3a2b3b8",38],["------------XO---XXXXX--XXXXXX--XXXXXX--XXOOOOO-----OO-------O--O",16,-0.3,30,-3.4,"a2g5f1g4",26]],
+  nakaP:[["------------OX----XXXO-O---XXXXX--XXXXOX--XOOOOO--O-OO----------O",22,-1.3,10,-11.2,"f1b6d7c8",24],["------------------XOXX-----OOX-X--OOOOX---OOOXOO---OXO-----OOOO-X",26,1.1,50,-6.2,"b5c2h5h7",23]],
+  niseki:[["-----O-----OO---OXXXXX--OXXXXX--OOOXOX--OOOOXO----OX------------O",52,-9.6,30,-1.6,"f7f2e8g6",26],["-------------------OX---X-OXOO-X-OXOOOO-OXOXOX-O---OOX------OX--X",18,-6.2,22,1.6,"c7c8g8g3",23]],
+  hardX:[["--OOOOO-XX-OXO-X-XOOOOXXXOOXXXOXOOOXOOOX-XOXOXXX---OXO-X--OOOOO-X",49,2,10,-2,"c7a7a6a8",47],["-OOOOOO---OOXO--OXOOOX-OXXOXOXOOXXXXXXOOOXXXOXOO--XXXXX----XOX-XX",14,0,9,-6,"b7g3h1h2",47]],
+  wing:[["-----------------OOOOO--OOOOOO---XXOOXX-XXXXOX----XXXO-----OOOO-O",58,-6.6,30,-0.8,"g3a5f2g4",28],["-XXXX---O-XXXO-XOOXXXO-XOOXOXXOXOOXOXOXX-OXXOOO---XXXX-O--XXXX--X",5,-6,48,-2,"g3a7g8h6",45]],
+  naka:[["--------------------XX-X---XXXXX-OOOXXXX--OOXXXX---XOO----XX-O--O",50,0.4,22,-1.9,"b8d3c3e2",24],["---------------X-------X--OOOOOX-OOOOOOX--OOXXXX--OX-X----------X",22,1.8,41,-1.1,"d8f3e7d3",21]],
+  gyaku:[["-XXXXX----XXO--XOXXOOOOXXXOOXXXXXXOOOXXXO-XOOXOX--OXXO-X-OOOOOO-O",41,-2,9,-14,"b7a8a7b2",48],["OXOOOOO--XXOOO--OXOXOXX-OOOOXOX-OOOXOXO-OOOOOOOO--OXXO-X-OOOOOO-X",39,0,7,-10,"h4h3h2h1",49]],
+  hole:[["-XX-OOO-X-XOOO--XXOXOXXXXOOOXXXXXXOOXXOXX-OOXOOX-O-XXX-X--XXXX--X",50,-8,9,-2,"g2h1h2d1",47],["-OOOOO----OOOOXOXXOOOXXOXXOOOOXOOXXXOOXOOOXOOOOO--XXXXO---X-----O",8,-8,9,0,"b7f8d8e8",46]],
+  stoner:[["----------X--------XX-X--OOOXXX--XOOXX---XOOOO----OOOO-----OOOO-X",49,-0.7,18,-4.1,"g5c8f3h8",25],["---OOOO----OOO--X-OOOOO--XXXOOO-XXXXOOOO-XXXXXOO---X---O--------X",14,-2.1,31,-6.6,"g7h4e7e8",33]],
+  yabure:[["-------------O----XXXOX--XXXXXX--OXXXXX---OXOO----OO------OOO---O",11,-3.9,41,-0.5,"f7a3a4c2",24],["------------------X--XXO---XOXO---XXXOXX--OOOOOX---OOO-X-----O--O",13,-6.9,19,-1.1,"e3b4c7c8",22]],
+  nijuu:[["-----------------O-XO---X-OOOO---XXOOOX--XXXXOO---OOXO------XO--X",59,-5.5,30,0,"b4c3c8c2",23],["------------------XO-X-----OOOOO--XOXOO---XOOOXX--XOOO----O-----X",60,-9.3,10,0.3,"g8h3h5g3",21]],
+  csq:[["-XXXXX----OOXX---OOOXO----OXXO--OOOOOOO-XXXXXO----XXXX-----X--X-O",57,-4.9,48,-0.4,"c8e8a4a3",34],["--OO------OOOO--OXOOOXX--OXXXXX-XXOXXOX-XXXOOO-X--XXO------X----O",8,-4.4,24,-0.6,"a4a7f8h5",34]],
+  tsuke:[["------------X-----XXXX---OOXXOX--OXOXO---XOOXO----XOXO------XO--O",59,-0.5,57,-3,"c8h3g8f2",24],["----------------XOOOOO--OXOOOO--OOXOOO--XXXXOXX-----O-------OX--X",59,2.1,30,-2.3,"d7g5h5h4",25]],
+  cTake:[["--XOO---OXOOOO--OXXOOOOXOXOXXOOXOOXXXXOXOOOOOOXX--OOOXXX---OXX--X",15,0,6,-4,"h8g8h1g1",47],["-----------XXO-XXXXXXOXXOXXOOXOXOXXOXOOXXOOOOOOX-OOXOO---OOOOO--X",55,0,5,-14,"g7h8g8e1",43]],
+  corner:[["--XXX-----OO-O---XOOOO---XXXXOX--XXXOOX-XXXOXOX--OOXOO-----OOO--X",56,-0.9,1,-2.8,"c8e2g3h3",35],["--XXXXX-O-XXOX--XOXXXXX-XXOOXOX-XOOOOO--XOOOOO-----OO-----------X",0,-0.6,59,-11.8,"b1b2h4a7",35]],
+  yama:[["--OOOOO---XXXO-X--XXOXXX--XXOOOX--XOOOOX--OOOOO------O-O--------O",1,-3.4,41,-4.5,"c7d7d8b4",32],["-----------------XOXX-OO-XXXXOO--XXOOOO-XXXXOOOO--XXXO----OOOOO-O",57,2.6,11,-4.8,"h5h4f3f2",32]],
+  cStrong:[["---XXXXX---OOOO-OOOOOOXXXOOOOXXXXOOXOXXXOOXOXXXX-OOXOXX--OOOOOXXX",48,2,2,-4,"a8h2h7c2",51],["--OOOOOXOOOOOOOXXOXXXXOX-XOOXOOX-XOXXXOOXOXXXXOO---XXX-O--OX-X-OX",1,-4,48,-10,"a1g7a5a4",49]],
+  pass:[["XXXXXXXX-XOXOOOX-XXXXXOX-XXXXOOX-XXXOXXX--XOOXXX--XXXXXX---XOOO-O",63,4,58,2,"b6a6c8b8",49],["-OOOOOOO--OXXXXOOOOOOXXOOOOOXXOOOOXXXXOOOXXXOOOOOXXXOO--OXXXOOO-X",63,0,8,0,"h7g7a2a1",55]]};
 // ---- 📖 手筋ずかん（一覧・くわしいページ・考え方・成績） ----
 const TZ={tab:'list',cat:'all',key:null,sec:null,ex:0,st:0,q:'',focus:[],top:0,back:null};
 const TZ_ORD=TZ_CAT.flatMap(([c])=>Object.keys(TZ_X).filter(k=>TZ_X[k].g===c));
@@ -5985,7 +6002,8 @@ function tzHi(k,b,me,m){const nb=applyMove(b,m,me),R=tsjRegions(b),reg=R.list[R.
     case 'yoyu':return mine.filter(x=>!opp.includes(x)&&x!==m);
     case 'tempo':{const oa=movesOf(nb,-me),my=movesOf(nb,me).filter(x=>!oa.includes(x));return tsjRegions(nb).list.filter(r=>!r.some(x=>oa.includes(x))&&r.filter(x=>my.includes(x)).length>=2).flat();}
     case 'hardX':return [c,...cs.filter(x=>!b[x])];
-    case 'xsq':case 'softX':case 'csq':case 'stoner':return [c];
+    case 'xsq':case 'softX':case 'csq':return [c];
+    case 'stoner':return [c,...EDGE_LINES.filter(L0=>L0.includes(c)).flatMap(L0=>{const L=L0[0]===c?L0:[...L0].reverse();const v=L.map(x=>nb[x]===-me?'x':nb[x]?'o':'-').join('');return v==='---xxxx-'?[L[2]]:v==='----xxx-'?[L[3]]:[];})];
     case 'xline':return (c===0||c===63?[0,1,2,3,4,5,6,7].map(i=>i*9):[0,1,2,3,4,5,6,7].map(i=>7+i*7));
     case 'hole':for(const q of CORN){const x=+Object.keys(XSQ).find(z=>XSQ[z]===q);if(!nb[q]&&!nb[x]&&Object.keys(CSQ).map(Number).filter(z=>CSQ[z]===q).every(z=>nb[z]===me)) return [q,x];}return [];
     case 'baka6':{const was=baka6(b,me);return EDGE_LINES.includes(EDGE_LINES.find(L=>L.includes(m)))?baka6(nb,me).filter(x=>!was.includes(x)).flatMap(x=>{const i=EDGE_LINES.findIndex((L,j)=>L.includes(m)&&L.includes(x-EDGE_IN[j]));return i<0?[x]:[x,x-EDGE_IN[i]];}):[];}
@@ -5994,9 +6012,9 @@ const tzPos=c=>({b:[...c.slice(0,64)].map(x=>x==='X'?1:x==='O'?-1:0),me:c[64]===
 // 例の局面を1手ずつの場面にする
 function tzSteps(k,e){const {b,me}=tzPos(e[0]),m=e[1];const f=flipsOf(b,m,me),nb=applyMove(b,m,me),o0=movesOf(b,-me).length,o1=movesOf(nb,-me);
   const T=tesujiOf(b,me,m);const hi=tzHi(k,b,me,m);
-  const out=[{b,hi,st:m,t:k==='yoyu'?`${tzDot(me)}<b>${tzCol(me)}の番</b>。色のついたマスが、${tzCol(me)}だけが打てる余裕手です。ここでは使わずに ★ ${sqName(m)} へ打ちます。`:`${tzDot(me)}<b>${tzCol(me)}の番</b>。★ の ${sqName(m)} に打つと…？`}];
+  const out=[{b,hi,st:m,t:k==='yoyu'?`${e[6]?`実戦の${e[6]}手目、`:''}${tzDot(me)}<b>${tzCol(me)}の番</b>です。色のついたマスが、${tzCol(me)}だけが打てる余裕手です。ここでは使わずに ★ ${sqName(m)} へ打ちます。`:`${e[6]?`実戦の${e[6]}手目、`:''}${tzDot(me)}<b>${tzCol(me)}の番</b>です。${TSJ_DOC[k][2]?'★ の':'この対局では、★ の'} ${sqName(m)} に${TSJ_DOC[k][2]?'打つと…？':'打ちました。すると…？'}`}];
   out.push({b:nb,hi,nw:m,fl:f,dt:o1,t:`<b>${f.length}枚</b>返りました（開放度 <b>${T?T.open:'-'}</b>）。${tzCol(-me)}の打てる場所は <b>${o0} → ${o1.length}か所</b>${o1.length?'（小さい点）':'。パスです！'}`});
-  let x=nb,p=-me;const pv=e[5]||'';for(let i=0;i<pv.length;i+=2){const q=parseSq(pv.slice(i,i+2));let ps='';if(!flipsOf(x,q,p).length){ps=`${tzCol(p)}はパス。`;p=-p;}const g=flipsOf(x,q,p);if(!g.length) break;x=applyMove(x,q,p);out.push({b:x,hi,nw:q,fl:g,t:`${i?'':'このあとの進み方の例です。'}${ps}${tzDot(p)}${tzCol(p)}が <b>${sqName(q)}</b> に打って ${g.length}枚返します。`});p=-p;}
+  let x=nb,p=-me;const pv=e[5]||'';for(let i=0;i<pv.length;i+=2){const q=parseSq(pv.slice(i,i+2));let ps='';if(!flipsOf(x,q,p).length){ps=`${tzCol(p)}はパス。`;p=-p;}const g=flipsOf(x,q,p);if(!g.length) break;x=applyMove(x,q,p);out.push({b:x,hi,nw:q,fl:g,t:`${i?'':'実戦では、こう進みました。'}${ps}${tzDot(p)}${tzCol(p)}が <b>${sqName(q)}</b> に打って ${g.length}枚返します。`});p=-p;}
   return out;}
 const tzSign=v=>(v>0?'+':v<0?'−':'±')+Math.abs(v).toFixed(1);
 function tzFigHTML(k){const E=TZ_EX[k];if(!E) return '';const e=E[TZ.ex]||E[0],S2=tzSteps(k,e);TZ.st=Math.max(0,Math.min(TZ.st,S2.length-1));const s=S2[TZ.st],good=TSJ_DOC[k][2];
@@ -6009,18 +6027,21 @@ function tzFigHTML(k){const E=TZ_EX[k];if(!E) return '';const e=E[TZ.ex]||E[0],S
 const TZ_EDGE=[['余裕山','-ooooo--',5,4.7],['余裕ウイング','--oooo--',5,4],['山','-oooooo-',null,1.9],['余裕セミウイング','--ooo---',2,1.8],['ウイング','-ooooo--',null,.4],['ブロック','--oooo--',null,-.2],['ミニウイング','-ooo----',null,-2.1],['セミブロック','--ooo---',null,-2.2],['セミウイング','-oooo---',null,-2.8],['不安定ウイング','-o--oo--',null,-2.9],['不安定ブロック','--o--o--',null,-3.5],['内側の爆弾','--xoox--',null,6.1]];
 const tzStrip=(v,mid)=>{const b=new Array(64).fill(0);[...v].forEach((c,i)=>{b[i]=c==='o'?1:c==='x'?-1:0;});if(mid!=null) b[8+mid]=-1;return tzSvg(b,{h:mid!=null?2:1,hi:mid!=null?[8+mid]:[]});};
 function tzFig(n,arg){const z=()=>new Array(64).fill(0);
+  if(n==='row') return `<div class="tzG">${arg.split(',').map(x=>{const [t,v]=x.split('='),b=z();[...v].forEach((c,i)=>{b[i]=c==='o'?1:c==='x'?-1:0;});const st=v.indexOf('*');return `<div><b>${t}</b>${tzSvg(b,{h:1,st:st<0?undefined:st})}</div>`;}).join('')}</div><p class="st tzC">●が自分、○が相手。★ に打ちます</p>`;
+  if(n==='tbl') return `<div class="tzTb">${arg.split(',').map(x=>{const [t,o,d]=x.split('=');return `<div><b>${t}</b><em>${o}</em><span>${d}</span></div>`;}).join('')}</div>`;
   if(n==='squares'){const lb={};for(const L of EDGE_LINES) L.forEach((s,i)=>{if(i&&i<7) lb[s]='CABBAC'[i-1];});for(const x in XSQ) lb[x]='X';for(const c of CORN) lb[c]='隅';
     return `<div class="tzF">${tzSvg(startBoard(),{lb,hi:[18,19,20,21,26,29,34,37,42,43,44,45],cd:1})}</div><p class="st tzC">色のついた所がボックスの外周</p>`;}
   if(n==='edges'||n==='yoyuedge') return `<div class="tzG">${TZ_EDGE.filter(e=>n==='edges'?true:e[0].startsWith('余裕')).map(([t,v,mid,a])=>`<div><b>${t}</b>${tzStrip(v,mid)}<span class="${a>=1?'g':a<=-1?'r':''}">${tzSign(a)}石</span></div>`).join('')}</div>${n==='edges'?'<p class="st tzC">黒が持つ側。左右が逆の形も同じ名前です</p>':''}`;
   if(n==='baka'){const b=z();for(const s of [2,3,4,10,11,12]) b[s]=1;return `<div class="tzF s">${tzSvg(b,{h:3,hi:[5,13],lb:{5:'A',13:'中A'}})}</div>`;}
   if(n==='shapes'){const F=[['縦2個空き',[0,8]],['三角空き',[0,8,9]],['四角空き',[0,1,8,9]],['凸型空き',[0,8,9,16]],['L字空き',[0,1,8,16]]];
     return `<div class="tzG c3">${F.map(([t,e])=>{const b=z();for(let r=0;r<4;r++) for(let c=0;c<4;c++) if(!e.includes(r*8+c)) b[r*8+c]=1;return `<div><b>${t}</b>${tzSvg(b,{w:4,h:4,hi:e})}</div>`;}).join('')}</div><p class="st tzC">左上が隅。色のついたマスが空きです</p>`;}
-  if(n==='xline'){const F=[['四連',[1,1,1,1],'その色の側が、X打ちでラインを通す権利を一方的に持つ'],['即発',[1,1,-1,-1],'どちらからもX打ちで通せる。終盤が複雑になりやすい'],['地中',[-1,1,1,-1],'あまり気にしなくてよい。両方のXに打てば通る分だけ、内側がわずかに有利'],['まだら',[1,-1,1,-1],'基本的に何も起きない']];
+  if(n==='xline'){const F=[['四連',[1,1,1,1],'その色の側が、X打ちでラインを通す権利を一方的に持つ'],['即発',[1,1,-1,-1],'どちらからもX打ちで通せる。終盤が複雑になりやすい（●○○○も同じ）'],['地中',[-1,1,1,-1],'あまり気にしなくてよい。両方のXに打てば通る分だけ、内側がわずかに有利'],['まだら',[1,-1,1,-1],'基本的に何も起きない']];
     return `<div class="tzXL">${F.map(([t,v,d])=>{const b=z();v.forEach((c,i)=>{b[18+i*9]=c;});return `<div>${tzSvg(b,{x0:2,y0:2,w:4,h:4,hi:[18,27,36,45]})}<p><b>${t}</b><br>${d}</p></div>`;}).join('')}</div>`;}
   if(n==='bar'||n==='pct'){const L=arg.split(',').map(x=>x.split('=')),pc=n==='pct';return `<div class="tzR">${L.map(([t,v])=>{v=+v;const g=pc?v>=50:v<1,r=pc?v<50:v>1;return `<div><span>${t}</span><em>${pc?'':'<u></u>'}<i class="${g?'g':r?'r':''}" style="width:${pc?v:v/1.8*100}%"></i></em><b>${pc?v+'%':v.toFixed(2)+'倍'}</b></div>`;}).join('')}</div>`;}
   return '';}
 // 本文の先頭の @図の名前（@bar:… は棒グラフ）を図に置きかえる
-function tzBody(t){let m;if((m=/^@(bar|pct):((?:[^=,]+=\d*\.?\d+,?)+)/.exec(t))) return tzFig(m[1],m[2].replace(/,$/,''))+`<div class="tzx">${t.slice(m[0].length)}</div>`;
+function tzBody(t){let m;if((m=/^@(row|tbl):([^@]+)@/.exec(t))) return tzFig(m[1],m[2])+`<div class="tzx">${t.slice(m[0].length)}</div>`;
+  if((m=/^@(bar|pct):((?:[^=,]+=\d*\.?\d+,?)+)/.exec(t))) return tzFig(m[1],m[2].replace(/,$/,''))+`<div class="tzx">${t.slice(m[0].length)}</div>`;
   if((m=/^@([a-z]+)/.exec(t))) return tzFig(m[1])+`<div class="tzx">${t.slice(m[0].length)}</div>`;return `<div class="tzx">${t}</div>`;}
 const tzItem=([h,t],i)=>`<section class="tzI"${i!=null?` id="tzi${i}"`:''}><h4>${h}</h4>${tzBody(t)}</section>`;
 const tzLv=k=>`<span class="tzL" aria-label="むずかしさ ${TZ_X[k].lv}/3">${'★'.repeat(TZ_X[k].lv)}<i>${'★'.repeat(3-TZ_X[k].lv)}</i></span>`;
@@ -6042,7 +6063,7 @@ function tzPageHTML(k){const x=TZ_X[k],[n,d,g]=TSJ_DOC[k],e=tsjStat()[k],cat=TZ_
 function tzReadHTML(){const s=TZ_READ.find(x=>x.k===TZ.sec);
   if(!s) return `<p class="st">手筋より広い「考え方」の読みものです。はじめての人は 🔰 からどうぞ。</p><div class="tzRs">${TZ_READ.map(x=>`<button data-tzs="${x.k}"><i>${x.k}</i><span><b>${x.t}</b><small>${x.d}</small></span><u>${x.it.length}項目 ›</u></button>`).join('')}</div>`;
   return `<div class="tzTop"><button class="lk" data-tzback>‹ もどる</button></div><h2>${s.k} ${s.t}</h2><details class="adv tzMk"><summary>もくじ（${s.it.length}項目）</summary><div class="exk">${s.it.map((x,i)=>`<button class="exkb" data-tzi="${i}">${x[0]}</button>`).join('')}</div></details>${s.it.map(tzItem).join('')}`;}
-const tzPlain=t=>t.replace(/^@(?:bar|pct):/,'').replace(/^@[a-z]+/,'').replace(/<[^>]+>/g,'');
+const tzPlain=t=>t.replace(/^@(?:row|tbl|bar|pct):/,'').replace(/^@[a-z]+/,'').replace(/<[^>]+>/g,'');
 function tzFindHTML(w){const lo=w.toLowerCase(),hit=t=>t.toLowerCase().includes(lo);
   const nm=TZ_ORD.filter(k=>hit(tsjName(k))),tx=TZ_ORD.filter(k=>!nm.includes(k)&&hit(TSJ_DOC[k][1]+TZ_X[k].s+TZ_X[k].w+TZ_X[k].h+TZ_X[k].c)),ks=[...nm,...tx];
   const rd=TZ_READ.flatMap(s=>s.it.filter(x=>hit(x[0])||hit(tzPlain(x[1]))).map(x=>[s,x])).sort((a,b)=>hit(b[1][0])-hit(a[1][0]));
@@ -6080,7 +6101,7 @@ $id('docChip').onclick=()=>openTesujiDoc();$id('hDoc').onclick=()=>openTesujiDoc
 document.addEventListener('click',e=>{const a=e.target.closest('[data-gtp]');if(a){e.stopPropagation();tagPractice(a.dataset.gtp);return;}const d=e.target.closest('[data-gdoc]');if(d){e.stopPropagation();openTesujiDoc(d.dataset.gdoc?[d.dataset.gdoc]:null);}},true);
 // 練習「🧩 手筋」: 最善手がはっきりした手筋になっている局面を、棋譜帳の対局から探して出題
 const TSJ_GRP=[['',['any']],['🌱 中盤',['naka','kyo','one','yoyu','stop','edge']],['🏁 終盤',['par','tempo','kasegi','x']]];
-const TSJ_SEL={kyo:['境界の石',['kyokai']],any:['ぜんぶ',null],naka:['中割り',['naka','nakaP']],one:['一石返し',['one']],yoyu:['余裕手',['yoyuU']],stop:['手止まり',['stop','cut','pass']],tempo:['手数稼ぎ・連打',['tempo','pass','cTake','totsuR']],par:['偶数理論',['par','gyaku']],x:['X打ち・ストナー',['xline','stoner','hardX','tof']],kasegi:['稼ぎ手筋',['cStrong','cTake','awaseX','totsuR']],edge:['辺の攻防',['yama','block','tsuke','pull']]};
+const TSJ_SEL={kyo:['境界の石',['kyokai']],any:['ぜんぶ',null],naka:['中割り',['naka','nakaP']],one:['一石返し',['one']],yoyu:['余裕手',['yoyuU']],stop:['相手を追いこむ',['stop','cut','pass']],tempo:['手数稼ぎ・連打',['tempo','pass','cTake','totsuR']],par:['偶数理論',['par','gyaku']],x:['X打ち・ストナー',['xline','stoner','hardX','tof']],kasegi:['稼ぎ手筋',['cStrong','cTake','awaseX','totsuR']],edge:['辺の攻防',['yama','block','tsuke','pull']]};
 try{if(cfg.prts&&!TSJ_SEL[cfg.prts]) cfg.prts='any';}catch(e){}
 function prMakeTesuji(){const tagR=PR.tagReq&&PR.tagN>0?PR.tagReq:null;if(tagR){PR.tagN--;if(PR.tagN<=0) PR.tagReq=null;}const sel=tagR?'any':(cfg.prts||'any');const lo=sel==='par'?10:sel==='x'?12:16,hi=sel==='par'?22:sel==='x'?30:44;
   const {list,me,names}=prGames(false);const games=list.filter(g=>g.moves.length>=(60-hi)*2);
@@ -8223,5 +8244,5 @@ if(!restored) newGame(); else settle();
 libInit();
 loadEval();
 </script>
-<style>.knupd{position:fixed;left:12px;right:12px;bottom:calc(var(--tbh,0px) + 16px + env(safe-area-inset-bottom));z-index:60;display:flex;align-items:center;gap:10px;padding:10px 12px 10px 16px;border-radius:16px;background:#24443a;color:#fff;font-size:14px;box-shadow:0 6px 24px rgba(0,0,0,.25)}.knupd span{flex:1}.knupd button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:7px 14px;background:#27a77c;color:#fff}.knupd i{font-style:normal;padding:4px 6px;opacity:.7}</style><script>(function(){const KN_BUILD="e7e2212840e0";let shown=false,busy=false;async function chk(){if(shown||busy||!navigator.onLine)return;busy=true;try{const r=await fetch("./?u="+Date.now(),{cache:"no-store"});if(r.ok){const t=await r.text();const m=/KN_BUILD="([0-9a-f]{12})"/.exec(t);if(m&&m[1]!==KN_BUILD)show();}}catch(e){}busy=false;}function show(){shown=true;const d=document.createElement("div");d.className="knupd";d.innerHTML="<span>✨ 新しいバージョンがあります</span><button>更新する</button><i>✕</i>";d.querySelector("button").onclick=()=>{location.replace("./?v="+Date.now());};d.querySelector("i").onclick=()=>d.remove();document.body.appendChild(d);}setTimeout(chk,8000);setInterval(chk,30*60*1000);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")setTimeout(chk,1500);});})();</script></body>
+<style>.knupd{position:fixed;left:12px;right:12px;bottom:calc(var(--tbh,0px) + 16px + env(safe-area-inset-bottom));z-index:60;display:flex;align-items:center;gap:10px;padding:10px 12px 10px 16px;border-radius:16px;background:#24443a;color:#fff;font-size:14px;box-shadow:0 6px 24px rgba(0,0,0,.25)}.knupd span{flex:1}.knupd button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:7px 14px;background:#27a77c;color:#fff}.knupd i{font-style:normal;padding:4px 6px;opacity:.7}</style><script>(function(){const KN_BUILD="03f7cf98650b";let shown=false,busy=false;async function chk(){if(shown||busy||!navigator.onLine)return;busy=true;try{const r=await fetch("./?u="+Date.now(),{cache:"no-store"});if(r.ok){const t=await r.text();const m=/KN_BUILD="([0-9a-f]{12})"/.exec(t);if(m&&m[1]!==KN_BUILD)show();}}catch(e){}busy=false;}function show(){shown=true;const d=document.createElement("div");d.className="knupd";d.innerHTML="<span>✨ 新しいバージョンがあります</span><button>更新する</button><i>✕</i>";d.querySelector("button").onclick=()=>{location.replace("./?v="+Date.now());};d.querySelector("i").onclick=()=>d.remove();document.body.appendChild(d);}setTimeout(chk,8000);setInterval(chk,30*60*1000);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")setTimeout(chk,1500);});})();</script></body>
 </html>
