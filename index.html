@@ -3091,34 +3091,42 @@ async function umiFast(b,me,kids,tok){
   return ctAsk({type:'umi',key:r.k,col:r.col,root:inb,seeds:kids.map(([b,me])=>nk(b,me)),lb:c(1),lw:c(-1)},2,tok);}
 function ctCancel(tok){if(tok.ctId&&ctWait[tok.ctId]&&ctW) ctW.postMessage({type:'cancel',id:tok.ctId});}
 function lineStop(tok){tok.cancel=true;ctCancel(tok);}
+// 開始局面（打てる手が全部、向きがちがうだけの同じ局面になる）なら [1手目の盤, 手番, 手の数]。1手目が book になければ null
+async function bcSame(b,me){
+  if(b.filter(v=>v).length!==4) return null;
+  const nb=movesOf(b,me).map(m=>applyMove(b,m,me)),ks=nb.map(q=>bcKeyOf(q,-me,0));
+  if(nb.length<2||!ks[0]||ks.some(k=>k!==ks[0])||!await bookAt(nb[0],-me)) return null;
+  return [nb[0],-me,nb.length];}
 async function bookCount(n){
   if(bcTok) lineStop(bcTok);const tok={cancel:false,seen:0};bcTok=tok;
   const X=+cfg.bkExact,ver=bookVer,sig=ver+'/'+X;
   if(lineMemoSig!==sig){lineMemo=new Map();lineMemoSig=sig;}
   const st=n.bc={ver,X,c:0,i:0,lv:null,done:false,trunc:false,slow:false,tok};
-  const dk=bcKeyOf(n.b,n.me,X),hit=dk&&bcMemo.all()[dk];
-  if(hit){st.c=hit[0];st.i=hit[1];st.done=true;} // 前に数えた結果をすぐ出す（Lv だけ引く）
+  // 開始局面: 打てる4手はどれも向きがちがうだけの同じ局面なので、1手目の数を数えて4倍する
+  let b=n.b,me=n.me,x=1;const s1=await bcSame(b,me);if(tok.cancel) return;if(s1) [b,me,x]=s1;
+  const dk=bcKeyOf(b,me,X),hit=dk&&bcMemo.all()[dk];
+  if(hit){st.c=hit[0]*x;st.i=hit[1]*x;st.done=true;} // 前に数えた結果をすぐ出す（Lv だけ引く）
   const e=await bookAt(n.b,n.me);if(e) st.lv=e.lvl;
   if(hit){if(!tok.cancel) scheduleRender();return;}
   // まず1手ずつたどる（小さい木ならこれがいちばん速い）。1.2秒で終わらなければ、索引でまとめて数えるほうも走らせる。
   // 索引がまだないときは両方を並べて走らせ、先に終わったほうを使う
   const lt={off:false,get cancel(){return this.off||tok.cancel;}};
-  const walk=lineCount(n.b,n.me,X,lt,performance.now()+25000,0).then(r=>({r:r||[0,0]}),err=>({err}));
+  const walk=lineCount(b,me,X,lt,performance.now()+25000,0).then(r=>({r:r||[0,0]}),err=>({err}));
   let a=await Promise.race([walk,new Promise(r=>setTimeout(r,1200,null))]);
   if(!a&&!tok.cancel){
     st.slow=true;let lastR=0;tok.onProg=()=>{const t=performance.now();if(t-lastR>400&&n===node()){lastR=t;scheduleRender();}};scheduleRender();
     if(ctReady(1)) lt.off=true;
-    const fast=lineFast(n.b,n.me,X,tok).then(r=>({r:[r.c,r.i],memo:r.memo}),err=>({err}));
+    const fast=lineFast(b,me,X,tok).then(r=>({r:[r.c,r.i],memo:r.memo}),err=>({err}));
     a=await Promise.race([fast,walk.then(w=>w.r?w:fast)]);
     if(a.err&&!tok.cancel&&/CT_/.test(a.err.message)===false) console.error(a.err);
     if(a.err&&a.err.name==='QuotaExceededError') ctFull=true;
     if(a.err&&!tok.cancel&&a.err.message!=='CT_LIM'&&a.err.message!=='CT_CANCEL'){ // 索引が使えない端末: いままでのやり方
       tok.ix=false;tok.seen=tok.rdN=0;const w=lt.off?{}:await walk;
-      a=w.r?w:await lineMany(n.b,n.me,X,tok).then(r=>({r:r||[0,0]}),err=>({err}));}
+      a=w.r?w:await lineMany(b,me,X,tok).then(r=>({r:r||[0,0]}),err=>({err}));}
     lt.off=true;ctCancel(tok);
     if(a.memo&&lineMemoSig===sig) for(const [K,R] of a.memo) for(let i=0;i<R.length/2;i++) lineMemo.set(K[i*4+1]+','+K[i*4]+','+K[i*4+3]+','+K[i*4+2],[R[i*2],R[i*2+1]]);
     st.slow=false;}
-  if(a&&a.r&&!tok.cancel){st.c=a.r[0];st.i=a.r[1];st.done=true;if(dk&&ver===bookVer) bcMemo.keep(dk,[st.c,st.i]);}
+  if(a&&a.r&&!tok.cancel){st.c=a.r[0]*x;st.i=a.r[1]*x;st.done=true;if(dk&&ver===bookVer) bcMemo.keep(dk,a.r);}
   else if(a&&a.err&&!tok.cancel){if(a.err===UMI_TIMEOUT||a.err.message==='CT_CANCEL') tok.cancel=true;else{st.trunc=true;if(a.err!==LINE_TO&&!/CT_/.test(a.err.message)) console.error(a.err);}}
   if(!tok.cancel||n===node()) scheduleRender();
 }
@@ -8449,5 +8457,5 @@ if(!restored) newGame(); else settle();
 libInit();
 loadEval();
 </script>
-<style>.knupd{position:fixed;left:12px;right:12px;bottom:calc(var(--tbh,0px) + 16px + env(safe-area-inset-bottom));z-index:60;display:flex;align-items:center;gap:10px;padding:10px 12px 10px 16px;border-radius:16px;background:#24443a;color:#fff;font-size:14px;box-shadow:0 6px 24px rgba(0,0,0,.25)}.knupd span{flex:1}.knupd button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:7px 14px;background:#27a77c;color:#fff}.knupd i{font-style:normal;padding:4px 6px;opacity:.7}</style><script>(function(){const KN_BUILD="7b4233438ab4";let shown=false,busy=false;async function chk(){if(shown||busy||!navigator.onLine)return;busy=true;try{const r=await fetch("./?u="+Date.now(),{cache:"no-store"});if(r.ok){const t=await r.text();const m=/KN_BUILD="([0-9a-f]{12})"/.exec(t);if(m&&m[1]!==KN_BUILD)show();}}catch(e){}busy=false;}function show(){shown=true;const d=document.createElement("div");d.className="knupd";d.innerHTML="<span>✨ 新しいバージョンがあります</span><button>更新する</button><i>✕</i>";d.querySelector("button").onclick=()=>{location.replace("./?v="+Date.now());};d.querySelector("i").onclick=()=>d.remove();document.body.appendChild(d);}setTimeout(chk,8000);setInterval(chk,30*60*1000);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")setTimeout(chk,1500);});})();</script></body>
+<style>.knupd{position:fixed;left:12px;right:12px;bottom:calc(var(--tbh,0px) + 16px + env(safe-area-inset-bottom));z-index:60;display:flex;align-items:center;gap:10px;padding:10px 12px 10px 16px;border-radius:16px;background:#24443a;color:#fff;font-size:14px;box-shadow:0 6px 24px rgba(0,0,0,.25)}.knupd span{flex:1}.knupd button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:7px 14px;background:#27a77c;color:#fff}.knupd i{font-style:normal;padding:4px 6px;opacity:.7}</style><script>(function(){const KN_BUILD="c2a3bc08dbd6";let shown=false,busy=false;async function chk(){if(shown||busy||!navigator.onLine)return;busy=true;try{const r=await fetch("./?u="+Date.now(),{cache:"no-store"});if(r.ok){const t=await r.text();const m=/KN_BUILD="([0-9a-f]{12})"/.exec(t);if(m&&m[1]!==KN_BUILD)show();}}catch(e){}busy=false;}function show(){shown=true;const d=document.createElement("div");d.className="knupd";d.innerHTML="<span>✨ 新しいバージョンがあります</span><button>更新する</button><i>✕</i>";d.querySelector("button").onclick=()=>{location.replace("./?v="+Date.now());};d.querySelector("i").onclick=()=>d.remove();document.body.appendChild(d);}setTimeout(chk,8000);setInterval(chk,30*60*1000);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")setTimeout(chk,1500);});})();</script></body>
 </html>
