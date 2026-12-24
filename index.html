@@ -5458,11 +5458,11 @@ function bookPoints(b,me,best,other){const P=[],N=[];let E=0;for(const v of b) i
   if(TA.tags.includes('tof')) P.push(`${sqName(best)} はTOF。相手の色に囲まれた隅の空きに中辺を返さずXを打ち、相手が隅を取ると残りが自分の余裕手になります`);
   if(TA.tags.includes('stoner')) P.push(`${sqName(best)} はストナー。次に辺の石へ当てて隅をねらうX打ちで、中盤で勝負を決められる数少ないXです`);
   if(TB&&TB.tags.includes('niseki')&&!TA.tags.includes('niseki')) N.push(`${sqName(other)} は別々の方向に1石ずつ返す二石返しで、相手に新しい好形の手を与えやすい手です`);
-  if(TB&&TB.tags.includes('baka6')&&!TA.tags.includes('baka6')) N.push(`${sqName(other)} は辺のバカ六（辺と中辺の2×3が自分の色にそろい、横のAと中Aが空く形）を作り、相手にAや中Aから辺に入られて一手稼がれる筋を残します`);
+  if(TB&&TB.tags.includes('baka6')&&!TA.tags.includes('baka6')) N.push(`${sqName(other)} は辺のバカ六（辺と中辺の2×3が自分の色にそろい、横のAと中Aが空く形）を作ります。相手が中Aにすぐ打てるので、一手稼がれる筋が残ります`);
   if(TB&&TB.tags.includes('hole')) N.push(`${sqName(other)} はブラックホール（自分の色に囲まれた隅のななめ2個空き）を作ります`);
   // 争点・余裕手の温存
   if(other!=null&&E>=14){const opp=new Set(movesOf(b,-me));const mut=movesOf(b,me).filter(x=>opp.has(x));
-    if(opp.has(best)&&!opp.has(other)) P.push(`${sqName(best)} は相手も打ちたい「争点」${mut.length<=3?`（いまの争点は ${mut.map(sqName).join('・')}）`:''}。${sqName(other)} は相手が打てない場所なので、${sqName(other)} を先に打つより争点を押さえる方が大きいです`);
+    if(opp.has(best)&&!opp.has(other)) P.push(`${sqName(best)} は相手も打てる「争点」の場所${mut.length<=3?`（いまお互いに打てるのは ${mut.map(sqName).join('・')}）`:''}。${sqName(other)} は相手が打てない場所なので、${sqName(other)} を先に打つより争点を押さえる方が大きいです`);
     if(!opp.has(other)&&E<=30&&TB&&TB.tags.includes('yoyuU')&&!TA.tags.includes('yoyuU')) N.push(`${sqName(other)} は自分だけが打てる余裕手。余裕手はなるべく温存して、相手の手が詰まった時に使うと効果的です`);}
   // ラストボックス
   {const BOX=[];for(let r=2;r<=5;r++) for(let c=2;c<=5;c++) BOX.push(r*8+c);const emp=BOX.filter(i=>!b[i]);
@@ -5532,7 +5532,7 @@ function explData(n){if(!n||isOver(n)) return null;const vs=valsOf(n);if(!vs) re
   if(A.odd===true&&B&&B.odd===false) reasons.push('奇数の空きに打つ（偶数理論）');if(B&&A.f<B.f&&!reasons.length) reasons.push('返す石が少なく、相手に手を与えにくい');
   const BP=bookPoints(n.b,n.me,best,other);const diff=B?(vs[best]-vs[other])/100:0;
   const E=n.b.filter(v=>!v).length;const ph=E>=44?'序盤':E>=20?'中盤':'終盤';const mA=movesOf(n.b,n.me).length,mB=movesOf(n.b,-n.me).length;const opp=new Set(movesOf(n.b,-n.me));const mut=movesOf(n.b,n.me).filter(x=>opp.has(x)).length;
-  const kind=Math.min(mA,mB)<=4&&E>=16?'手数志向の局面':mut===0&&E>=16?'争点のない局面':'';
+  const kind=Math.min(mA,mB)<=4&&E>=16?'手数志向の局面':mut===0&&E>=16?'争点の少ない局面':'';
   // ひとことで
   const tieNames=ties.map(m=>`<b>${sqName(m)}</b>`).join('・');
   let head;if(ties.length>1&&(!real||realTie)) head=(realTie?`実戦の <b>${sqName(nx.mv)}</b> も最善。`:'')+`ここは ${tieNames} が同じ評価で最善（${fmt2(vs[best])}）${B?`。次の ${sqName(other)} とは${diff.toFixed(1)}石差`:''}`;
@@ -5545,7 +5545,7 @@ function explSheet(){const n=node();const D=explData(n);if(!D){toast(isOver(n)?'
   const why=[...reasons,...BP.P].filter(t=>t!==D.key);const bad=BP.N.filter(t=>t!==D.key);const L=exLinks([...why,...bad]);
   openSheet(`<h2>🗣️ AIの解説</h2><p class="st" style="margin-top:-4px">${plyNo(S.cur)}手目・${n.me===1?'● 黒':'○ 白'}の番</p>
     <div class="exHead">${D.head}</div><p class="exKey">👉 ${D.key}</p>
-    <p class="st" style="font-size:13px">📋 ${D.ph}（空き${D.E}）・打てる場所 自分${D.mA}／相手${D.mB}・争点${D.mut}か所${D.kind?'・'+D.kind:''}</p>
+    <p class="st" style="font-size:13px">📋 ${D.ph}（空き${D.E}）・打てる場所 自分${D.mA}／相手${D.mB}・お互いに打てる場所${D.mut}${D.kind?'・'+D.kind:''}</p>
     ${D.tieF.length?`<div class="sect">👑 同じ評価の最善手（${D.tieF.length}つ）</div><ul class="exl">${D.tieF.map(x=>`<li>${x.t}</li>`).join('')}</ul><p class="st" style="font-size:12px">どれを打っても評価は同じ。形の好みや、得意な展開で選んでOKです</p>`:''}
     ${!B&&D.ties.length>1?'':`<div class="sect">💡 なぜ ${D.ties.length>1?D.ties.map(sqName).join('・'):sqName(best)}？${D.ties.length>1&&B?`<small>（${sqName(other)} とくらべて）</small>`:''}</div>${why.length?`<ul class="exl">${why.map(r=>`<li>${r}</li>`).join('')}</ul>`:'<p class="st">上の「👉」がいちばんの理由です。ほかは深い読みで差がつく部分です。</p>'}`}
     ${bad.length&&B?`<div class="sect">⚠️ ${sqName(other)} の気になる点</div><ul class="exl">${bad.map(r=>`<li>${r}</li>`).join('')}</ul>`:''}
@@ -5806,17 +5806,17 @@ function regionOdd(b,s){ // 偶数理論: s を含む空きマスの塊（隣接
 const TSJ_DOC={
   corner:['隅','隅の石は二度と返されない確定石。そこから辺へ確定石を広げられます。',1],
   pass:['パスさせる','相手に打つ場所がなくなり、続けてもう1手打てます。',1],
-  naka:['中割り','返した石を、相手の次の手で返し戻されない手。相手の打てる場所を増やさない、中盤のいちばん大事な手筋です。',1],
+  naka:['中割り','相手の石の中を割って、自分の石をもぐりこませる手。返した石が、相手の次の手で返し戻されず、相手の打てる場所も増やさない、中盤のいちばん大事な手筋です。',1],
   nakaP:['完全な中割り','開放度0。返す石のまわりに空きマスがひとつもない、理想の中割りです（英語で Perfect Move）。',1],
   one:['一石返し','1枚だけ返す静かな手。形をくずさずに手番を相手にわたして、相手の打ちたくない手を待ちます。',1],
-  yoyu:['余裕手','相手は打てず、自分だけが打てる場所。急がずに残しておき、打つ場所に困ったときに使える“貯金”です。',1],
-  yoyuU:['余裕手を使う','自分だけが打てる場所を使って手番をわたす手。ほかに良い手がないときの切り札です。',1],
+  yoyu:['余裕手','自分だけが打てる手。とくに、辺の石をCなどへもう1つ伸ばせる形（余裕山・余裕ウイングなど）で残っている手をさすことが多いです。手数の“貯金”になります。',1],
+  yoyuU:['余裕手を使う','残しておいた余裕手を打って、形をくずさずに手番をわたす手。余裕山からCへ伸びるのが代表です。ほかに良い手がないときの切り札になります。',1],
   stop:['相手を追いこむ','打ったあと、相手の打てる場所が2か所以下に。相手は苦しい手を打たされやすくなります。',1],
   cut:['相手の手を減らす','相手の打てる場所を大きく減らす手。手数の差がそのまま形勢の差になります。',1],
   par:['偶数理論','終盤、奇数個の空きの区画に先に打ち、偶数の空きは相手から打たせる。各区画の最後の1マス（手止まり）を自分が打ちやすくなります。ただし、先に打ってもあまり得をしない「稼げない奇数空き」もあります。',1],
   yama:['山','辺の真ん中6マスが自分の石。隅をねらわれにくい、強い辺の形です。',1],
   block:['ブロック','辺の真ん中4マスを自分の石で固めた形。相手に辺を利用されにくくなります。',1],
-  pull:['引っ張り','黒と白が二つに分かれた局面で、自分の石が固まっている側に打ち、わざと壁を厚くする手。相手に安全な手を残さず、こちらの壁を破る手を打たせるのがねらいです。内側へ入っていく中割りとは反対の考え方で、相手にほかの良い手があるうちは、自分の壁がふえるだけになります。',1],
+  pull:['引っ張り','自分の石が固まっている側へ打って、相手の次の手をその方向へ引き寄せる手。相手の壁は割らずに、自分の壁のほうを相手に割ってもらうのがねらいです。相手の石の中へもぐりこむ中割りとは、打つ方向が反対です。',1],
   xline:['Xライン通し','Xに打って、隅から隅への斜めの線（Xライン）を自分の石だけにする手。線の上に相手の石がなければ、相手はすぐには隅を取れません。終盤の大事な決め手です。',1],
   stoner:['ストナー','相手のセミウイングやミニウイングの空いている側でXに打ち、次に辺の石へ当てて隅を取りにいく攻撃。相手が受けにくいのが強みです。',1],
   tempo:['手数を稼ぐ（連打）','相手が打てず自分だけが打てる場所を同じ区画に2つ以上残す手。続けて打つ（連打）ことで手数で得をします。連打は、中辺・Xライン・Cラインのどれかが一色になったときや、隅のまわりの特殊な空き方（凸型など）で生まれます。',1],
@@ -5827,14 +5827,14 @@ const TSJ_DOC={
   cStrong:['最強のC取り','隅の縦2個空き（隅とCだけが空き）に、辺を取りながらCで打って「辺・中辺・Cライン」の3方向を返す手。2個空きでいちばん稼げる形になりやすい手です（捨てる手は先に、稼ぐ手は後に）。',1],
   tof:['TOF（Three of Four）','相手の色に囲まれた隅の空き（四角空き、またはそこに辺のマスが1〜2個つながった形）に、中辺を返さず斜めだけを返してXに打つ手。相手が隅を取ると残りが自分の余裕手のようになり、手数で得をしやすい、中盤で数少ない有力なX打ちです。まわりの中辺を埋めきってから打つのがコツで、中辺が空いたままのTOFは失敗しやすいです（アプリでは中辺の空きが3つ以上ならTOFとして扱いません）。',1],
   totsuR:['凸型連打','凸型空き（隅・C・X と、Cの先のA）で、まずCに打つ手。相手がAに応じると、残った隅とXは相手が入れない空きになり、自分だけが「隅 → X」と続けて打てます。',1],
-  awaseX:['合わせX','相手が隅を取りそうなとき、その直前に自分からXに打っておく手。奇数空きでよく出る手筋です。',1],
+  awaseX:['合わせX','相手が隅を取りそうな奇数の空きで、その前に自分からXに打つ手。相手が打ちたい空きを先に使い、相手がXから打つしかない空きを残すのがねらいです。',1],
   softX:['ソフトX','隅を取られるとそれっきりになりやすいX打ち。相手に辺を確定させ、偶数の形にもなりやすいので注意が必要です。',0],
   two:['2個空きの形決め','2個空きは早く形を決めないのが基本。打つ順番の選択肢を残しておいた方が得になりやすいです。',0],
   hole:['ブラックホール','隅のななめ2マスが空いていて、まわりが自分の石だけの形。相手に隅とXを続けて打たれやすい、とても悪い形です。',0],
   wing:['ウイング','辺に5枚ならんで片側に2つ空きのある形。相手に隅をねらわれやすい、注意が必要な形です。',0],
   xsq:['X打ち','隅のななめ隣。隅が空いていると、相手に隅を取られやすい危険な手です。',0],
   csq:['C打ち','隅のとなり。隅が空いていると、辺の攻防で不利になりやすい手です。',0],
-  baka6:['辺のバカ六','辺の3マスとその内側3マスが自分の色で2×3にそろい、すぐ横のAと中Aが空いた形を作る手。相手がそのAか中Aにすぐ打てる状態だと、辺に入られて一手稼がれる筋が残る悪形です。特にBに打って直上の中Bを返してバカ六を作る手ははっきり悪手。Aで作る手も放置の方がましなことが多いです。',0],
+  baka6:['辺のバカ六','辺の3マスとそのすぐ内側の3マスが同じ色で2×3のかたまりになり、横のAと中Aが空いている形。黒でも白でも同じです。相手に中Aへすぐ打たれると、一手かせがれる悪い形になります。とくに、Bを取って、すぐ内側の中Bまで返して作るのは、はっきり悪い手です。',0],
   chiraka:['石を散らかす破り','相手の壁を外側から、斜めに刺したり二方向以上をまとめて返したりして破る手。どうせ破るなら、相手一色の列を一方向だけきれいに返すほうがずっとましです。',0],
   niseki:['二方向の二石返し','中盤で、別々の方向の石を1つずつ計2石返す手。相手に新しい好形の手を与えやすく、相手の好手を止める目的がないなら避けたい形です。',0],
   yabure:['壁の破り','相手の壁（外側で同じ色が3つ縦か横に並んだ真ん中の石や、L字に並んだ角の石）を、外側から返す手。相手に新しい打ち場所を与えやすく、序中盤ではいちばん避けたい返し方です。',0],
@@ -5904,9 +5904,13 @@ function edgeShape2(b,i,me){const L=EDGE_LINES[i];const v=L.map(x=>b[x]===me?'o'
   else if(nm==='ウイング'&&midA(v[1]==='o'?5:2)===-me) nm='余裕山';
   else if(nm==='セミブロック'&&midA(v[2]==='o'?2:5)===-me) nm='余裕セミウイング';
   return nm;}
+// 余裕手の代表: 余裕山・余裕ウイング・余裕セミウイングから、内側が相手の石の側へ辺を1つ伸ばす手
+function yoyuExt(b,nb,me,m,oppB){if(oppB.includes(m)) return false;return EDGE_LINES.some((L,i)=>{const k=L.indexOf(m);if(k<0) return false;const nm=edgeShape2(b,i,me);if(!nm||!nm.startsWith('余裕')) return false;
+  return [-1,1].some(d=>b[L[k+d]]===me&&b[L[k+d]+EDGE_IN[i]]===-me&&!b[L[k-d]]);});}
 function edgeInfo(b){let E=0;for(const v of b) if(!v) E++;if(E<6||E>52) return '';const out=[];
   EDGE_LINES.forEach((L,i)=>{for(const me of [1,-1]){const nm=edgeShape2(b,i,me);
     if(nm){const c=me===1?'●':'○',bad=EDGE_BAD.includes(nm);out.push(nm==='爆弾'?`${EDGE_NM[i]} ${c}が内側の爆弾`:`${EDGE_NM[i]} ${c}の${nm}${bad?'⚠️':''}`);break;}}});
+  for(const me of [1,-1]){const S=baka6(b,me);if(!S.length) continue;const opp=movesOf(b,-me);for(const x of S){const i=EDGE_LINES.findIndex((L,j)=>L.includes(x-EDGE_IN[j]));out.push(`${EDGE_NM[i]} ${me===1?'●':'○'}のバカ六${opp.includes(x)?'⚠️':'（中Aはまだ打たれない）'}`);}}
   return out.length?`<span class="tl"><span class="lb">辺の形</span>${out.join('・')}</span>`:'';}
 // 返した石の種類（序中盤）：破り＝相手の壁を外側から返す／壁化＝自分の石にはさまれた石を返す／境界＝黒と白にはさまれた石を返す
 function surfaceKinds(b,me,m,f){const res={yabure:0,kabe:0,kyo:0,inner:0};const op=-me;const at=(r,c)=>r<0||r>7||c<0||c>7?null:b[r*8+c];
@@ -5926,13 +5930,14 @@ function tofMidEmpty(b,m){const r=m>>3,c=m&7,ir=r<4?1:6,ic=c<4?1:6;let e=0;for(l
 // ストナーの形: 隅 c からのびる辺に相手のセミウイング・ミニウイングがあり、次にそのとなりへ当てられる
 function stonerAt(nb,me,c,myA){return EDGE_LINES.some(L0=>{if(!L0.includes(c)) return false;const L=L0[0]===c?L0:[...L0].reverse();const v=L.map(x=>nb[x]===-me?'x':nb[x]?'o':'-').join('');
   return v==='---xxxx-'?myA.includes(L[2]):v==='----xxx-'?myA.includes(L[3]):false;});}
-// 引っ張り: 黒と白が二つに分かれた局面で、自分の石が固まった側に打って壁を厚くし、相手の手を「こちらの壁を破る手」ばかりにする
+// 引っ張り: 相手の壁を割らずに自分の石が固まった側へ打ち、相手の手を「こちらの壁を割る手」のほうへ引き寄せる
 const sideOf=(b,s,c)=>NB8[s].reduce((n,t)=>n+(b[t]===c?1:b[t]?-1:0),0); // まわりの石は c の色が多いか（多ければ正）
 function pullWalls(nb,me,oppA){return oppA.filter(x=>sideOf(nb,x,me)>0);} // 相手の手のうち、こちらの石の側へ破って出る手
 function pullAt(b,nb,me,m,oppB,oppA){let E=0,same=0,all=0,mine=0,his=0;
   for(let s=0;s<64;s++){if(!nb[s]){E++;continue;}if(nb[s]===me) mine++;else his++;for(const t of NB8[s]) if(nb[t]){all++;if(nb[t]===nb[s]) same++;}}
-  if(E<24||E>50||mine<5||his<5||same/all<.72) return false;
-  if(sideOf(b,m,me)<1||!oppA.length||oppA.length>oppB.length||oppA.some(x=>!oppB.includes(x))) return false;
+  if(E<20||E>50||mine<5||his<5||same/all<.66) return false;
+  if(sideOf(b,m,me)<1||!oppA.length||oppA.length>oppB.length||surfaceKinds(b,me,m,flipsOf(b,m,me)).yabure) return false;
+  if(oppA.some(x=>!oppB.includes(x)&&sideOf(nb,x,me)<=0)) return false; // 新しくできた手も、こちらの壁の側ならよい
   return pullWalls(nb,me,oppA).length/oppA.length>=.6;}
 function tesujiOf(b,me,m){const f=flipsOf(b,m,me);if(!f.length) return null;const nb=applyMove(b,m,me);
   const adjE=new Set();for(const s of f) for(const t of NB8[s]) if(!nb[t]) adjE.add(t);const open=adjE.size;
@@ -5946,6 +5951,8 @@ function tesujiOf(b,me,m){const f=flipsOf(b,m,me);if(!f.length) return null;cons
     if(open===0) add('nakaP');else if(!back&&open<=(E>=40?1:2)) add('naka');}
   if(f.length===1&&!CORN.includes(m)&&E>=16&&open<=4) add('one');
   if(edge&&!CORN.includes(m)&&!oppB.includes(m)&&oppA.length<=oppB.length&&XSQ[m]===undefined&&!(CSQ[m]!==undefined&&!b[CSQ[m]])) add('yoyuU');
+  const ext=edge&&yoyuExt(b,nb,me,m,oppB); // 余裕山などからの伸び（代表的な余裕手）
+  if(ext&&!T.includes('yoyuU')) add('yoyuU');
   if(oppA.length&&oppA.length<=2&&oppA.length<oppB.length) add('stop');else if(oppB.length-oppA.length>=3) add('cut');
   if(E<=22){const R=tsjRegions(b),myM=movesOf(b,me),rm=R.of[m];
     const oddNo=R.list.filter((r,i)=>r.length%2&&!r.some(x=>oppB.includes(x))&&i!==rm); // 相手が打てない奇数空き（自分の手の区画以外）
@@ -5984,7 +5991,8 @@ function tesujiOf(b,me,m){const f=flipsOf(b,m,me);if(!f.length) return null;cons
         const fk=flipKinds(m,f,nb);if(ring.size===1&&ring.has(-me)&&f.every(t=>{const dr=Math.sign((t>>3)-(m>>3)),dc=Math.sign((t&7)-(m&7));return dr&&dc;})&&fk.o===0&&tofMidEmpty(b,m)<=2&&!(r.length===5&&oppA.includes(c))) add('tof');}}}
   if(E>=24&&!isEdge(m)&&!T.includes('nakaP')&&!T.includes('naka')){const k=surfaceKinds(b,me,m,f);if(k.yabure){const fk=flipKinds(m,f,nb);if(flipDirs(m,f)>=2||(fk.d&&!fk.o)) add('chiraka');else add('yabure');}else if(k.kyo&&!k.kabe) add('kyokai');}
   if(isEdge(m)&&!CORN.includes(m)&&E>=16){const was=new Set(baka6(b,me));const nw=baka6(nb,me).filter(x=>!was.has(x));if(nw.length){const li=EDGE_LINES.findIndex(L=>L.includes(m)),k=EDGE_LINES[li].indexOf(m),inn=f.includes(m+EDGE_IN[li]);
-    const enter=nw.some(x=>oppA.includes(x)||oppA.includes(x-EDGE_IN[li]));if(enter&&!((k===3||k===4)&&!inn)) add('baka6');}}
+    const enter=nw.some(x=>oppA.includes(x)); // 相手が中Aにすぐ打てるときだけ。Bで中Bを返さない手と、お互いに打てるA（天王山）を取る手はのぞく
+    if(enter&&((k===3||k===4)?inn:!oppB.includes(m))) add('baka6');}}
   if(E>=24&&!isEdge(m)&&f.length===2&&flipDirs(m,f)>=2&&!T.includes('nijuu')&&!T.includes('chiraka')) add('niseki');
   if(f.length>=5&&open>=7) add('wall');
   if(CSQ[m]!==undefined&&!b[CSQ[m]]&&E<=26){const c=CSQ[m],x=Object.keys(XSQ).map(Number).find(k=>XSQ[k]===c),c2=Object.keys(CSQ).map(Number).find(k=>CSQ[k]===c&&k!==m);
@@ -5997,6 +6005,7 @@ function tesujiOf(b,me,m){const f=flipsOf(b,m,me);if(!f.length) return null;cons
   if(T.includes('baka6')){for(const k of ['one','yoyuU','yoyu']){const i=T.indexOf(k);if(i>=0) T.splice(i,1);}}
   if(T.includes('cStrong')||T.includes('totsuR')){const i=T.indexOf('csq');if(i>=0) T.splice(i,1);}
   if(T.includes('tof')){for(const k of ['softX','xsq','triX']){const i=T.indexOf(k);if(i>=0) T.splice(i,1);}}
+  if(ext){for(const k of ['csq','wing']){const i=T.indexOf(k);if(i>=0) T.splice(i,1);}}
   if(T.includes('hardX')){const i=T.indexOf('triX');if(i>=0) T.splice(i,1);}
   if(T.includes('awaseX')){for(const k of ['softX','xsq']){const i=T.indexOf(k);if(i>=0) T.splice(i,1);}}
   return {open,flips:f.length,tags:T,good:T.filter(k=>TSJ_DOC[k][2]),warn:T.filter(k=>!TSJ_DOC[k][2])};}
@@ -6036,7 +6045,7 @@ function tsjStatHTML(){const st=tsjStat();const L=Object.entries(st).filter(([k,
 const TZ_CAT=[['mid','🌱','中盤の基本'],['mob','🔢','手数で勝つ'],['edge','🧱','辺と隅'],['end','🏁','終盤'],['bad','⚠️','気をつける形']];
 const TZ_X={
   naka:{g:'mid',lv:1,s:'返した石を、すぐに返し戻されない手',
-    w:'リバーシは、相手の打てる場所を減らすと有利になるゲームです。盤の内側の石だけを返すと、相手の新しい入口ができません。',
+    w:'リバーシは、相手の打てる場所を減らすと有利になるゲームです。盤の内側の石だけを返すと、相手の新しい入口ができません。自分の石を相手に囲ませる形になり、あとで自分の打てる場所が残りやすくなります。',
     h:'返す石のまわりを見て、空きマスの数（開放度）をかぞえます。0〜2なら中割りのチャンスです。',
     c:'大事なのは「すぐ返し戻されないか」。斜めに返した石は、相手に中割りで返し戻されやすいので、開放度が小さくても確かめましょう。',r:['nakaP','kyokai','one','pull']},
   nakaP:{g:'mid',lv:1,s:'まわりに空きがない石だけを返す',
@@ -6051,17 +6060,17 @@ const TZ_X={
     w:'黒と白のさかい目にある石は、返しても一色の長い壁になりにくく、相手の打てる場所もふえにくい返し方です。',
     h:'返る石の左右（または上下）を見ます。片方が黒、もう片方が白なら境界の石です。',
     c:'中割りが打てるなら、ふつうは中割りが先です。',r:['naka','yabure','pull']},
-  pull:{g:'mob',lv:3,s:'自分の側を固めて、相手に壁を破らせる',
-    w:'自分の壁の外側は、相手がまだ打てない場所です。そこで静かに1手使うと、手番が相手にうつります。相手は打つ手がなくなると、こちらの壁を破るしかありません。破ってもらうと、こちらの打てる場所がふえます。',
-    h:'盤が「黒の側」と「白の側」に分かれていないかを見ます。分かれていたら、自分の側で相手に新しい手をあたえない場所をさがし、打ったあとに相手の手が「こちらの壁を破る手」ばかりになるかを確かめます。',
-    c:'相手に中割りや余裕手が残っていると、自分の壁が厚くなるだけで損です。迷ったら中割りが先。おたがいに引っ張り合うと、先に手がなくなった側が苦しくなるので、残りの手数をかぞえてから打ちます。',r:['naka','stop','yoyuU','wall']},
-  yoyu:{g:'mob',lv:2,s:'自分だけが打てる、とっておきの場所',
+  pull:{g:'mob',lv:3,s:'相手の手を、自分の壁のほうへ引き寄せる',
+    w:'壁は、割ったほうが相手に打てる場所をあたえます。だから自分からは相手の壁を割らず、相手にこちらの壁を割ってもらうと得をします。相手の打てる場所を片側だけにしぼっていくと、いずれ相手は隅のとなりなどの苦しい手を打つことになります。',
+    h:'自分の石が多い側で、相手の壁を割らずに打てる場所をさがします。打ったあと、相手の次の手が「こちらの壁を割る手」にかたよれば成功です。黒と白が上下や左右に分かれた局面で、とくによく効きます。相手が打てない側は、自分から手をつけずに残しておきます。',
+    c:'相手に中割りなどの静かな手が残っていると、さそいに乗ってもらえず、自分の壁が厚くなるだけになります。おたがいに引っ張り合うと、先に手がなくなった側が苦しくなるので、残りの手数をかぞえてから打ちます。',r:['naka','stop','yoyuU','wall']},
+  yoyu:{g:'mob',lv:2,s:'自分だけが打てる、手数の“貯金”',
     w:'先に打てる場所がなくなった側は、打ちたくない手を打つことになります。余裕手が1つあると、その順番を相手に回せます。',
-    h:'自分が打てて、相手は打てない場所をさがします。辺や隅のまわりにできやすいです。',
-    c:'相手の1手で「相手も打てる場所」に変わることがあります。なくなりそうなら先に使います。',r:['yoyuU','tempo','gyaku']},
-  yoyuU:{g:'mob',lv:2,s:'とっておきを使って、相手に手番をわたす',
+    h:'まず辺を見ます。自分の石がCの手前までならんでいて、その端のすぐ内側（中A）が相手の石なら、Cへ伸びる余裕手が残っていることが多いです。相手がそこに打てないことも確かめます。',
+    c:'相手の1手で、打てなくなることがあります。とくに余裕山は、相手に先にXへ打たれてCに打てなくなると大きな損です。なくなりそうなら、その前に使います。',r:['yoyuU','tempo','gyaku']},
+  yoyuU:{g:'mob',lv:2,s:'残しておいた手を使って、相手に手番をわたす',
     w:'自分は形をくずさずに1手パスしたのとほぼ同じになり、相手が先に苦しい手を打つことになります。',
-    h:'ほかの手がどれも形をくずすときに、自分だけが打てる辺の場所を見ます。打ったあと相手の打てる場所がふえないことも大事です。',
+    h:'ほかの手がどれも形をくずすときに、辺に残しておいた「伸び」を使います。打ったあと、相手の打てる場所がふえないことも大事です。',
     c:'まだほかに良い手があるなら、使わずに残しておくほうが得です。',r:['yoyu','one','tempo']},
   stop:{g:'mob',lv:2,s:'相手の打てる場所を2か所以下にする',
     w:'相手に選ぶ余地がほとんどなくなり、隅をわたすような悪い手でも打つしかなくなります。',
@@ -6131,10 +6140,10 @@ const TZ_X={
     w:'Cに打ったあと、相手がAをうめると、残りは隅とXだけ。まわりが相手の石で囲まれた「ブラックホール」になるので、隅を取ったあとのXにも相手は入れません。偶数のはずの空きで、自分が1手多く打てます。',
     h:'隅・C・X・Aの4つがあいていて、まわりが相手の石で囲まれた隅をさがします。Cに打ったあと、次に自分が隅を取れるなら候補です。順番は C →（相手がA）→ 隅 → X とおぼえましょう。',
     c:'いきなり隅を取ると、損をすることが多いです（相手がどこからも入れない「完全な凸型」なら、隅からでもかまいません）。相手が先にXへ打って連打を消してくることもあるので、気づいたら早めに読みましょう。',r:['tempo','cTake','triX']},
-  awaseX:{g:'end',lv:3,s:'隅を取られる前に、自分からXに打っておく',
-    w:'どうせ隅を取られるなら、先にXを打って1手かせぎます。奇数の空きの順番を自分に合わせられます。',
-    h:'三角空き（隅・C・X）で、相手が次に隅を取れるときに考えます。',
-    c:'相手が隅を取れないなら、わざわざ打つ必要はありません。その場合は悪いX打ちになります。',r:['triX','par','softX']},
+  awaseX:{g:'end',lv:3,s:'相手が打ちたい隅の空きに、先にXで打つ',
+    w:'相手が打ちたい空きに先に手をつけると、残るのは相手が打ちたくない空きです。そこで相手がXに打たされれば、こちらが隅やCで大きくかせげます。',
+    h:'奇数の空きが2つ以上あるとき、「相手が打ちたいのはどっち？」と考えます。相手がすぐ隅を取れるほうに先にXで打ち、相手がXに打つしかないほうは、さわらずに残します。',
+    c:'自分がかせげる空きから先に打つと、相手に隅を取られて、きれいに終わられることがあります。また、相手が隅を取れない場所なら、ただの悪いX打ちです。',r:['triX','par','softX']},
   xsq:{g:'bad',lv:1,s:'隅のななめ隣。隅を取られやすい',
     w:'Xに石を置くと、斜めにはさむ石ができるので、相手が隅に打てるようになります。',
     h:'b2・g2・b7・g7 の4マスです。隅があいているあいだは要注意。',
@@ -6183,10 +6192,10 @@ const TZ_X={
     w:'2つ空きは、先に打つと最後の1マスを相手にわたします。早く隅を取ってしまうと、あとでCから大きくかせぐ手も消えます。残しておけば、どちらから打つかを選べます。',
     h:'奇数の空きがほかに残っているのに、2つ空きに打とうとしていないかを確かめます。',
     c:'大きくかせげるときや、相手に先に打たれると困るときは例外です。',r:['par','cStrong','hole']},
-  baka6:{g:'bad',lv:3,s:'辺と内側が2×3で同じ色。すぐ横があいた形',
-    w:'横のAや中Aに相手が入ると、そこから辺に打ちこまれて、相手に1手かせがれます。',
-    h:'辺に打つ前に、内側の3マスと同じ色でそろってしまわないかを見ます。',
-    c:'相手がそこにすぐ打てないうちは、急いで心配しなくてよい形です。',r:['tsuke','block','yabure']}};
+  baka6:{g:'bad',lv:3,s:'2×3のかたまりの横で、Aと中Aが空いた形',
+    w:'大事な中Aを空けたまま、辺の形を決めてしまうからです。相手は中AやAに入って、好きなときに一手かせげます。たとえば、相手がAに打ち、こちらがCから取り返しても、相手は続けて中Aに打てます。先に辺へ打ったのに、手数では損になります。',
+    h:'Bを取る前に、すぐ内側の中Bまで返って2×3のかたまりにならないかを見ます。なりそうなら、横のAと中Aが空いているか、相手が中Aにすぐ打てるかを確かめます。',
+    c:'相手が中Aにすぐ打てないときは、考え方が変わります。急いで心配しなくてよいこともあります。また、Aを取ってこの形になる場合は、そこがお互いに打てる大事なマス（天王山）なら、放っておかずに打つのがふつうです。',r:['tsuke','block','yabure']}};
 // 📚 考え方（読みもの）。i=[見出し, 本文]、fig=図（tzFig）
 const TZ_READ=[
  {k:'🔰',t:'ことばと図',d:'マスの名前・開放度・確定石',it:[
@@ -6200,22 +6209,23 @@ const TZ_READ=[
   ['まず何をめざす？','序中盤は<b>「価値の高い場所に、相手より多く打つ」</b>ことが目標です。価値の目安は次の順です。<ol class="tzO"><li>ボックス（中央の4×4の外周）</li><li>中辺（2列目）</li><li>辺</li><li>X</li></ol>'],
   ['壁・破り・壁化','<ul><li><b>壁</b>：外側の石が縦か横に同じ色で3つ並んだときの、まん中の石（L字の角の石も含む）</li><li><b>破り</b>：壁を外側から返すこと</li><li><b>壁化</b>：自分の石にはさまれた相手の石を返して、自分の壁にすること</li><li><b>境界の石</b>：黒と白にはさまれた石</li></ul>'],
   ['返し方の優先順','<ol class="tzO"><li>中割り</li><li>境界の石を返す</li><li>壁化</li><li>破り（できるだけさける）</li></ol>縦（横）と斜めを同時に返す<b>二重返し</b>は、原則さけます。'],
-  ['争点と先打ち','お互いが打ちたい場所がある方面（争点）があれば、そこに先に打ちます。相手に打たれると打ちにくくなる場所への<b>先打ち</b>も有効です。'],
+  ['争点と先打ち','お互いが打ちたい場所がある方面（争点）があれば、そこに先に打ちます。相手に打たれると打ちにくくなる場所への<b>先打ち</b>も有効です。中割りでも、相手から良い手がない場所なら後回しにして、争点を先にします。'],
+  ['中央志向と手数志向','<ul><li><b>中央志向</b>：お互いに打てる手が十分あるとき。形を大事にして、ボックスを優先します。争点がなければ、ボックスへの<b>張付き</b>も有力です</li><li><b>手数志向</b>：どちらかの手が少ない、または壁を割らされそうなとき。先を読んで手数を優先し、辺への着地や、同じ方面への続け打ちも有力です</li></ul>'],
   ['打つ前のチェック','<ul><li>次も自分の番なら、もう一手打てる狙いがあるか？</li><li>まわりに打ち返されても、まだ狙いが残るか？</li></ul>どちらかの打てる手が少なくなってきたら（手数志向の局面）、形よりも手数を優先します。辺への着地の価値も上がります。'],
   ['辺の形','@edges解析タブの「辺の形」に出る名前です。数字は、空き20〜40の実戦で、その形を持つ側の評価が平均より何石よかったかです。ミニウイングやセミウイングのように片側が欠けた形は相手に余裕手をあたえやすく、山やブロックは比較的安定しています。'],
-  ['余裕のある形','@yoyuedge辺の形が同じでも、すぐ内側の<b>中Aに相手の石</b>があると、自分だけがあとで辺を一手ずつ埋められる「余裕」が残ります。どれも元の形よりはっきり得です。<ul><li>ブロック → <b>余裕ウイング</b></li><li>ウイング（付け根側） → <b>余裕山</b></li><li>セミブロック → <b>余裕セミウイング</b></li></ul>'],
-  ['辺のバカ六','@baka辺の3マスとその内側の3マスが同じ色（黒でも白でも）でそろい、すぐ横のAと中Aが空いている形。相手に中Aへ打たれると、そこから辺に入られて稼がれやすくなります。<ul><li><b>Bに打って直上の中Bを返して作るのは悪手</b>になりやすい</li><li>Aで作る場合も、放置した方がましなことが多い</li><li>相手がAにも中Aにもすぐ打てない（返す石がない）うちは、急いで心配しなくてよい</li></ul>'],
+  ['余裕のある形','@yoyuedge辺の形が同じでも、すぐ内側の<b>中Aに相手の石</b>があると、自分だけがあとで辺を一手ずつ埋められる「余裕」が残ります。どれも元の形よりはっきり得です。<ul><li>ブロック → <b>余裕ウイング</b></li><li>ウイング（付け根側） → <b>余裕山</b></li><li>セミブロック → <b>余裕セミウイング</b></li></ul>余裕ウイングは、ブロックの形にこだわらず、Cへ伸ばしてウイングにするほうが安定しやすいです。余裕山は、相手に先にXへ打たれないように気をつけます。'],
+  ['辺のバカ六','@baka辺の3マスとその内側の3マスが同じ色でそろった2×3のかたまりで、すぐ横の<b>Aと中Aが空いている</b>形です。図は黒ですが、白のバカ六もあります。相手に中Aへ打たれると、一手かせがれやすくなります。<ul><li><b>Bを取って、すぐ内側の中Bまで返して作る</b>のは悪い手。放っておくほうがましなくらいです</li><li><b>Aを取って作る</b>場合は、そこがお互いに打てる大事なマス（天王山）なら、放っておけません</li><li>相手が<b>中Aにすぐ打てない</b>ときは、考え方が変わります。あとで打てるようにならないかを見ておきます</li></ul>'],
   ['四辺確定（四確）','終盤、偶数で不利な側（ふつうは最後の一手を打てない黒）がどれだけ石を取れれば勝てるかの目安です。辺4本・中辺4本・Xライン2本の<b>計10本</b>で、その色の石をかぞえます。<ul><li>7個以上 → <b>一確</b></li><li>6個 → <b>一確弱</b></li><li>5個 → <b>半確</b></li><li>4個以下 → 数えない</li></ul>同じ石を2本で数えてもOK。合計が<b>四確</b>あればまず勝ち、三確半あたりが五分、三確ではまず負けです。逆偶数のときは立場が入れかわります。解析タブでは、空きが12以下になると「四辺確定」を表示します。'],
   ['辺を取るか、放置か','次の2つを比べます。<ul><li>自分が取ったときと、相手に取られたときの<b>辺の形の差</b></li><li>取ることで何手分得するかの<b>手数の差</b>（出入り）</li></ul>手数の差が大きければ取る、辺の形の差が大きければ放置して相手に取らせる、という考え方です。迷ったら、余裕形を作れるか・相手に余裕形を与えないかを見ると判断しやすくなります。'],
   ['辺に打つときの心がけ','<ul><li>中辺の壁を破らない</li><li>二重返しにしない</li><li>出過ぎない</li><li>相手に続けて付けられる形にしない</li></ul>']]},
  {k:'🎯',t:'争点の考え方（実戦編）',d:'争点・突き捨て・着地・付け・TOFのタイミング',it:[
-  ['争点','お互いに打ちたい場所。先に打つと得で、放置して相手に打たれると損をする場所です。まず「お互いに打てる場所」を探し、そこにしっかり打つのが基本です。争点から逃げて他に打つのは大きな緩手になりがちです。'],
+  ['争点','お互いに打ちたい場所がある<b>方面</b>（上・下・左・右くらいの大きな区分け）のこと。お互いに打てる1マスそのものは<b>天王山</b>といって区別します。同じマスでなくても、同じ方面にお互いの打ちたい手があれば争点です。先に打つと得で、放っておくと損をします。争点から逃げて他に打つのは大きな緩手になりがちです。'],
   ['偽の争点','一見お互いに打てそうでも、相手が元々打つ気のない場所は争点ではありません。そこに打っても得はありません。'],
   ['ラストボックス','ボックス（中央4×4）の最後の空き。中割りが打てる、相手が一番打ちたい場所なら最優先です。'],
   ['突き捨て・めくり捨て','先に自分が縦に突き（または斜めにめくり）、相手に中割りなどで返させてから本命の手を打つ手順。次の狙いがある時だけ成り立ち、狙いがなければただの損です。'],
   ['三つの真ん中','相手の壁を破るなら、3つ並んだ真ん中を破ると、その両側どちらかにもう一手打てる余地が残ります。'],
   ['壁破りのコツ','争点がなくなったら壁破りも考えますが、破るなら<b>相手一色の列を一方向だけ</b>返す形で。斜めに刺す・縦と斜めを同時に返すのは石を散らかす悪形です。また、壁は自分が作るより、自分から破るほうが悪いことが多いです。'],
-  ['引っ張り','中割りとならぶ、中盤の手の渡し方です。<b>自分の石が固まった側に打って、相手に壁を破らせます。</b><ul><li>使うのは、黒と白が上下や左右に分かれて、相手の安全な手が少ないとき</li><li>打つ前に「相手の次の手は、壁を破る手だけか」を確かめる</li><li>中割りが打てるなら、まず中割りを考える</li><li>引っ張り合いは残り手数の勝負。先に手がなくなった側が、相手の壁を破ることになる</li></ul>'],
+  ['引っ張り','<b>自分の石があるほうへ打って、相手の手をその方向へ引き寄せる</b>手です。たいていは、こちらの壁を相手に割らせるために使います。<ul><li>使うのは、相手の壁を割りたくないとき、または自分の壁を割ってほしいとき</li><li><b>中割り</b>は相手の石の中へもぐりこむ手、<b>引っ張り</b>は自分の石の側へさそう手</li><li>打つ前に「相手の次の手は、こちらの壁を割る手になりそうか」を確かめる</li><li>相手が打てない側には手をつけない。打つと、相手に新しい手をあたえてしまう</li><li>引っ張り合いは残り手数の勝負。先に手がなくなった側が、相手の壁を割ることになる</li></ul>'],
   ['二層分離形','盤面が上下（左右）の二層に分かれて、お互いの打てる場所が少ない局面。中央志向より<b>手数志向</b>（相手の手を減らし自分の手を残す）で考え、辺を押さえて手を稼ぐのが有力になります。'],
   ['他の好形を潰さない','細かい損得を競う局面で、相手の好形地点を丸々一手潰すような手は避けたいです。逆に自分の好形地点は残しておきます。'],
   ['辺への着地','辺は「打たれて困る場所に先に打つ」と上手くいくことが多く、争点になった辺への先着権は大きいです。逆に、まだ脇の中辺が大きいうちは急いで辺に着地しなくてよく、好形で返せる辺なら相手に先着されても問題ありません。一手前に着地しておく判断も大切です。'],
@@ -6241,7 +6251,7 @@ const TZ_READ=[
   ['ハイパー偶数','片方しか打てない偶数空き。打てない側は、自分から崩す手（斜めに返す手など）を探します。'],
   ['捨てる手は先に、稼ぐ手は後に','先に稼ぐと、あとで大きく抜き返されやすくなります。迷ったら、石の増減が少なく数えやすい進行を選びましょう。']]},
  {k:'📒',t:'打ち方の名前',d:'突き・めくり・付け・離し・連打の種類',it:[
-  ['中央での返し方','@tbl:突き=まっすぐ縦に返す=返すのは、並んだ石のまん中（表面）の石,めくり=斜めに返す=返すのは、並んだ石のまん中（表面）の石,引き=辺に向かって縦に返す=返すのは、並びの端の石,刺し=外側へ斜めに返す=返すのは、並びの端の石,被せ=表面側へ斜めに返す=返すのは、並びの端の石,切り=斜めに返す=返すのは、内側にある石,横返し=同じ列の中で返す=ボックスどうし・中辺どうし@同じ「1枚返し」でも、どの石をどの向きに返すかで名前が変わります。名前がわかると、手を言葉で覚えやすくなります。'],
+  ['中央での返し方','@tbl:突き=まっすぐ縦に返す=返すのは、並んだ石のまん中（表面）の石,めくり=斜めに返す=返すのは、並んだ石のまん中（表面）の石,引き=辺に向かって縦に返す=返すのは、並びの端の石,刺し=外側へ斜めに返す=返すのは、並びの端の石,被せ=表面側へ斜めに返す=返すのは、並びの端の石,切り=斜めに返す=返すのは、内側にある石,横返し=同じ列の中で返す=ボックスどうし・中辺どうし,浮き=横返しでボックスの角へ=となりのボックスが空いている,張付き=ボックスの上で横返し=外側の1石（浮き以外）@同じ「1枚返し」でも、どの石をどの向きに返すかで名前が変わります。名前がわかると、手を言葉で覚えやすくなります。'],
   ['柱のまわり','中辺や辺に<b>1つだけ</b>立っている石を<b>柱</b>といいます。<ul><li><b>跳び</b>：柱を縦に返す</li><li><b>振り</b>：柱を斜めに返す</li><li><b>割付け</b>：柱のとなりを縦に突く</li><li><b>もたれ</b>：柱のとなりを斜めに返す</li><li><b>沿い</b>：柱のとなりへ縦に引く。中Bに沿う手は、たいてい良くありません</li></ul>'],
   ['辺での打ち方','@row:付け=--x*----,固め=--o*----,外付け=--*x----,離し=--x-*---,A返し=--x--*--,ダブルA=--o--*--,挟み=--o-x*--,バネ=--x-x*--@<ul><li><b>付け</b>：相手が取りにくいのを見こして、となりのBに打つ</li><li><b>当て</b>：形は付けと似ていますが、相手が中辺を返さずに取れる、弱めの付け。取らせるつもりで打つ</li><li><b>固め</b>：自分の石のとなりのBに打って、つなげる</li><li><b>挟み</b>：あいだの1マスに相手を入らせたいときの形</li></ul>'],
   ['辺を取る・もぐる','<ul><li><b>取り</b>：相手の辺の石を返す</li><li><b>切返し</b>：相手が切ってきた石を、こちらも切り返す</li><li><b>滑り</b>：すぐ内側の中辺は相手の色のまま、辺だけを取る</li><li><b>潜り</b>：となりに相手の石がある1マス空きに入り、取り返されずに残る</li><li><b>下がり</b>：中Bが相手の石のとき、Aに引く。相手がBに打ち返せなければ好手</li></ul>'],
@@ -6249,7 +6259,7 @@ const TZ_READ=[
   ['連打の種類','@tbl:ピュア連打=隅→C または C→X=中辺が自分の一色,XC連打=X→C=片方の中辺が自分・となりの中辺が相手の一色,X連打=X→隅 または C→隅=Xラインが自分の一色,滑り連打=C→隅=中辺が相手の一色,流星連打=隅→C=Xラインが相手の一色,AC連打=A→C=Cラインが自分の一色,CA連打=C→A=Cラインが相手の一色,凸型連打=C→(相手)→隅→X=凸型空き,ホール連打=隅→X=ブラックホール,トラップ連打=隅→X=相手が辺を爆発させるしかない5個空き@どれも、1手目のあとに相手がその区画へ入れないことが条件です。まわりの列が<b>どちらかの一色</b>になったら、連打がないかをさがしましょう。'],
   ['手止まりと逆偶数','<ul><li><b>手止まり</b>：その区画の最後の1マスを打つこと</li><li><b>逆偶数</b>：白から打てない奇数の空き。黒の大事な武器です</li><li><b>逆偶数の相殺</b>：お互いに同じ数だけ逆偶数があって、ふつうの偶数理論にもどった状態</li><li><b>見合い</b>：打ちたい1マス空きが2つあり、1つずつ分け合うことになる形</li></ul>黒が偶数理論に立ち向かう方法は、<b>逆偶数・連打・Xライン通し</b>の3つです。'],
   ['Xのいろいろ','<ul><li><b>ハードX／ソフトX</b>：隅を取られたあと、Cが逆偶数として残るかどうかのちがい</li><li><b>差し込み</b>：隅を取られるつもりで、偶数の空きにソフトXを打つ</li><li><b>捨てX</b>：隅とXの2個空きで、ラインを通される前に自分からXに打つ</li><li><b>ダイレクトX</b>：相手のX打ちに、反対側のXへ打って隅をねらう</li><li><b>Xライン通し／切り</b>：Xラインを自分の一色にする／相手の一色のラインに自分の石をのせる</li></ul>'],
-  ['抜く・伸び・出過ぎ','<ul><li><b>抜く</b>：中辺・Xライン・Cラインなどの石を、1本まるごと返す</li><li><b>伸び</b>：余裕手を打ちながら、辺を1石のばす</li><li><b>確保</b>：いったん返されても、最後は自分の石になりそうなこと</li><li><b>出過ぎ</b>：価値の低い場所に先に出たせいで、もっと良い場所に打ちにくくなる手</li><li><b>天王山</b>：お互いに打てる大事な場所</li></ul>']]},
+  ['抜く・伸び・出過ぎ','<ul><li><b>抜く</b>：中辺・Xライン・Cラインなどの石を、1本まるごと返す</li><li><b>伸び</b>：余裕手を打ちながら、辺を1石のばす</li><li><b>確保</b>：いったん返されても、最後は自分の石になりそうなこと</li><li><b>出過ぎ</b>：価値の低い場所に先に出たせいで、もっと良い場所に打ちにくくなる手</li><li><b>天王山</b>：お互いに打てる大事なマス（方面全体をさすときは争点）</li></ul>']]},
  {k:'📐',t:'ボックスのXラインと四辺確定',d:'四連・即発・地中・まだら',it:[
   ['Xラインの4つの並び','@xline<b>c3〜f6・f3〜c6 の4マス</b>の並びは、終盤の入口で見ておくと役に立ちます。解析タブの手筋の行に表示されます。'],
   ['四辺確定の目安','偶数理論どおりに進む終盤では、黒は「辺・中辺・Xライン」の計10本のうち、ほぼ埋めた線（7石以上）を<b>4本ぶん</b>確保できれば勝ちやすい、という目安があります。3本だとたいてい足りません。数え方は「🌱 序中盤の考え方」の四辺確定を見てください。']]},
@@ -6265,7 +6275,7 @@ const TZ_READ=[
   ['四角空き','@bar:C=1,X=1.26「まずC取りから考える」は理論どおりでした。'],
   ['縦2個空き','@bar:辺を取らないC=1.43辺を取るC・辺を取る隅が良く、辺を取らないCがいちばん悪い結果でした。'],
   ['TOFと中辺の空き','@bar:中辺が埋まっている=.7,空き1〜2=.9,空き3つ以上=1.4中辺を埋めてから打つのが大事、とわかります。'],
-  ['ブラックホール・辺のバカ六','@bar:ブラックホールを作る=1.66,Bに打ち直上を返すバカ六=1.6,（相手がすぐ入れる）=1.7,Aで作るバカ六=1.5,Bでも直上を返さない=.9,相手がすぐ打てない=.6アプリでは「相手がすぐ入れる」バカ六だけ ⚠️ にしています。'],
+  ['ブラックホール・辺のバカ六','@bar:ブラックホールを作る=1.66,Bに打ち直上を返すバカ六=1.6,（相手がすぐ入れる）=1.7,Aで作るバカ六=1.5,Bでも直上を返さない=.9,相手がすぐ打てない=.6アプリでは、相手が中Aにすぐ打てるバカ六だけ ⚠️ にしています。'],
   ['辺の形','くわしい数字は「🌱 序中盤の考え方」の辺の形にのせています。「余裕」の付く形が強く、片側が欠けたり間が空いた形が弱いのは理論どおりでした。解析タブの「辺の形」で、マイナスになりやすい形には ⚠️ を付けています。'],
   ['四辺確定と勝率','@pct:三確=17,三確半=37,四確弱=56,四確=75,四確半=93,五確=98終局の盤面で、最後の一手を打てなかった側の勝率です。目安どおり、四確が勝ち負けの境目でした。'],
   ['Xラインの四連','四連を持っている側の評価は、平均で少しマイナスでした。四連は「Xライン通しの権利」であって、それだけで有利というわけではないようです。']]}];
@@ -6275,7 +6285,7 @@ const TZ_EX={
   cut:[["-----------------OOOOO--OOOOOO---XOOOXX-XXXXXXX----XOO----------O",59,-0.1,32,-2,"c8b8e2c7",24],["--X-------XXOX---OXOOO--OXOXOO--OOXXXO--OOXXX-O-----------------X",4,-2,16,-5.2,"f1a3a2g4",25]],
   chiraka:[["---OO-----OOO----OOXXO--OOXXXXX--XXXXX--XXXXX-------------------O",53,-4.2,45,2.6,"f6a5f2c7",24],["------------X----XXXXX---OXXOOX--OOXOOO---OXOO-----XXO----OX----O",11,-7.8,61,1.9,"f2c2g3h4",24]],
   xline:[["---OOOOO--XXXOO---XXOOX-OOXOOXXXOOOOXXXXOOXXXXXXO-XOOOXX-XXXX--XO",49,0,2,-2,"h2h3g8f8",48],["OOOOOO--XXXOOO--XXOXXOXXOXOOOXXXOOXOOXOO-OOXXXXX--OXXX----OXXO--O",14,2,55,-2,"g1h1h2g7",48]],
-  baka6:[["----OX-----OXX---OOXOOOO-XXXOOOO---XOOXO--XXOOOO---OOO----O-----X",3,-1.5,2,5.6,"c2c1c7e8",31],["--O--O--X-OOO---XXOOOO-XXOXXOOX-XXOXOXOX-XXOXOOO--XOO-----XO----X",60,-10.1,9,2,"f8g8a7b2",37]],
+  baka6:[["----OX-----OXX---OOXOOOO-XXXOOOO---XOOXO--XXOOOO---OOO----O-----X",3,-1.5,2,5.6,"c2c1c7e8",31],["----XOOO---XXOOO-XXXXXXX-XXOXOXXXXXXXOOO--XXXOO---XXXXOO-XXXXX--O",3,16,10,30,"c2b1c1b2",0,["空いていた中Aに入られました。","","Aにも打たれました。黒はここで2手打てました。",""]]],
   tempo:[["--OOOO--X-OXOO-XXXXXXXOXXXXXXOOXXOXXOXO-XOXXOX-OXXXXXX--X-OXXX--O",57,-2,62,-4,"b2a1b1g6",48],["-OOOOO----OOXO-OOOOOXOOO-OOXOOX-XXOOOOXXXXOOOXXXX-XXOO-X--OXXO--X",24,0,14,-6,"a8b8b7b2",47]],
   par:[["OOOOOO---OXXXO-OOXOXXXOOXXOOOOXOXXXXOOOOOOXXXOOO--XXXX----XXXX--X",8,0,55,-14,"g2h1g1h7",49],["O---XXXX-OXXXXXXXOOOOXOXOOOXXOXXXOXXXXXX-XXXXOXX-XXXOO----OOOO--X",8,0,40,-2,"b1a6h7h8",49]],
   triX:[["-OOO-X----OXOO-XOOXOXOX-OXXOOXOOOXOOOOXOOOOXXXOOOOOOXX-O-XXXXX--X",14,-8,6,0,"h1g1h3a8",49],["XX-OOOO-OXXOOO--XXXXOOXXXXOXXOXXXXXOXOOOXXXXXXOO--XOXOO--XXXXXX-O",14,-4,49,0,"h1c1h2b7",52]],
@@ -6284,14 +6294,14 @@ const TZ_EX={
   kyokai:[["-----------------OOOOO----OOOO----OOXX----XXX-------------------X",33,0.2,22,0,"b6b4a4a6",13],["-----------XOO---X-XOO----XOOXX---OOOO----OOOO------------------X",22,0.7,46,0,"c3b4b5c2",17]],
   pull:[["-----------------XXX-----XXOOO--XXOOOO----XOOO----XOOO-----O----O",58,1.6,11,-5.4,"f8b6e8g8",20],["--XX------XXX----XOXXXX-OOOOXXX--OOOOO----OOOO------------------O",16,1.2,5,-1.5,"b6f1e1b1",24]],
   xsq:[["--------O-------OOOOOO--OXOOOO--OOXOOXX-OOOXXXX-O-XXXX----XOOX--X",49,-4.6,30,3.7,"a8b8g7g4",33],["-XXXXX----XOXX-O-XXOOXOO--XOOOXO--XOOOOO--XOOO-----OO-----------O",14,-9.9,41,-2.5,"h6h7c7b6",32]],
-  yoyuU:[["----------------X-XXXX---XXXX---XXXOOOO-OOOOOO-----O------------O",24,-3.8,11,-7.5,"a7b3c7c8",20],["------------------XO-OOX--XXOOO----XXXXX---XXXO----XXO-------X--O",58,-1.2,60,-3.4,"h6e8h4e3",20]],
+  yoyuU:[["--XXXX--X-XOOO-OXXXXOXOOXOXOOOXOXXOXXOOO-XXOOOOOO-OXOO-O-OOOOO--X",6,6,14,-6,"b2g8g7a8",0],["XXXXXXX-XXXOXO-OXOXXXOOOXOXXXOOOXOOOXOOOXXXOXOXO----XXX-----XO--O",55,2,50,-6,"g8d8g2h1",0]],
   wall:[["XOXXXX--XOOOOOOXXOXOXOOXXXOXOOOXXOXOXOOXXXOOOOO-X---------------X",47,-2,50,2,"e7f7f8d8",43],["------------------X-XX----XOXX---OOOOOO---XOO-------------------X",45,-8,53,-0.5,"b3b6d3a5",13]],
   softX:[["OOOXXXXX--XOXXXXO-XXOOXOO-XOXXOOOXOOOOXX-OXOXOXO--OXOO-O-O-X-O-OX",49,-16,58,0,"a8g7b4b2",0],["OXXOOX-XOXXOOX-XOXOOXOOXOOXOOXOXOOOXOOXXOOOOXOOX--OOOOOX--OOOOOXX",49,-6,14,0,"a7g2g1b8",55]],
   two:[["-OOOOO----OXOO-XOOOXXOX-OOXXXXX-OXOOOXXXOXOOOOXXXXXXXOO-O--XO-O-O",57,-8,31,-2,"c8f8g2h1",48],["OOOOOO--XXXXOO--OXOOXOX--OXOOOX--OOXOOXXOOOXOOO---XOOO---XXX-O--O",24,-10,23,0,"h6h3h4h7",44]],
   block:[["------------X---OXXXXXX-OOOXOXOOOXOOXOOOOOOOOOOXO-OOO-----OO----X",23,0,53,-14,"a2h7c2f7",35],["----------OXX---OOOOXX--XXXXOXX--OOOXXX-OOOOOXO-----------------O",32,-0.7,39,-4.1,"h6d1f7e7",26]],
-  awaseX:[["-OOOOOOOX-OOXXXXOXOOXOXOOXXXOXOOOXOOXOOOOOXXOOOOO-XXOX----XXXX--O",49,0,0,-10,"a8b8g7h8",52],["XOXXXXX-XOOXXX--XOXOXXOOXOXXOOOOXXOXXXOOXXOOXXXOX-OOOXXO--OOOOXOX",14,-4,49,-12,"b7a8b8h1",55]],
+  awaseX:[["XOXXXXX-XOOXXX--XOXOXXOOXOXXOOOOXXOXXXOOXXOOXXXOX-OOOXXO--OOOOXOX",14,-4,49,-12,"b7a8b8h1",55,["左下で白が打てるのは、いやなXだけです。","黒が左下の隅を取ります。","","右上の隅は白が取りますが、それでも b7 から打つより8石得です。"]],["-OOOOOOOX-OOXXXXOXOOXOXOOXXXOXOOOXOOXOOOOOXXOOOOO-XXOX----XXXX--O",49,0,0,-10,"a8b8g7h8",52,["隅は取られますが、予定どおりです。","","残しておいた右下で、黒はXに打つことになりました。","白が右下の隅を取れました。"]]],
   tof:[["-OOOOOOOX-OOOOO-XXXOOOOOXXXXOOOOXXXXOOOO-XOOOOO---OOOO----OOO---X",54,0,49,-8,"a7f8h8h6",47],["--OOO-----OOOO--OOOOOO---OOOXXX--OXXXX--OO-X-------X------------X",9,-1.5,32,-10.6,"c6c7c8a4",25]],
-  yoyu:[["----O-------OX----XXXXOOOOOXOOOOOXXXXXXOOXOXXXOOO-XXXX-----XXX--O",5,0,10,-2,"a3a2b3b8",38],["------------XO---XXXXX--XXXXXX--XXXXXX--XXOOOOO-----OO-------O--O",16,-0.3,30,-3.4,"a2g5f1g4",26]],
+  yoyu:[["--OXOOOO--OXOXXOOXOOXXXOOXOXXXXOOXXOOXXOOXXOXXXOO-OO-XXO--OO---OO",62,10,8,4,"e8f8e7a2",0,["","","","残しておいた a2 を、ここで使いました。"]],["--OOOO--XO-XXX-OXOOXXXXOXOXOXXXXXOXXOXXXXXXXXXOXX-XXXXOX--XOOX--O",63,12,6,-14,"g8g1c2b7",0,["","残しておいた g1 を、ここで使いました。","",""]]],
   nakaP:[["-----------------OOO-X----OOXX-----XOX-----X-O-----X------------X",44,0.3,11,-2.2,"c6e7f8e8",11],["------------X------XXO----XOOO---OOOXX----OOX-------------------X",18,0.3,38,-1.4,"f2g4g3f1",13]],
   niseki:[["-----O-----OO---OXXXXX--OXXXXX--OOOXOX--OOOOXO----OX------------O",52,-9.6,30,-1.6,"f7f2e8g6",26],["-------------------OX---X-OXOO-X-OXOOOO-OXOXOX-O---OOX------OX--X",18,-6.2,22,1.6,"c7c8g8g3",23]],
   hardX:[["--OOOOO-XX-OXO-X-XOOOOXXXOOXXXOXOOOXOOOX-XOXOXXX---OXO-X--OOOOO-X",49,2,10,-2,"c7a7a6a8",47],["-OOOOOO---OOXO--OXOOOX-OXXOXOXOOXXXXXXOOOXXXOXOO--XXXXX----XOX-XX",14,0,9,-6,"b7g3h1h2",47]],
@@ -6349,7 +6359,7 @@ const tzPos=c=>({b:[...c.slice(0,64)].map(x=>x==='X'?1:x==='O'?-1:0),me:c[64]===
 // 例の局面を1手ずつの場面にする
 function tzSteps(k,e){const {b,me}=tzPos(e[0]),m=e[1];const f=flipsOf(b,m,me),nb=applyMove(b,m,me),o0=movesOf(b,-me).length,o1=movesOf(nb,-me);
   const T=tesujiOf(b,me,m);const hi=tzHi(k,b,me,m);
-  const out=[{b,hi,st:m,t:k==='yoyu'?`${e[6]?`実戦の${e[6]}手目、`:''}${tzDot(me)}<b>${tzCol(me)}の番</b>です。色のついたマスが、${tzCol(me)}だけが打てる余裕手です。ここでは使わずに ★ ${sqName(m)} へ打ちます。`:k==='pull'?`実戦の${e[6]}手目、${tzDot(me)}<b>${tzCol(me)}の番</b>です。★ の ${sqName(m)} に打って自分の側を固めると、${tzCol(-me)}が打てるのは${hi.length===o1.length?'':'ほとんど'}、色のついた「${tzCol(me)}の壁を破る場所」${hi.length===o1.length?'だけ':''}になります。`:`${e[6]?`実戦の${e[6]}手目、`:''}${tzDot(me)}<b>${tzCol(me)}の番</b>です。${TSJ_DOC[k][2]?'★ の':'この対局では、★ の'} ${sqName(m)} に${TSJ_DOC[k][2]?'打つと…？':'打ちました。すると…？'}`}];
+  const out=[{b,hi,st:m,t:k==='yoyu'?`${e[6]?`実戦の${e[6]}手目、`:''}${tzDot(me)}<b>${tzCol(me)}の番</b>です。色のついたマスが、${tzCol(me)}だけが打てる余裕手です。ここでは使わずに ★ ${sqName(m)} へ打ちます。`:k==='pull'?`実戦の${e[6]}手目、${tzDot(me)}<b>${tzCol(me)}の番</b>です。★ の ${sqName(m)} で自分の石の側へ打つと、${tzCol(-me)}が打てるのは${hi.length===o1.length?'':'ほとんど'}、色のついた「${tzCol(me)}の壁を破る場所」${hi.length===o1.length?'だけ':''}になります。`:`${e[6]?`実戦の${e[6]}手目、`:''}${tzDot(me)}<b>${tzCol(me)}の番</b>です。${TSJ_DOC[k][2]?'★ の':'この対局では、★ の'} ${sqName(m)} に${TSJ_DOC[k][2]?'打つと…？':'打ちました。すると…？'}`}];
   out.push({b:nb,hi,nw:m,fl:f,dt:o1,t:`<b>${f.length}枚</b>返りました（開放度 <b>${T?T.open:'-'}</b>）。${tzCol(-me)}の打てる場所は <b>${o0} → ${o1.length}か所</b>${o1.length?'（小さい点）':'。パスです！'}`});
   let x=nb,p=-me;const pv=e[5]||'';for(let i=0;i<pv.length;i+=2){const q=parseSq(pv.slice(i,i+2));let ps='';if(!flipsOf(x,q,p).length){ps=`${tzCol(p)}はパス。`;p=-p;}const g=flipsOf(x,q,p);if(!g.length) break;x=applyMove(x,q,p);out.push({b:x,hi,nw:q,fl:g,t:`${i?'':e[6]?'実戦では、こう進みました。':'おたがいに最善だと、こう進みます。'}${ps}${tzDot(p)}${tzCol(p)}が <b>${sqName(q)}</b> に打って ${g.length}枚返します。${e[7]&&e[7][i/2]||''}`});p=-p;}
   return out;}
@@ -8631,5 +8641,5 @@ if(!restored) newGame(); else settle();
 libInit();
 loadEval();
 </script>
-<style>.knupd{position:fixed;left:12px;right:12px;bottom:calc(var(--tbh,0px) + 16px + env(safe-area-inset-bottom));z-index:60;display:flex;align-items:center;gap:10px;padding:10px 12px 10px 16px;border-radius:16px;background:#24443a;color:#fff;font-size:14px;box-shadow:0 6px 24px rgba(0,0,0,.25)}.knupd span{flex:1}.knupd button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:7px 14px;background:#27a77c;color:#fff}.knupd i{font-style:normal;padding:4px 6px;opacity:.7}</style><script>(function(){const KN_BUILD="aaa21da36cce";let shown=false,busy=false;async function chk(){if(shown||busy||!navigator.onLine)return;busy=true;try{const r=await fetch("./?u="+Date.now(),{cache:"no-store"});if(r.ok){const t=await r.text();const m=/KN_BUILD="([0-9a-f]{12})"/.exec(t);if(m&&m[1]!==KN_BUILD)show();}}catch(e){}busy=false;}function show(){shown=true;const d=document.createElement("div");d.className="knupd";d.innerHTML="<span>✨ 新しいバージョンがあります</span><button>更新する</button><i>✕</i>";d.querySelector("button").onclick=()=>{location.replace("./?v="+Date.now());};d.querySelector("i").onclick=()=>d.remove();document.body.appendChild(d);}setTimeout(chk,8000);setInterval(chk,30*60*1000);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")setTimeout(chk,1500);});})();</script></body>
+<style>.knupd{position:fixed;left:12px;right:12px;bottom:calc(var(--tbh,0px) + 16px + env(safe-area-inset-bottom));z-index:60;display:flex;align-items:center;gap:10px;padding:10px 12px 10px 16px;border-radius:16px;background:#24443a;color:#fff;font-size:14px;box-shadow:0 6px 24px rgba(0,0,0,.25)}.knupd span{flex:1}.knupd button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:7px 14px;background:#27a77c;color:#fff}.knupd i{font-style:normal;padding:4px 6px;opacity:.7}</style><script>(function(){const KN_BUILD="1e980c5d1154";let shown=false,busy=false;async function chk(){if(shown||busy||!navigator.onLine)return;busy=true;try{const r=await fetch("./?u="+Date.now(),{cache:"no-store"});if(r.ok){const t=await r.text();const m=/KN_BUILD="([0-9a-f]{12})"/.exec(t);if(m&&m[1]!==KN_BUILD)show();}}catch(e){}busy=false;}function show(){shown=true;const d=document.createElement("div");d.className="knupd";d.innerHTML="<span>✨ 新しいバージョンがあります</span><button>更新する</button><i>✕</i>";d.querySelector("button").onclick=()=>{location.replace("./?v="+Date.now());};d.querySelector("i").onclick=()=>d.remove();document.body.appendChild(d);}setTimeout(chk,8000);setInterval(chk,30*60*1000);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")setTimeout(chk,1500);});})();</script></body>
 </html>
