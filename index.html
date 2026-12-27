@@ -1158,14 +1158,14 @@ html[data-il=off][data-th^=hw] .sb::after{display:none}
 html[data-il=off][data-th^=hw] .sb h2{max-width:100%}
 /* ===== 開いてすぐ、盤・対局者名・グラフが見える並び（縦向きスマホ、2026-12-27） ===== */
 .plst{display:none}
-.gt h1 .gn{display:contents}.gt h1 .gi{display:none}
+.gt h1 .gn{display:contents}.gt h1 .gi{display:none}.gt h1 .gi.on{display:block}.gi .gd,.gi .ge{display:inline-block;max-width:100%}.gi.l .ge{display:inline}
 .vtabs:not(.btm) .act{display:none}
 #gAna{display:none}
 #hIm{color:var(--ac)}
 .imst{margin:4px 0 10px;padding-left:1.5em;font-size:14px;line-height:1.7}.imst li::marker{font-weight:700;color:var(--ac)}
 .imcol{display:grid;gap:8px;margin:0 0 8px}.imcol .btn{width:100%;margin:0;display:grid;place-items:center;text-decoration:none}
 .qkw{margin:0 0 10px;padding:12px 14px;border-radius:14px;background:var(--s2);font-size:15px;line-height:1.7}.qkw small{display:block;color:var(--mu);font-size:12.5px}
-.imst code{display:inline-block;padding:1px 7px;border-radius:7px;background:var(--s2);font:600 13px/1.5 var(--num);overflow-wrap:anywhere}.imst .chip{min-height:30px;padding:3px 11px;margin:3px 0 3px 4px}
+.qkd{margin:0 0 12px}.qkd summary{padding:10px 2px;font-weight:700;color:var(--mu);cursor:pointer}.imst code{display:inline-block;padding:1px 7px;border-radius:7px;background:var(--s2);font:600 13px/1.5 var(--num);overflow-wrap:anywhere}.imst .chip{min-height:30px;padding:3px 11px;margin:3px 0 3px 4px}
 #imPaste.go{animation:impl 1.1s ease-in-out infinite}@keyframes impl{50%{transform:scale(1.025)}}html[data-anim=off] #imPaste.go{animation:none}
 .tbg .qb{position:relative}.tbg .qb:not(.sel){opacity:.5}.tbg .qb svg.hi{width:26px;height:26px}
 html .tbg .qb.sel{background:var(--acbg);box-shadow:inset 0 0 0 2px var(--ac)}
@@ -1199,7 +1199,7 @@ html .tbg .qb.sel{background:var(--acbg);box-shadow:inset 0 0 0 2px var(--ac)}
   .plst b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.35}.plst b.no{color:var(--mu);font-weight:500}
   html[data-th^=hw] .plst{font-family:var(--hand)}
   html:not([data-pln=off]) #turnP{display:none}
-  html:not([data-pln=off]) .gt h1 .gn{display:none}html:not([data-pln=off]) .gt h1 .gi{display:inline;overflow:hidden;text-overflow:ellipsis}
+  html:not([data-pln=off]) .gt h1 .gn{display:none}html:not([data-pln=off]) .gt h1 .gi{display:block}.gt h1 .gi{min-width:0;max-height:28px;overflow:hidden;white-space:normal;overflow-wrap:anywhere;font-size:12.5px;line-height:14px}.gt h1 .gi.l{font-size:10.5px}.gt h1 .gi.x{font-size:9.5px}@media (max-width:389px){.gt h1 .gi.l .gd{display:none}}
   .bw .cvb{top:calc(100% + 11px)}body[data-view=an] .bw .cvb:not(.dcb){right:calc((var(--bwd) - var(--wmax)) / 2 + 2px)}body[data-view=an] .bw .cvb.dcb{right:calc((var(--bwd) - var(--wmax)) / 2 + 56px)}
   /* Lv・定石名は1行に */
   body[data-view=an] .bfoot{flex-wrap:nowrap;margin:0 2px!important}.bfoot:has(>.bkc:not(.hide)){flex-wrap:wrap!important}
@@ -1241,7 +1241,7 @@ html .tbg .qb.sel{background:var(--acbg);box-shadow:inset 0 0 0 2px var(--ac)}
   html[data-pln=off] body[data-view=an] .gt h1{font-size:14px}html[data-pln=off] .plyb small{display:none}
   .plyb{padding:3px 10px 3px 8px}.plyb b{font-size:17px}
   body[data-view=an] .plyp{margin:0 0 4px}
-  html:not([data-pln=off]) .gt h1 .gn{display:none!important}html:not([data-pln=off]) .gt h1 .gi{display:inline;overflow:hidden;text-overflow:ellipsis}
+  html:not([data-pln=off]) .gt h1 .gn{display:none!important}html:not([data-pln=off]) .gt h1 .gi{display:block}.gt h1 .gi{min-width:0;max-height:25px;overflow:hidden;white-space:normal;overflow-wrap:anywhere;font-size:12px;line-height:12.5px}.gt h1 .gi.l{font-size:10.5px}.gt h1 .gi.x{font-size:9.5px}
   /* 対局者名と .00・123 */
   .lsrow{display:flex;align-items:center;justify-content:flex-end;gap:7px;height:28px}
   body.ed-on .lsrow{display:none}
@@ -1500,6 +1500,7 @@ html .tbg .qb.sel{background:var(--acbg);box-shadow:inset 0 0 0 2px var(--ac)}
     <div class="set"><label>評価値グラフ<small>オフにすると、グラフのぶん下の情報が上に詰まります</small></label><div class="seg" data-k="graph"><button class="jp" data-v="on">表示</button><button class="jp" data-v="off">かくす</button></div></div>
     <div class="set"><label>手順のスライドバー<small>盤の下に横に並ぶ「b3 17」「c7 18」などの手（横にスライドして選べる）</small></label><div class="seg" data-k="mvc"><button class="jp" data-v="on">表示</button><button class="jp" data-v="off">かくす</button></div></div>
     <div class="set"><label>対局者名<small>盤のすぐ下に、2人の名前・石の数・手番を出します（横向きは盤の右。スマホ）</small></label><div class="seg" data-k="pln"><button class="jp" data-v="on">表示</button><button class="jp" data-v="off">かくす</button></div></div>
+    <div class="set"><label>段位の書き方<small>棋譜タブなどで、名前の横に出す段位</small></label><div class="seg" data-k="rkj"><button class="jp" data-v="en">6d・1k</button><button class="jp" data-v="ja">六段・1級</button></div></div>
     <div class="set"><label>盤の大きさ<small>「グラフも見える」は、開いた画面にグラフまで入る大きさにします（縦向きのスマホ）</small></label><div class="seg" data-k="bdsz"><button class="jp" data-v="fit">グラフも見える</button><button class="jp" data-v="big">大きく</button></div></div>
     <div class="set"><label>ボタンの段<small>「入力・新規」「解析」などの段。下のタブに出したボタンは、ここには出しません（縦向きのスマホ）</small></label><div class="seg wrap" data-k="qbPos"><button class="jp" data-v="low">グラフの下</button><button class="jp" data-v="top">グラフの上</button><button class="jp" data-v="off">かくす</button></div></div>
     <div class="set"><label>下のタブ<small>画面の下に出すタブをえらびます（縦向きのスマホ）</small></label><button class="btn" id="tabsBtn" style="flex:0 0 auto">📱 えらぶ</button></div>
@@ -2589,7 +2590,7 @@ const count=b=>{let x=0,o=0;for(const v of b){if(v===1)x++;else if(v===-1)o++;}r
 // ================= config / state =================
 // HTML に入れる文字を安全にする（共通）
 function escH(x){return String(x||'').replace(/[<&>"]/g,c=>'&#'+c.charCodeAt(0)+';');}
-const cfg={cfgv:6,tabs:'lib,pr,bk,aPlay,qTools,qMore',pln:'on',bdsz:'fit',qbPos:'low',skin:'new',illust:'on',rivSort:'my',bkPos:'panel',mvc:'on',opn:'on',eng:'kl',senMax:'1e8',navPin:'top',evDec:'2',evc:'std',evw:'500',pal:'mint',bookDeep:'on',prswap:'off',lvOp:'same',lvMid:'same',lvEnd:'same',pclockAI:'off',conf:'on',anim:'normal',coords:'on',sound:'off',vib:'off',speak:'off',fz:'1',openv:'off',reply:'off',thermo:'off',opwarn:'on',pchar:'normal',teach:'off',begin:'off',promo:'off',pclock:'0',parity:'off',bskin:'def',sskin:'def',lvNum:'21',mode:'play',black:'human',white:'ai',level:'max',aiTime:'1000',hintTime:'inf',exact:'24',anaTime:'1000',hints:'on',detail:'on',round:'2',flip:'off',bookUse:'on',bookAI:'on',bookDepth:'39',umigame:'on',bookFmt:'dat',bkExact:'24',umiB:'best',umiW:'best',stage:'on',exactAll:'all',lvMode:'21',threads:'auto',prune:'2',halfGap:'4',myTime:'auto',lrnD:'30',lrnE1:'2',lrnEs:'4',topn:'0',stab:'off',bmode:'ev',pcolor:'1',pstart:'init',pguard:'3',phide:'on',gmode:'ev',prk:'mis',prth:'4',pre:'12',prmid:'28',propen:'40',prpre:'20',prbal:'on',prrs:'all',prrg:'4',pthm:'pass',me:'',prsrc:'me',premis:'on',theme:'hwl',pauto:'on',phand:'0',popen:'',evalSrc:'kl',eco:'off',idleStop:'90000',bestRing:'on',pstyle:'normal',popp:''};
+const cfg={cfgv:6,tabs:'lib,pr,bk,aPlay,qTools,qMore',pln:'on',bdsz:'fit',qbPos:'low',skin:'new',illust:'on',rivSort:'my',bkPos:'panel',rkj:'en',mvc:'on',opn:'on',eng:'kl',senMax:'1e8',navPin:'top',evDec:'2',evc:'std',evw:'500',pal:'mint',bookDeep:'on',prswap:'off',lvOp:'same',lvMid:'same',lvEnd:'same',pclockAI:'off',conf:'on',anim:'normal',coords:'on',sound:'off',vib:'off',speak:'off',fz:'1',openv:'off',reply:'off',thermo:'off',opwarn:'on',pchar:'normal',teach:'off',begin:'off',promo:'off',pclock:'0',parity:'off',bskin:'def',sskin:'def',lvNum:'21',mode:'play',black:'human',white:'ai',level:'max',aiTime:'1000',hintTime:'inf',exact:'24',anaTime:'1000',hints:'on',detail:'on',round:'2',flip:'off',bookUse:'on',bookAI:'on',bookDepth:'39',umigame:'on',bookFmt:'dat',bkExact:'24',umiB:'best',umiW:'best',stage:'on',exactAll:'all',lvMode:'21',threads:'auto',prune:'2',halfGap:'4',myTime:'auto',lrnD:'30',lrnE1:'2',lrnEs:'4',topn:'0',stab:'off',bmode:'ev',pcolor:'1',pstart:'init',pguard:'3',phide:'on',gmode:'ev',prk:'mis',prth:'4',pre:'12',prmid:'28',propen:'40',prpre:'20',prbal:'on',prrs:'all',prrg:'4',pthm:'pass',me:'',prsrc:'me',premis:'on',theme:'hwl',pauto:'on',phand:'0',popen:'',evalSrc:'kl',eco:'off',idleStop:'90000',bestRing:'on',pstyle:'normal',popp:''};
 try{Object.assign(cfg,JSON.parse(localStorage.getItem('oa_cfg')||'{}'));}catch(e){}
 cfg.mode='study'; // v3: always open in analysis (AI対局 is started from its sheet)
 if((cfg.cfgv||1)<2){cfg.hintTime='inf';cfg.exact='24';cfg.cfgv=2;}
@@ -3853,6 +3854,7 @@ addStars(boardEl);
 handGrid(boardEl,12345);
 function blackEval(i){const n=S.hist[i];if(!n) return null;
   if(isOver(n)){const [x,o]=count(n.b);const d=x-o,e=64-x-o;return d>0?d+e:d<0?d-e:0;}
+  const nx=S.hist[i+1];if(nx&&nx.mv===-1) return blackEval(i+1); // パスの局面は打てる手がなく値を持たないので、パスしたあと（同じ盤）の値を使う
   if(hideEv()) return null;const b=bestOf(n);return b?b.v*n.me/100:impEvAt(i);}
 const GLOW={sq:-1,cur:-1,t:0,key:''};
 function glowCheck(n,b,thinking){ // 読み終わった（または保存済みの）最善手を一度だけ光らせる
@@ -4046,8 +4048,8 @@ function renderNav(n,editing){
    if(pb._h!==h){pb.innerHTML=h;pb._h=h;}
    const bar=$id('plyProg').firstChild;bar.style.width=(tot?Math.round(cur/tot*1000)/10:0)+'%';}
   {const t=editing?'盤面編集':gameTitle(),m=!editing&&/^(.+?) vs (.+)$/.exec(t),esc=x=>x.replace(/[<&>"]/g,c=>'&#'+c.charCodeAt(0)+';');
-   const gm=m&&S.libId&&typeof LIB!=='undefined'?LIB.games.find(x=>x.id===S.libId):null,gi=gm?[gm.date,gm.result,gm.event].filter(Boolean).join(' '):'';
-   const h=m?`<span class="gn"><span class="pl"><i class="k b"></i>${esc(m[1])}</span><span class="vs">vs</span><span class="pl"><i class="k w"></i>${esc(m[2])}</span></span><span class="gi">${esc(gi||'棋譜')}</span>`:esc(t);
+   const g0=!editing&&S.libId&&typeof LIB!=='undefined'?LIB.games.find(x=>x.id===S.libId):null,gm=m?g0:null,gi=()=>{const o=gm||g0,e=String(o.event||''),w=[...e].reduce((a,c)=>a+(c.charCodeAt(0)<256?.56:1),0);return `<span class="gi${w>26?' l x':w>13?' l':''}${gm?'':' on'}"><span class="gd">${esc([o.date,o.result].filter(Boolean).join(' '))}</span> <span class="ge">${esc(e||'棋譜')}</span></span>`;};
+   const h=m?`<span class="gn"><span class="pl"><i class="k b"></i>${esc(m[1])}</span><span class="vs">vs</span><span class="pl"><i class="k w"></i>${esc(m[2])}</span></span>${gm?gi():'<span class="gi">棋譜</span>'}`:g0&&!S.title&&g0.event?gi():esc(t);
    const g=$id('gtitle');if(g._h!==h){g.innerHTML=h;g._h=h;}}
   {const e=editing?null:(openingEnt(S.cur)||openingEnt(S.hist.length-1));const h=e?`<span class="opx">${e[1].replace(/[<&]/g,'')}</span>${cfg.opn==='name'?'':opStat(e)}`:'';const g=$id('gop');if(g._h!==h){g.innerHTML=h;g._h=h;}}
   renderOpTree();
@@ -4377,10 +4379,13 @@ $id('aCopy').onclick=()=>{const k=kifuStr();
   $id('bCopy').onclick=()=>{closeSheet();copy(kifuStr(),'棋譜をコピーしました');};
   $id('bCopyCur').onclick=()=>{closeSheet();copy(curKifu(),`${plyNo(S.cur)}手目までコピーしました`);};
   $id('bCopyPos').onclick=()=>{closeSheet();copy(posCode(node()),'盤面をコピーしました');};};
-function openSave(){if(typeof libOpenForm!=='function') return;libOpenForm();const f=$id('libForm');
-  let wrap=$id('saveWrap');if(!wrap){wrap=document.createElement('div');wrap.id='saveWrap';wrap.innerHTML='<h2>棋譜を保存</h2><p class="note" style="margin-top:0">棋譜タブ（棋譜帳）に保存します。対局者・大会・日付・フォルダ・コメントを付けられます。</p>';}
+// g を渡すと、その棋譜の情報だけを直す（手順は変えない）。渡さないと、いま盤にある棋譜を保存・上書き
+function openSave(g){if(typeof libOpenForm!=='function') return;libOpenForm(g);const f=$id('libForm');
+  let wrap=$id('saveWrap');if(!wrap){wrap=document.createElement('div');wrap.id='saveWrap';wrap.innerHTML='<h2></h2><p class="note" style="margin-top:0"></p>';}
+  const o=g||LIB.games.find(x=>x.id===S.libId),mv=o&&!g&&kifuStr()!==o.moves;wrap.querySelector('h2').textContent=o?'✏️ 棋譜の情報':'棋譜を保存';
+  {const p=wrap.querySelector('p');p.textContent=!o?'棋譜タブ（棋譜帳）に保存します。対局者・大会・日付・フォルダ・コメントを付けられます。':mv?'いま盤にある手順が本譜になり、前の本譜は分岐に残ります。':'';p.classList.toggle('hide',!p.textContent);}
   wrap.appendChild(f);f.classList.remove('hide');openSheet(wrap);}
-$id('aSave').onclick=openSave;$id('gtitle').onclick=()=>{if(cfg.mode!=='edit') openSave();};
+$id('aSave').onclick=()=>openSave();$id('gtitle').onclick=()=>{if(cfg.mode!=='edit') openSave();};
 async function copy(t,ok){try{await navigator.clipboard.writeText(t);toast(ok);}catch(e){openSheet(`<h2>コピー</h2><p class="note">自動でコピーできなかったので、下を長押しして全選択してください。</p><textarea rows="6" readonly>${t}</textarea>${CLOSE_ROW}`);const ta=document.querySelector('#sb textarea');ta.focus();ta.select();}}
 // text → {kifu} | {board} ; accepts f5d6…, F5D6…, "1. f5 d6", GGF, board code (64 chars + turn)
 function parseGameText(t){
@@ -4484,6 +4489,7 @@ document.querySelectorAll('.seg[data-k]').forEach(seg=>{
     if(k==='skin'||k==='illust'||k==='theme'||k==='bskin'||k==='sskin'||k==='pal'||k==='evc'||k==='evw'){applyTheme();syncThemeColor();drawGraph();return;}
     if(k==='eco'){applyEco();evalReady=false;setThreads();return;}
     if(k==='idleStop') return;
+    if(k==='rkj'){libRenderList();return;}
     if(k==='pstyle'){aiStyleUI();return;}
     if(k==='navPin'){applyNav();return;}if(k==='fz'){applyFz();return;}if(k==='anim'||k==='coords'){applyAnim();return;}if(k==='graph'){applyAnim();try{lsPlace();}catch(_){}try{drawGraph();}catch(_){}return;}if(k==='mvc'||k==='opn'||k==='bkPos'||k==='pln'||k==='bdsz'||k==='qbPos'){applyAnim();gDockPlace();render();return;}if(k==='evDec'){applyAnim();render();try{drawGraph();}catch(_){}if(typeof PR!=='undefined'&&PR.q) try{prDraw();}catch(_){}return;}
     if(k==='sound'&&cfg.sound==='on'){snd('ok');return;}if(k==='vib'&&cfg.vib==='on'){buzz(30);return;}if(k==='speak'&&cfg.speak==='on'){sayMove(37);return;}
@@ -4637,18 +4643,22 @@ function qkSheet(q){const had=LIB.games.find(g=>g.source==='oq:'+q.id);if(had){t
     <div class="imcol"><a class="btn pri" id="qkGo" href="${escH(q.url)}" target="_blank" rel="noopener noreferrer">📄 棋譜を開く</a><button class="btn" id="qkP">📋 コピーした棋譜を貼り付けて解析</button><button class="btn" id="qkS">⚡ この手間をなくす（ショートカット）</button></div>${CLOSE_ROW}`);
   if(again) toast('まだシェアの文のままです。「棋譜を開く」から、出てきた文字をコピーしてね',4500);
   $id('qkGo').onclick=()=>{const b=$id('qkP');b.classList.add('pri');$id('qkGo').classList.remove('pri');};$id('qkP').onclick=pgGo;$id('qkS').onclick=()=>qkCut(()=>qkSheet(q));}
-// ⚡ iPhone の「ショートカット」アプリで、シェアするだけで棋譜をコピーできるようにする手順
+// ⚡ シェアするだけで棋譜をコピーできる、iPhone のショートカット。リンクは配布用（中身は下の手順と同じ）
+const QK_CUT='https://www.icloud.com/shortcuts/e332c1fe83d74d938f95de64fb96d79d';
 function qkCut(back){const c=t=>`<code>${t}</code><button class="chip" data-c="${t}">📋 コピー</button>`;
-  openSheet(`<h2>⚡ シェアだけで<wbr>コピー</h2><p class="st" style="margin-top:-4px">iPhone の「ショートカット」アプリで、はじめに1回だけ作ります。作ったあとは、<b>シェア →「棋譜 Noteへ」→ 棋譜 Note で「📋」</b>だけになります。</p>
-    <ol class="imst"><li>「ショートカット」アプリで<b>＋</b>を押し、名前を<b>「棋譜 Noteへ」</b>にする</li>
+  openSheet(`<h2>⚡ シェアだけで<wbr>コピー</h2><p class="st" style="margin-top:-4px">iPhone の「ショートカット」に、はじめに1回だけ追加します。</p>
+    <div class="imcol"><a class="btn pri" id="qkAdd" href="${QK_CUT}" target="_blank" rel="noopener noreferrer">⚡ ショートカットを追加</a></div>
+    <div class="sect">使い方</div><ol class="imst"><li>オセロクエストで対局を開いて、<b>シェア →「棋譜 Noteへ」</b></li><li>棋譜 Note に戻って、<b>📥 →「📋」</b></li></ol>
+    <p class="note">初めて使うとき、kifu.questgames.net への接続をたずねられたら「許可」を押してね。</p>
+    <details class="qkd"><summary>自分で作るとき</summary><ol class="imst"><li>「ショートカット」アプリで<b>＋</b>を押し、名前を<b>「棋譜 Noteへ」</b>にする</li>
     <li>下の<b>ⓘ</b> →<b>「共有シートに表示」</b>をオン</li>
     <li><b>「入力からURLを取得」</b>を足す（入力は「ショートカットの入力」）</li>
     <li><b>「テキストを置き換え」</b>を足す<br>検索 ${c('/reversi/')}<br>置き換え ${c('/game/')}</li>
-    <li><b>「テキスト」</b>を足し、中に、上でできた「更新されたテキスト」と、すぐ後ろに ${c('.json')}</li>
+    <li><b>「テキスト」</b>を足し、中に、上でできた「更新されたテキスト」と、すぐ後ろに ${c('.json')}<br>（間に空白を入れない）</li>
     <li><b>「URLの内容を取得」</b>を足す（URL は、上の「テキスト」）</li>
     <li>もう1つ<b>「テキスト」</b>を足し、中に「URLの内容」を入れる</li>
     <li><b>「クリップボードにコピー」</b>を足す（上の「テキスト」をコピー）</li></ol>
-    <p class="note">3 からは「アクションを検索」に名前を入れると見つかります。iOS の版によって、名前が少しちがうことがあります。初めて使うとき、kifu.questgames.net への接続をたずねられたら「許可」を押してね。</p><div class="row">${back?'<button class="btn" id="qkB">もどる</button>':''}<button class="btn" data-x>閉じる</button></div>`);
+    <p class="note">3 からは「アクションを検索」に名前を入れると見つかります。iOS の版によって、名前が少しちがうことがあります。</p></details><div class="row">${back?'<button class="btn" id="qkB">もどる</button>':''}<button class="btn" data-x>閉じる</button></div>`);
   document.querySelectorAll('#sb [data-c]').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.dataset.c);toast('コピーしました',1500);}catch(e){toast('左の文字を長押ししてコピーしてね',2500);}});
   if(back) $id('qkB').onclick=back;}
 function openImport(){
@@ -4740,6 +4750,7 @@ function openQuick(){const seg=(k,opts,cur)=>`<div class="seg" data-q="${k}">${o
     <div class="qr"><span>📖 book を使う</span>${seg('bookUse',[['on','使う'],['off','使わない']],cfg.bookUse)}</div>
     <div class="qr"><span>📈 評価値グラフ</span>${seg('graph',[['on','表示'],['off','かくす']],cfg.graph==='off'?'off':'on')}</div>
     <div class="qr"><span>👤 対局者名</span>${seg('pln',[['on','表示'],['off','かくす']],cfg.pln==='off'?'off':'on')}</div>
+    <div class="qr"><span>🎖️ 段位の書き方</span>${seg('rkj',[['en','6d・1k'],['ja','六段・1級']],cfg.rkj==='ja'?'ja':'en')}</div>
     <div class="qr"><span>📐 盤の大きさ</span>${seg('bdsz',[['fit','グラフも見える'],['big','大きく']],cfg.bdsz==='big'?'big':'fit')}</div>
     <div class="qr"><span>🔘 ボタンの段</span>${seg('qbPos',[['low','グラフの下'],['top','上'],['off','かくす']],['top','off'].includes(cfg.qbPos)?cfg.qbPos:'low')}</div>
     <div class="qr"><span>📱 下のタブ</span><button class="btn" id="qsTabs" style="flex:0 0 auto">えらぶ</button></div>
@@ -4864,7 +4875,14 @@ function renderStats(){const names=prMeNames();const esc=escH;
     <div class="row"><button class="btn" id="cardBtn">🖼️ 成績カードを作る</button><button class="btn" data-x>閉じる</button></div>`);
   $id('cardBtn').onclick=()=>saveStatsCard(L);$id('monBtn').onclick=()=>monthSheet(L);}
 // ---- 時間帯別・連勝連敗・相手の段位別 ----
-function rankNum(s){const m=/^(\d+)\s*([kdKD級段])/.exec(String(s||'').trim());if(!m) return null;const v=+m[1];return /[kK級]/.test(m[2])?-v+1:v;} // 1級=0, 初段=1
+// 段位の文字は「6d」「5k」「R2229」で持ち、見せるときだけ cfg.rkj（en=6d / ja=六段）に合わせる
+const RK_K='初二三四五六七八九十';
+function rkNorm(s){const t=String(s??'').trim().replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248));if(/^\d{3,4}(\.\d+)?$/.test(t)) return 'R'+Math.round(+t);
+  const m=/^(\d{1,2}|[初一二三四五六七八九十]{1,3})\s*([dDkK段級])$/.exec(t);if(!m) return t;let n=+m[1];
+  if(isNaN(n)){const k=/^([二三四五六七八九]?)(十?)([一二三四五六七八九]?)$/.exec(m[1]),v=c=>'一二三四五六七八九'.indexOf(c)+1;n=m[1]==='初'||m[1]==='一'?1:!k?0:k[2]?(v(k[1]||'一')*10+(k[3]?v(k[3]):0)):m[1].length===1?v(m[1]):0;}
+  return n?n+(/[kK級]/.test(m[2])?'k':'d'):t;}
+function rkShow(s){const t=rkNorm(s);if(cfg.rkj!=='ja') return t;const m=/^(\d+)([dk])$/.exec(t);return !m?t:m[2]==='k'?m[1]+'級':(RK_K[+m[1]-1]||m[1])+'段';}
+function rankNum(s){const m=/^(\d+)\s*([kdKD級段])/.exec(rkNorm(s));if(!m) return null;const v=+m[1];return /[kK級]/.test(m[2])?-v+1:v;} // 1級=0, 初段=1
 function moreStats(R){const esc=escH;let h='';
   const rt=A=>{const r=A.filter(x=>x.res!==null);return r.length?Math.round(r.reduce((s,x)=>s+(x.res>0?1:x.res===0?.5:0),0)/r.length*100):null;};
   const row=(lab,A)=>`<tr><td>${lab}</td><td class="n">${A.length}</td><td class="n">${A.length?`<span class="rbar"><i style="width:${rt(A)}%"></i></span>${rt(A)}%`:'—'}</td></tr>`;
@@ -8264,6 +8282,8 @@ function libOQMoves(arr){ // m は "f5" のような文字か、0〜63 の番号
     cand.push(raw.map(v=>{const n=toN(v);return n==null?'':'abcdefgh'[Math.floor(n/8)]+(n%8+1);}).join(''));}
   let best='';for(const c of cand){if(!c) continue;const r=libPlay(c);const k=r.sqs.map(sqName).join('');if(k.length>best.length) best=k;}
   return best;}
+// オセロクエストの段位: newD（なければ oldD）が 0=初段・5=六段、-1=1級（公式の棋譜ビューアと同じ読み方）。なければレート
+function oqRank(p){const d=p.newD??p.oldD;return Number.isInteger(d)?d<0?-d+'k':d+1+'d':p.oldR!=null?'R'+Math.round(p.oldR):'';}
 function libGamesFromOQ(o){const out=[];const list=[];
   const take=x=>{if(x&&typeof x==='object'){if(x.position&&Array.isArray(x.position.moves)) list.push(x);else if(Array.isArray(x.args)) x.args.forEach(take);else if(Array.isArray(x.games)) x.games.forEach(take);else if(Array.isArray(x)) x.forEach(take);}};
   if(Array.isArray(o)) o.forEach(take);else take(o);
@@ -8274,7 +8294,7 @@ function libGamesFromOQ(o){const out=[];const list=[];
     const tm=x.tcb?Math.round(x.tcb/60000):0;const kind=/xot/i.test(x.gtype||'')||(x.attrs||[]).some(a=>/xot/i.test(a))?'XOT':tm?`${tm}分`:'';
     const op=(x.attrs||[]).map(a=>String(a)).find(a=>/^opening:/i.test(a));
     const g={moves:mv,black:String(b.name||''),white:String(w.name||''),date,event:'オセロクエスト'+(kind?' '+kind:''),
-      blackRank:b.oldR!=null?'R'+Math.round(b.oldR):'',whiteRank:w.oldR!=null?'R'+Math.round(w.oldR):'',
+      blackRank:oqRank(b),whiteRank:oqRank(w),
       comment:[op?op.replace(/^opening:(vs-)?/i,'定石: '):'',b.oldR!=null&&b.newR!=null?`レート ●${Math.round(b.oldR)}→${Math.round(b.newR)} ○${Math.round(w.oldR)}→${Math.round(w.newR)}`:'',x.finished===false?'（対局が途中で終わっています）':''].filter(Boolean).join(' / '),source:'oq'+(x.id?':'+x.id:'')};
     const dr=(+b.newR-+b.oldR)-(+w.newR-+w.oldR),end=String((x.position.moves[x.position.moves.length-1]||{}).s||'');
     if(x.finished&&dr&&!/^SCORE/i.test(end)&&!libResult(g)) g.result=(dr>0?'B+':'W+')+(/time/i.test(end)?'T':/resign/i.test(end)?'R':'');
@@ -8458,14 +8478,15 @@ async function libExtract(u8,name,depth=0){ // → [{folder, games}]
   if(!games.length) games=libGamesFromText(text);
   return games.length?[{folder:base,games}]:[];
 }
+const libDKey=g=>libHashKey([g.moves,g.black||'',g.white||'',g.date||'',g.result||'',g.event||''].join('|'));
 async function libImportFiles(files){
   const big=files.reduce((a,f)=>a+f.size,0);
   if(big>30e6&&LIB.games.length){const c=await libBigAsk(big);if(c==='cancel') return;if(c==='backup'){await libExport();}}
   let added=0,dup=0,fold=0;const prog=document.getElementById('libProg');prog.classList.remove('hide');
-  const dkey=g=>libHashKey([g.moves,g.black||'',g.white||'',g.date||'',g.result||'',g.event||''].join('|'));
-  const byKey=new Map();for(const g of LIB.games) byKey.set(dkey(g),g);
+  const dkey=libDKey;
+  const byKey=new Map();for(const g of LIB.games) for(const k of g.ik||[]) byKey.set(k,g);for(const g of LIB.games) byKey.set(dkey(g),g);
   let upd=0,tUpd=0;libImportKBZ.names=new Set();const pool=libIntern(LIB.games);let changed=[];
-  const fillEv=(k,g)=>{const o=byKey.get(k);if(!o) return;let c=false;if(!o.ev&&g.ev){o.ev=g.ev;o.bm=g.bm;o.vl=g.vl;upd++;c=true;}if(!o.time&&g.time){o.time=g.time;tUpd++;c=true;}if(!o.blackRank&&g.blackRank){o.blackRank=g.blackRank;o.whiteRank=g.whiteRank;c=true;}
+  const fillEv=(k,g)=>{const o=byKey.get(k);if(!o) return;let c=false;if(!o.ev&&g.ev){o.ev=g.ev;o.bm=g.bm;o.vl=g.vl;upd++;c=true;}if(!o.ik&&!o.time&&g.time){o.time=g.time;tUpd++;c=true;}if(!o.ik&&!o.blackRank&&g.blackRank){o.blackRank=g.blackRank;o.whiteRank=g.whiteRank;c=true;}
     if(g.vars&&o.vars){const om=new Map(o.vars.map((v,i)=>[vMv(v),i]));for(const v of g.vars){if(typeof v==='string') continue;const i=om.get(v.m);if(i!=null&&typeof o.vars[i]==='string'){o.vars[i]=v;c=true;}}}
     if(c) changed.push(o);};
   const addGames=(fname,games)=>{let fo=LIB.folders.find(x=>x.name===fname);if(!fo){fo={id:libUid(),name:fname};LIB.folders.push(fo);fold++;}
@@ -8541,7 +8562,9 @@ function pgParse(t){t=String(t||'').replace(/^\uFEFF/,'').trim();if(!t) return [
   return gs.filter(g=>g&&g.moves).map(pgNorm);}
 const pgRich=t=>/\(\s*;/.test(t)||/^\s*[\[{]/.test(t); // 対局者などの情報が入っている形式
 const pgKey=g=>[g.moves,g.black||'',g.white||'',g.root?g.root.b.join('')+g.root.me:''].join('|').toLowerCase();
-function pgFind(g){const k=pgKey(g),d=(g.date||'').slice(0,10);return LIB.games.find(x=>x.moves===g.moves&&pgKey(x)===k&&(!d||!x.date||x.date.slice(0,10)===d));}
+function pgFind(g){const k=pgKey(g),d=(g.date||'').slice(0,10);const o=LIB.games.find(x=>x.moves===g.moves&&pgKey(x)===k&&(!d||!x.date||x.date.slice(0,10)===d));if(o) return o;
+  const q=libDKey(g);return LIB.games.find(x=>x.ik&&x.ik.includes(q));}
+function pgRank(o,g){if(o===g) return;let c=false;for(const k of ['blackRank','whiteRank']) if(/^R\d/.test(o[k]||'')&&/^\d+[dk]$/.test(g[k]||'')){o[k]=g[k];c=true;}if(c){libSave(o);libRenderList();}}
 const pgCan=()=>LIB.loadOk&&LIB.ver>0;
 function pgFoOpts(){const id=prLoad('oa_pasteFo',''),cur=LIB.folders.find(f=>f.id===id)||LIB.folders.find(f=>f.name===PG_FO);
   return (LIB.folders.some(f=>f.name===PG_FO)?'':`<option value="new" selected>${PG_FO}（新しく作る）</option>`)+LIB.folders.map(f=>`<option value="${escH(f.id)}"${cur&&f.id===cur.id?' selected':''}>${escH(f.name)}</option>`).join('');}
@@ -8549,7 +8572,7 @@ function pgSave(gs,fo){ // 棋譜帳に足す。同じ対局があれば足さ�
   let f=LIB.folders.find(x=>x.id===fo)||LIB.folders.find(x=>x.name===PG_FO);if(!f){f={id:libUid(),name:PG_FO};LIB.folders.push(f);}
   prSave('oa_pasteFo',f.id);const add=[],out=[];
   for(const g of gs){let o=pgFind(g);if(!o){const c={...g};delete c._all;if(c.mc&&!Object.keys(c.mc).length) delete c.mc;
-      o={black:'',white:'',event:'',date:'',result:'',comment:'',...c,id:libUid(),folder:f.id,created:Date.now()};LIB.games.push(o);add.push(o);}out.push(o);}
+      o={black:'',white:'',event:'',date:'',result:'',comment:'',...c,id:libUid(),folder:f.id,created:Date.now()};LIB.games.push(o);add.push(o);}else pgRank(o,g);out.push(o);}
   if(add.length){libSave(add);libSave('meta');libRender();}
   return {out,add:add.length};}
 const pgWho=(g,s)=>escH((s>0?g.black:g.white)||'（名前なし）');
@@ -8562,11 +8585,11 @@ async function pgOpen(g,ana_){ // 盤に出して、必要なら解析を始め�
     S.libId=null;applyKifu(g.moves,g.root||null);S.title=g.black||g.white?`${g.black||'?'} vs ${g.white||'?'}`:'貼り付けた対局';S.cur=S.hist.length-1;setView('an');settle();}
   if(ana_){const O=Object.assign({range:'all',pre:true,book:true},prLoad('oa_ana',{}),{skip:'0',force:false});if(O.range==='here') O.range='all';setTimeout(()=>runGameAnalysis(O),80);}}
 function pgSheet(g,back){
-  const old=pgFind(g);if(old) g=old;
+  const old=pgFind(g);if(old){pgRank(old,g);g=old;}
   const names=prMeNames(),sd0=prSideOf(g,names);let side=sd0===1?1:sd0===2?-1:0;const can=pgCan();
   const end=libPlay(g.moves,g.root),n=g.moves.length/2,cut=g._all&&g._all>n;
   openSheet(`<h2>📋 貼り付けた対局</h2>
-    <div class="pgc">${miniBoard(end.b,end.sqs.length?end.sqs[end.sqs.length-1]:-1)}<div><p><b>● ${pgWho(g,1)}</b>${g.blackRank?` <small>${escH(g.blackRank)}</small>`:''}</p><p><b>○ ${pgWho(g,-1)}</b>${g.whiteRank?` <small>${escH(g.whiteRank)}</small>`:''}</p>
+    <div class="pgc">${miniBoard(end.b,end.sqs.length?end.sqs[end.sqs.length-1]:-1)}<div><p><b>● ${pgWho(g,1)}</b>${g.blackRank?` <small>${escH(rkShow(g.blackRank))}</small>`:''}</p><p><b>○ ${pgWho(g,-1)}</b>${g.whiteRank?` <small>${escH(rkShow(g.whiteRank))}</small>`:''}</p>
       <p class="st">${[pgRes(g),n+'手',g.root?'途中の局面から':'',escH(g.time||g.date||''),escH(g.event||'')].filter(Boolean).join(' · ')}</p></div></div>
     ${cut?`<p class="st">⚠️ ${g._all}手のうち、${n+1}手目が打てないマスなので、その手前まで読みました</p>`:''}
     <div class="set anset"><label>あなたはどっち？</label><div class="seg anrng" id="pgSide"><button class="jp" data-v="1">● 黒</button><button class="jp" data-v="-1">○ 白</button><button class="jp" data-v="0">決めない</button></div></div>
@@ -8621,9 +8644,14 @@ function libInit(){
   <div class="set"><label>この局面を含む棋譜だけ表示</label><div class="seg" id="libPos"><button class="jp" data-v="1">ON</button><button class="jp on" data-v="0">OFF</button></div></div>
   <div id="libStatList" class="lstat"></div>
   <div id="libFormHome"></div><div id="libForm" class="lform hide">
-    <div class="lgrid"><input id="lfB" class="linp" placeholder="黒"><input id="lfW" class="linp" placeholder="白"><input id="lfE" class="linp" placeholder="大会・メモ"><input id="lfD" class="linp" placeholder="日付"></div>
-    <select id="lfF" class="lsel"></select>
-    <textarea id="lfC" rows="2" placeholder="棋譜全体のコメント"></textarea>
+    <div class="lfr"><span>● 黒</span><input id="lfB" class="linp" placeholder="名前" aria-label="黒の名前" autocapitalize="off" autocorrect="off" spellcheck="false"><input id="lfBr" class="linp" placeholder="段位" aria-label="黒の段位" autocapitalize="off" autocorrect="off"></div>
+    <div class="lfr"><span>○ 白</span><input id="lfW" class="linp" placeholder="名前" aria-label="白の名前" autocapitalize="off" autocorrect="off" spellcheck="false"><input id="lfWr" class="linp" placeholder="段位" aria-label="白の段位" autocapitalize="off" autocorrect="off"></div>
+    <div class="lfr o"><span>大会</span><input id="lfE" class="linp" placeholder="大会・メモ" aria-label="大会"></div>
+    <div class="lfr d"><span>日時</span><input id="lfD" type="date" class="linp" aria-label="日付"><input id="lfH" type="time" class="linp" aria-label="時刻"></div>
+    <p class="note hide" id="lfDn" style="margin:0"></p>
+    <div class="lfr r"><span>結果</span><select id="lfR" class="lsel" aria-label="勝敗"><option value="">なし</option><option value="B">黒勝ち</option><option value="W">白勝ち</option><option value="D">引き分け</option></select><select id="lfK" class="lsel" aria-label="決まり方"><option value="N">石差</option><option value="T">時間切れ</option><option value="R">投了</option><option value="F">反則など</option></select><input id="lfM" type="number" inputmode="numeric" min="1" max="64" class="linp" placeholder="石" aria-label="石差"></div>
+    <div class="lfr o"><span>フォルダ</span><select id="lfF" class="lsel" aria-label="フォルダ"></select></div>
+    <textarea id="lfC" rows="3" placeholder="棋譜全体のコメント"></textarea>
     <input id="lfT" class="linp" placeholder="🏷️ タグ（カンマ区切り 例: 大会, 要復習）" style="margin-top:6px">
     <div class="tagsug" id="lfTs"></div>
     <div class="row"><button class="btn" id="lfCancel">キャンセル</button><button class="btn pri" id="lfOk">保存</button></div>
@@ -8633,8 +8661,9 @@ function libInit(){
   <div class="prog hide" id="libProg"><div style="width:100%;animation:pl 1s infinite"></div></div>
   <button class="hide" id="libExport"></button>
   <div class="bkstat" style="margin-top:12px"><span><b id="libCnt">0</b>局</span><span id="libSub"></span></div>
+  <p class="lhint">左にスライドで ✏️ 編集・🗑️ 削除</p>
   <div id="libList" class="llist"></div>
-  <details class="bkgrp"><summary>ℹ️ 棋譜帳の使い方</summary><p class="note">棋譜帳はこの端末に保存されます。棋譜をタップすると検討モードで開き、盤の下に「この手のコメント」と「局面コメント」（同じ局面を含むすべての棋譜で共有）を書けます。局面コメントがある局面では、棋譜を開いていなくても表示されます。<br>棋譜Box のバックアップ（.kbz）から、フォルダ名・対局者・段級位・大会・日付・結果・コメント・分岐をそのまま取り込みます（同じ棋譜は重複して取り込みません）。数万局ある場合は1分ほどかかることがあります。</p></details>`;
+  <details class="bkgrp"><summary>ℹ️ 棋譜帳の使い方</summary><p class="note">棋譜帳はこの端末に保存されます。棋譜を左にスライドすると、名前・段位・日付・結果などの編集と、削除ができます。棋譜をタップすると検討モードで開き、盤の下に「この手のコメント」と「局面コメント」（同じ局面を含むすべての棋譜で共有）を書けます。局面コメントがある局面では、棋譜を開いていなくても表示されます。<br>棋譜Box のバックアップ（.kbz）から、フォルダ名・対局者・段級位・大会・日付・結果・コメント・分岐をそのまま取り込みます（同じ棋譜は重複して取り込みません）。数万局ある場合は1分ほどかかることがあります。</p></details>`;
   document.getElementById('libHost').appendChild(panel);
   const st=document.createElement('style');st.textContent=`
   .lsel{flex:1;min-width:0;background:var(--s2);color:var(--tx);border:1px solid var(--ln);border-radius:12px;padding:9px 10px;font:inherit;font-size:13px}
@@ -8644,8 +8673,18 @@ function libInit(){
   .llist{max-height:420px;overflow:auto;border-top:1px solid var(--ln)}
   .lrow{display:grid;grid-template-columns:1fr auto;gap:6px;padding:9px 2px;border-bottom:1px solid var(--ln);cursor:pointer}
   .lrow.on{background:var(--acbg)}
-  .lrow .t{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .lrow .s{font:500 10.5px var(--num);color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .lrow .t{font-size:13px;line-height:1.4;overflow-wrap:anywhere}.lrow .t .p{display:inline-block;max-width:100%}
+  .lsw{position:relative;overflow:hidden}.lsw .lrow{position:relative;touch-action:pan-y;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;transition:transform .2s cubic-bezier(.2,.8,.3,1)}.lsw.drag .lrow{transition:none}
+  .lsw.sw .lrow{background:var(--s1)}.lsw.sw .lrow.on{background:linear-gradient(var(--acbg),var(--acbg)),var(--s1)}
+  .lsa{position:absolute;right:0;top:0;bottom:1px;width:136px;display:flex;visibility:hidden}.lsw.sw .lsa{visibility:visible}
+  .lsa button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;background:#2b7a5f;color:#fff;font-weight:700;font-size:12px;border-radius:0}.lsa button+button{background:#c2413d}.lsa i{font-style:normal;font-size:15px;line-height:1.2}
+  .lhint{margin:0 0 6px;font-size:11.5px;color:var(--mu)}
+  .lundo{position:fixed;left:12px;right:12px;bottom:calc(var(--tbh,0px) + 16px + env(safe-area-inset-bottom));z-index:60;display:flex;align-items:center;gap:10px;padding:10px 12px 10px 16px;border-radius:16px;background:#24443a;color:#fff;font-size:14px;box-shadow:0 6px 24px rgba(0,0,0,.25)}
+  .lundo span{flex:1;min-width:0;overflow-wrap:anywhere}.lundo button{flex:none;font:inherit;font-weight:700;border:0;border-radius:999px;padding:7px 16px;background:#fff;color:#24443a}
+  .lfr{display:grid;grid-template-columns:3.6em minmax(0,1fr) 6.2em;gap:6px;align-items:center}.lfr.d{grid-template-columns:3.6em minmax(0,1.35fr) minmax(0,1fr)}.lfr.r{grid-template-columns:3.6em minmax(0,1.2fr) minmax(0,1.1fr) 4.4em}.lfr.o{grid-template-columns:3.6em minmax(0,1fr)}
+  .lfr>span{font-size:12.5px;color:var(--mu);font-weight:700}.lfr :is(.lsel,.linp){min-height:42px;max-width:100%}.lfr .hide{display:none}
+  .lfr input:is([type=date],[type=time]){-webkit-appearance:none;appearance:none;display:block;min-width:0}
+  .lrow .s{font:500 10.5px/1.4 var(--num);color:var(--dim);overflow-wrap:anywhere}.lrow .s span{display:inline-block;max-width:100%}
   .lrow .r{font:600 13px var(--num);text-align:right}
   .lrow .x{background:none;border:0;color:var(--dim);font-size:12px;padding:2px 4px}
   .lstat{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 2px}
@@ -8692,7 +8731,7 @@ function libInit(){
   $('lfOk').onclick=libSubmitForm;
   $('libFile').onchange=e=>{const fs=[...e.target.files];e.target.value='';if(fs.length) libImportFiles(fs);};
   $('libExport').onclick=libExport;$('libPaste').onclick=pgGo;
-  $('libList').onclick=libListClick;
+  $('libList').onclick=libListClick;libSwInit($('libList'));
   cm.addEventListener('click',e=>{const c=e.target.closest('[data-line]');if(!c) return;const g=LIB.games.find(x=>x.id===S.libId);if(!g) return;
     const li=+c.dataset.line;libToBoard(g,li);settle();});
   let cmT=null;
@@ -8842,17 +8881,42 @@ function libRenderList(){
   const rows=sorted.slice(0,LIB.shown).map(([g])=>{let hd='';
     if(byDay){const d=libWhen(g).slice(0,10);if(d!==lastDay){lastDay=d;const dt=d?new Date(+d.slice(0,4),+d.slice(5,7)-1,+d.slice(8,10)):null;hd=`<div class="lday">${d?`${d}（${WD[dt.getDay()]}）`:'日付なし'}<small>${(o=>`${o.n}局${o.w+o.l?` · ${o.w}勝${o.l}敗`:''}`)(dayN.get(d))}</small></div>`;}}
     const my=names.length?prSideOf(g,names):0;const mv=libMargin(g);const mres=(my===1||my===2)&&mv!==null?(my===1?mv:-mv):null;
-    const rk=x=>x?`<span style="color:var(--dim);font-size:11px">(${libEsc(x)})</span>`:'';const title=(g.black||g.white)?`${libEsc(g.black||'?')}${rk(g.blackRank)} vs ${libEsc(g.white||'?')}${rk(g.whiteRank)}`:libEsc(g.event||g.moves.slice(0,24)+'…');
-    const when=libWhenText(g);const sub=[byDay&&when.length>14?when.slice(14).trim():when,g.black||g.white?g.event:'',`${g.moves.length/2}手`,...(g.tags||[]).map(t=>'#'+t),g.vars&&g.vars.length?`分岐${g.vars.length}`:'',g.comment||(g.mc&&Object.keys(g.mc).length)?'💬':''].filter(Boolean).map(libEsc).join(' · ');
-    return hd+`<div class="lrow${g.id===S.libId?' on':''}${mres===null?'':mres>0?' resW':mres<0?' resL':' resD'}" data-id="${g.id}"><div style="min-width:0"><div class="t">${title}</div><div class="s">${sub}</div></div><div style="display:flex;align-items:center;gap:6px"><span class="r">${mres!==null?`<b class="mr">${mres>0?'勝':mres<0?'負':'分'}</b>`:''}${libEsc(libResultText(g))}</span><button class="x fav${g.fav?' on':''}" data-fav="${g.id}" aria-label="お気に入り">${g.fav?'★':'☆'}</button><button class="x" data-del="${g.id}">✕</button></div></div>`;}).join('');
-  el.innerHTML=rows+(gs.length>LIB.shown?`<div class="empty"><button class="btn" data-more="1">さらに表示（残り${gs.length-LIB.shown}局）</button></div>`:'')+(gs.length?'':(typeof emptyBox==='function'?emptyBox(LIB.games.length?'条件に合う棋譜がありません':'まだ棋譜がありません',LIB.games.length?'絞りこみを変えてみてね':'棋譜Boxの .kbz や WTHOR、テキストの棋譜を取り込めます'):'<div class="empty">棋譜がありません</div>'));
+    const rk=x=>x?`<span style="color:var(--dim);font-size:11px">(${libEsc(rkShow(x))})</span>`:'';const title=(g.black||g.white)?`<span class="p">${libEsc(g.black||'?')}${rk(g.blackRank)}</span> <span class="p">vs ${libEsc(g.white||'?')}${rk(g.whiteRank)}</span>`:libEsc(g.event||g.moves.slice(0,24)+'…');
+    const when=libWhenText(g);const sub=[byDay&&when.length>14?when.slice(14).trim():when,g.black||g.white?g.event:'',`${g.moves.length/2}手`,...(g.tags||[]).map(t=>'#'+t),g.vars&&g.vars.length?`分岐${g.vars.length}`:'',g.comment||(g.mc&&Object.keys(g.mc).length)?'💬':''].filter(Boolean).map(x=>`<span>${libEsc(x)}</span>`).join(' · ');
+    return hd+`<div class="lsw"><div class="lrow${g.id===S.libId?' on':''}${mres===null?'':mres>0?' resW':mres<0?' resL':' resD'}" data-id="${g.id}"><div style="min-width:0"><div class="t">${title}</div><div class="s">${sub}</div></div><div style="display:flex;align-items:center;gap:6px"><span class="r">${mres!==null?`<b class="mr">${mres>0?'勝':mres<0?'負':'分'}</b>`:''}${libEsc(libResultText(g))}</span><button class="x fav${g.fav?' on':''}" data-fav="${g.id}" aria-label="お気に入り">${g.fav?'★':'☆'}</button></div></div></div>`;}).join('');
+  LSW.w=null;el.innerHTML=rows+(gs.length>LIB.shown?`<div class="empty"><button class="btn" data-more="1">さらに表示（残り${gs.length-LIB.shown}局）</button></div>`:'')+(gs.length?'':(typeof emptyBox==='function'?emptyBox(LIB.games.length?'条件に合う棋譜がありません':'まだ棋譜がありません',LIB.games.length?'絞りこみを変えてみてね':'棋譜Boxの .kbz や WTHOR、テキストの棋譜を取り込めます'):'<div class="empty">棋譜がありません</div>'));
 }
+// 棋譜の行を左にスライドすると「編集」「削除」が出る（パソコンでは右クリック）。ボタンは出すときに作る
+const LSW={w:null,pos:0,W:136};
+function libSwPut(w,p){LSW.w=w;LSW.pos=p;const r=w.querySelector('.lrow');r.style.transform=p?`translateX(${p}px)`:'';
+  if(p&&!w.classList.contains('sw')){w.classList.add('sw');if(!w.querySelector('.lsa')) w.insertAdjacentHTML('afterbegin','<div class="lsa"><button data-lact="ed"><i>✏️</i>編集</button><button data-lact="del"><i>🗑️</i>削除</button></div>');}}
+function libSwRest(w,p){w.classList.remove('drag');libSwPut(w,p);if(!p){LSW.w=null;setTimeout(()=>{if(LSW.w!==w) w.classList.remove('sw');},220);}}
+function libSwClose(){if(LSW.w) libSwRest(LSW.w,0);}
+function libSwInit(el){let x0=0,y0=0,from=0,lock=2,w=null,moved=false;
+  el.addEventListener('touchstart',e=>{moved=false;const r=e.target.closest('.lrow');w=r&&r.parentNode;lock=w&&e.touches.length===1?0:2;x0=e.touches[0].clientX;y0=e.touches[0].clientY;
+    if(LSW.w&&LSW.w!==w&&!e.target.closest('.lsa')) libSwClose();from=LSW.w===w?LSW.pos:0;},{passive:true});
+  el.addEventListener('touchmove',e=>{if(lock===2) return;const dx=e.touches[0].clientX-x0,dy=e.touches[0].clientY-y0;
+    if(!lock){if(Math.max(Math.abs(dx),Math.abs(dy))<8) return;if(Math.abs(dx)<=Math.abs(dy)||(dx>0&&!from)){lock=2;return;}lock=1;moved=true;w.classList.add('drag');}
+    e.preventDefault();const p=Math.min(0,from+dx);libSwPut(w,p<-LSW.W?-LSW.W+(p+LSW.W)*.25:p);},{passive:false});
+  const end=ok=>{if(lock!==1) return;lock=2;const p=LSW.pos;libSwRest(w,ok&&(from?p<-LSW.W*.7:p<-LSW.W*.35)?-LSW.W:0);};
+  el.addEventListener('touchend',()=>end(true),{passive:true});el.addEventListener('touchcancel',()=>end(false),{passive:true});
+  el.addEventListener('click',e=>{if(e.target.closest('.lsa')) return;if(moved||LSW.w){moved=false;libSwClose();e.stopPropagation();}},true); // 開いているときのタップは、閉じるだけ
+  el.addEventListener('contextmenu',e=>{const r=e.target.closest('.lrow');if(!r) return;e.preventDefault();if(LSW.w!==r.parentNode){libSwClose();libSwRest(r.parentNode,-LSW.W);}});}
+// 削除。8秒のあいだは「元に戻す」で、もとの場所に戻せる
+const LDEL={list:[],t:0};
+function libDelete(g){const i=LIB.games.indexOf(g);if(i<0) return;const open=S.libId===g.id;LIB.games=LIB.games.filter(x=>x!==g);if(open) S.libId=null;LDEL.list.push([g,i,open]);LSW.w=null;libSave();libRender();render();
+  let b=document.getElementById('libUndo');if(!b){b=document.createElement('div');b.id='libUndo';b.className='lundo';b.innerHTML='<span></span><button>元に戻す</button>';document.body.appendChild(b);}
+  const n=LDEL.list.length;b.firstChild.textContent=n>1?`${n}局を削除しました`:`${g.black||g.white?`${g.black||'?'} vs ${g.white||'?'}`:'棋譜'} を削除しました`;
+  const end=()=>{clearTimeout(LDEL.t);LDEL.list=[];b.remove();};
+  b.lastChild.onclick=()=>{const L=LDEL.list.reverse();end();const a=LIB.games.slice();
+    for(const [x,k,op] of L){if(!LIB.folders.some(f=>f.id===x.folder)) x.folder=LIB.folders[0].id;a.splice(Math.min(k,a.length),0,x);if(op&&!S.libId&&kifuStr()===x.moves) S.libId=x.id;}
+    LIB.games=a;libSave();libRender();render();toast('元に戻しました',2000);};
+  clearTimeout(LDEL.t);LDEL.t=setTimeout(end,8000);}
 function libListClick(e){
   const more=e.target.closest('[data-more]');if(more){LIB.shown+=200;libRenderList();return;}
   const fv=e.target.closest('[data-fav]');if(fv){const g=LIB.games.find(x=>x.id===fv.dataset.fav);if(g){g.fav=!g.fav;if(!g.fav) delete g.fav;libSave(g);libRenderList();}return;}
-  const del=e.target.closest('[data-del]');
-  if(del){if(del.dataset.c!=='1'){del.dataset.c='1';del.textContent='削除';del.style.color='var(--bad)';return;}
-    LIB.games=LIB.games.filter(g=>g.id!==del.dataset.del);if(S.libId===del.dataset.del) S.libId=null;libSave();libRender();render();return;}
+  const ab=e.target.closest('[data-lact]');
+  if(ab){const g=LIB.games.find(x=>x.id===ab.closest('.lsw').querySelector('.lrow').dataset.id);if(g){if(ab.dataset.lact==='del') libDelete(g);else{libSwClose();openSave(g);}}return;}
   const row=e.target.closest('.lrow');if(!row) return;
   const g=LIB.games.find(x=>x.id===row.dataset.id);if(!g) return;
   if(cfg.mode!=='study'){cfg.mode='study';saveCfg();}
@@ -8860,29 +8924,54 @@ function libListClick(e){
   if(anaRestore(g)) toast('保存してあった解析結果を読み込みました',2500);
   toast(`${g.black||'?'} vs ${g.white||'?'} を開きました`);setView('an');settle();libRenderList();
 }
-function libOpenForm(){
-  const g=LIB.games.find(x=>x.id===S.libId);const $=id=>document.getElementById(id);
+// 結果の文字 ⇔ 編集の画面の [勝敗, 決まり方, 石差]
+function libResForm(g){const r=String(g.result||'').trim();let m;if((m=/^([BW])\+\s*(\d*)\s*([A-Za-z]?)/i.exec(r))){const k=(m[3]||'').toUpperCase();return [m[1].toUpperCase(),m[2]?'N':'TRF'.includes(k)&&k?k:'N',m[2]];}
+  if(/^(0|draw|d|j|jigo|引き分け)$/i.test(r)) return ['D','N',''];
+  if(!(m=/(\d+)\s*[-–]\s*(\d+)/.exec(r))){const x=r?null:libResult(g);if(!x) return ['','N',''];m=[0,x.x,x.o];}
+  const d=m[1]-m[2];return d?[d>0?'B':'W','N',String(Math.abs(d))]:['D','N',''];}
+function libResText(g,w,k,n){if(!w) return '';const x=libResult(g),d=w==='D'?0:(w==='B'?1:-1)*(Math.min(64,Math.abs(Math.round(+n)))||0);
+  if(w!=='D'&&k!=='N') return w+'+'+k;if(x&&x.x-x.o===d&&(w==='D'||d)&&!/^[BW]\+/i.test(g.result||'')) return `${x.x}-${x.o}`; // 最後まで打ってあれば石の数で
+  return w==='D'?'0':w+'+'+(d?Math.abs(d):'');}
+const LF_IDS=['lfB','lfBr','lfW','lfWr','lfE','lfD','lfH','lfR','lfK','lfM','lfF','lfC','lfT'];
+function libOpenForm(ed){
+  LIB.ed=ed||null;const g=ed||LIB.games.find(x=>x.id===S.libId);const $=id=>document.getElementById(id);
   $('lfB').value=g?g.black||'':'';$('lfW').value=g?g.white||'':'';$('lfE').value=g?g.event||'':'';
-  $('lfD').value=g?g.date||'':new Date().toISOString().slice(0,10);$('lfC').value=g?g.comment||'':'';
+  $('lfBr').value=g?rkShow(g.blackRank):'';$('lfWr').value=g?rkShow(g.whiteRank):'';for(const i of ['lfBr','lfWr']) $(i).placeholder=cfg.rkj==='ja'?'六段':'6d';
+  const w=g?libWhen(g):ymdOff(0);$('lfD').value=w.slice(0,10);$('lfH').value=w.slice(11);
+  $('lfDn').textContent=g&&g.date&&!w?`いまの日付: ${g.date}（えらび直さなければ、このまま残ります）`:'';$('lfDn').classList.toggle('hide',!$('lfDn').textContent);
+  $('lfC').value=g?g.comment||'':'';
+  {const [r,k,n]=libResForm(g||{moves:kifuStr(),root:isStdRoot()?null:S.root});$('lfR').value=r;$('lfK').value=k;$('lfM').value=n;
+    const sy=()=>{const v=$('lfR').value,win=v==='B'||v==='W';$('lfK').classList.toggle('hide',!win);$('lfM').classList.toggle('hide',!win||$('lfK').value!=='N');};$('lfR').onchange=$('lfK').onchange=sy;sy();}
   $('lfT').value=g&&g.tags?g.tags.join(', '):'';
   const all=libAllTags();$('lfTs').innerHTML=['大会','練習','要復習','名局','AI対局',...all.map(x=>x[0])].filter((x,i,a)=>a.indexOf(x)===i).slice(0,12).map(t=>`<button class="tg" data-t="${libEsc(t)}">#${libEsc(t)}</button>`).join('');
   $('lfTs').onclick=e=>{const b=e.target.closest('[data-t]');if(!b) return;const cur=$('lfT').value.split(/[,、，]/).map(x=>x.trim()).filter(Boolean);const t=b.dataset.t;const i=cur.indexOf(t);if(i>=0) cur.splice(i,1);else cur.push(t);$('lfT').value=cur.join(', ');};
   $('lfF').innerHTML=libFolderOptions(g?g.folder:(LIB.cur!=='all'?LIB.cur:LIB.folders[0].id),false);
-  $('lfOk').textContent=g?'上書き保存':'新規保存';
+  $('lfOk').textContent=g?'保存':'新規保存';
+  LIB.f0={};for(const i of LF_IDS) LIB.f0[i]=$(i).value;
   $('libForm').classList.remove('hide');
 }
 function libSubmitForm(){
-  const $=id=>document.getElementById(id);
-  let g=LIB.games.find(x=>x.id===S.libId);
-  const data={black:$('lfB').value.trim(),white:$('lfW').value.trim(),event:$('lfE').value.trim(),date:$('lfD').value.trim(),comment:$('lfC').value,folder:$('lfF').value,moves:kifuStr(),tags:$('lfT').value.split(/[,、，]/).map(x=>x.trim().replace(/^#/,'')).filter(Boolean)};
-  if(!isStdRoot()) data.root={b:S.root.b.slice(),me:S.root.me};
-  if(/^AI対局/.test(S.title||'')&&!data.tags.includes('AI対局')) data.tags.push('AI対局');
-  if(!data.moves&&isStdRoot()){toast('棋譜がありません');return;}
-  if(g&&data.moves!==g.moves){const old={m:g.moves};if(g.ev){old.ev=g.ev;if(g.bm) old.bm=g.bm;}if(g.mc&&Object.keys(g.mc).length) old.mc={...g.mc};
+  const $=id=>document.getElementById(id),ed=LIB.ed;
+  let g=ed||LIB.games.find(x=>x.id===S.libId);if(ed&&!LIB.games.includes(ed)){closeSheet();toast('この棋譜は見つかりませんでした');return;}
+  const ch=(...a)=>!g||a.some(i=>$(i).value!==LIB.f0[i]),val=i=>$(i).value.trim(); // さわった所だけを書きかえる
+  const data={};if(ch('lfB')) data.black=val('lfB');if(ch('lfW')) data.white=val('lfW');if(ch('lfE')) data.event=val('lfE');
+  if(ch('lfBr')) data.blackRank=rkNorm(val('lfBr'));if(ch('lfWr')) data.whiteRank=rkNorm(val('lfWr'));
+  if(ch('lfC')) data.comment=$('lfC').value;if(ch('lfF')) data.folder=$('lfF').value;
+  if(ch('lfT')) data.tags=val('lfT').split(/[,、，]/).map(x=>x.trim().replace(/^#/,'')).filter(Boolean);
+  if(ch('lfD','lfH')){const d=val('lfD'),h=val('lfH');data.date=d||(ch('lfD')?'':g.date||'');data.time=d&&h?`${d}T${h}`:'';}
+  const rs=g?ch('lfR','lfK','lfM'):!!val('lfR'),key=g&&libDKey(g);
+  if(!ed){data.moves=kifuStr();if(!isStdRoot()) data.root={b:S.root.b.slice(),me:S.root.me};
+    if(!data.moves&&isStdRoot()){toast('棋譜がありません');return;}
+    if(/^AI対局/.test(S.title||'')){const t=data.tags||(g&&g.tags)||[];if(!t.includes('AI対局')) data.tags=[...t,'AI対局'];}}
+  const mv=g&&!ed&&data.moves!==g.moves;
+  if(mv){const old={m:g.moves};if(g.ev){old.ev=g.ev;if(g.bm) old.bm=g.bm;}if(g.mc&&Object.keys(g.mc).length) old.mc={...g.mc};
     g.vars=[...(g.vars||[]).filter(v=>vMv(v)!==data.moves&&vMv(v)!==g.moves),old];brReplace(g,0,data.moves);S.libLine=0;S.main=null;S.imp=null;}
-  if(g) Object.assign(g,data);else{g={id:libUid(),mc:{},created:Date.now(),...data};LIB.games.push(g);S.libId=g.id;}
-  g.result='';const r=libResult(g);if(r) g.result=`${r.x}-${r.o}`;
-  $('libForm').classList.add('hide');closeSheet();libSave(g);libRender();render();toast('棋譜帳に保存しました');
+  const isNew=!g;if(g) Object.assign(g,data);else{g={id:libUid(),mc:{},created:Date.now(),result:'',...data};LIB.games.push(g);S.libId=g.id;}
+  for(const k of ['time','blackRank','whiteRank']) if(!g[k]) delete g[k];
+  if(rs) g.result=libResText(g,val('lfR'),$('lfK').value,val('lfM'));else if(isNew){const r=libResult(g);if(r) g.result=`${r.x}-${r.o}`;}
+  delete g._mg;
+  if(key&&!mv&&libDKey(g)!==key&&!(g.ik||[]).includes(key)) g.ik=[...(g.ik||[]).slice(0,7),key]; // 直す前の内容の鍵。同じ棋譜を取り込み直しても増えないように
+  LIB.ed=null;$('libForm').classList.add('hide');closeSheet();libSave(g);libRender();render();toast(isNew||mv?'棋譜帳に保存しました':'棋譜の情報を保存しました');
 }
 async function libExport(){
   if(!LIB.games.length){toast('棋譜がありません');return;}
@@ -8977,5 +9066,5 @@ if(!restored) newGame(); else settle();
 libInit();
 loadEval();
 </script>
-<style>.knupd{position:fixed;left:12px;right:12px;bottom:calc(var(--tbh,0px) + 16px + env(safe-area-inset-bottom));z-index:60;display:flex;align-items:center;gap:10px;padding:10px 12px 10px 16px;border-radius:16px;background:#24443a;color:#fff;font-size:14px;box-shadow:0 6px 24px rgba(0,0,0,.25)}.knupd span{flex:1}.knupd button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:7px 14px;background:#27a77c;color:#fff}.knupd i{font-style:normal;padding:4px 6px;opacity:.7}</style><script>(function(){const KN_BUILD="21ee2fe47a69";let shown=false,busy=false;async function chk(){if(shown||busy||!navigator.onLine)return;busy=true;try{const r=await fetch("./?u="+Date.now(),{cache:"no-store"});if(r.ok){const t=await r.text();const m=/KN_BUILD="([0-9a-f]{12})"/.exec(t);if(m&&m[1]!==KN_BUILD)show();}}catch(e){}busy=false;}function show(){shown=true;const d=document.createElement("div");d.className="knupd";d.innerHTML="<span>✨ 新しいバージョンがあります</span><button>更新する</button><i>✕</i>";d.querySelector("button").onclick=()=>{location.replace("./?v="+Date.now());};d.querySelector("i").onclick=()=>d.remove();document.body.appendChild(d);}setTimeout(chk,8000);setInterval(chk,30*60*1000);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")setTimeout(chk,1500);});})();</script></body>
+<style>.knupd{position:fixed;left:12px;right:12px;bottom:calc(var(--tbh,0px) + 16px + env(safe-area-inset-bottom));z-index:60;display:flex;align-items:center;gap:10px;padding:10px 12px 10px 16px;border-radius:16px;background:#24443a;color:#fff;font-size:14px;box-shadow:0 6px 24px rgba(0,0,0,.25)}.knupd span{flex:1}.knupd button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:7px 14px;background:#27a77c;color:#fff}.knupd i{font-style:normal;padding:4px 6px;opacity:.7}</style><script>(function(){const KN_BUILD="75820e0dad34";let shown=false,busy=false;async function chk(){if(shown||busy||!navigator.onLine)return;busy=true;try{const r=await fetch("./?u="+Date.now(),{cache:"no-store"});if(r.ok){const t=await r.text();const m=/KN_BUILD="([0-9a-f]{12})"/.exec(t);if(m&&m[1]!==KN_BUILD)show();}}catch(e){}busy=false;}function show(){shown=true;const d=document.createElement("div");d.className="knupd";d.innerHTML="<span>✨ 新しいバージョンがあります</span><button>更新する</button><i>✕</i>";d.querySelector("button").onclick=()=>{location.replace("./?v="+Date.now());};d.querySelector("i").onclick=()=>d.remove();document.body.appendChild(d);}setTimeout(chk,8000);setInterval(chk,30*60*1000);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")setTimeout(chk,1500);});})();</script></body>
 </html>
