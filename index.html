@@ -300,7 +300,6 @@ html[data-th^=hw] .kb i{background:repeating-linear-gradient(-45deg,#1c2722 0 5p
 .cell.lg:hover{background:rgba(255,255,255,.05)}
 .dot{width:20%;height:20%;border-radius:50%;background:rgba(0,0,0,.28)}
 .cell.brm{background:rgba(255,214,102,.16)}.cell.brm::after{content:'🌿';position:absolute;left:2%;top:2%;font-size:calc(var(--cell,11vw) * .16);line-height:1;padding:1px;border-radius:50%;background:rgba(255,255,255,.88);box-shadow:0 1px 2px rgba(0,0,0,.25);z-index:4;pointer-events:none}
-.cell.nx::before{content:'';position:absolute;inset:18%;border-radius:50%;border:1.5px dashed rgba(255,255,255,.32);pointer-events:none}
 /* Sensei-style 3 lines */
 .h1{position:relative;font:600 clamp(10.5px,3.1vw,15px)/1 var(--num);font-variant-numeric:tabular-nums;letter-spacing:-.03em;color:rgba(255,255,255,.7)}
 .h2{font:500 clamp(7px,2vw,10px)/1.1 var(--num);color:rgba(255,255,255,.5);letter-spacing:.01em;margin-top:2px}
@@ -1297,6 +1296,14 @@ html .plst:is([data-f=s],[data-f=x]) b{max-width:100%;font-size:12.5px;line-heig
 html .plst[data-f=x]{gap:2px}html .plst[data-f=x]>span{gap:4px;padding:0 3px 0 2px}html .plst[data-f=x] b{font-size:11px;line-height:14px}
 /* グラフの見出し: 説明は2行目に小さく（横に並べると「帯 ±5/…」で切れる） */
 @media (min-width:400px) and (orientation:portrait),(min-width:800px){.gdock #gtt{line-height:1.2}.gdock #gtt small{display:block;margin:0;font-size:10px;line-height:12px;overflow:hidden;text-overflow:ellipsis}}
+/* 🔜 次の手のマス（cfg.nextm: dash はっきり点線 / ghost うすい石）。評価値の下に敷く（z-index:-1）。評価値が出ているマスでは、数字にかからないように大きくする */
+.cell.nx{z-index:1}
+.cell.nx::before{content:'';position:absolute;box-sizing:border-box;border-radius:50%;z-index:-1;pointer-events:none}
+.cell.nx-dash::before{inset:7%;border:calc(var(--cell,11vw) * .07) dashed #fff;filter:drop-shadow(0 0 1px rgba(0,30,20,.75))}
+.cell.nx-dash:has(>.h1)::before{inset:1%;border-radius:24%}
+.cell.nx-ghost::before{inset:9%;border:2px solid #101614;background:rgba(18,24,21,.62);box-shadow:0 0 0 1.5px rgba(255,255,255,.85)}
+.cell.nx-ghost.nxW::before{border-color:#fff;background:rgba(255,255,255,.42);box-shadow:0 0 0 1px rgba(20,40,30,.6)}
+.cell.nx-ghost:has(>.h1)::before{inset:4%;background:rgba(18,24,21,.45)}.cell.nx-ghost.nxW:has(>.h1)::before{background:rgba(255,255,255,.2)}
 </style>
 </head>
 <body>
@@ -1502,6 +1509,7 @@ html .plst[data-f=x]{gap:2px}html .plst[data-f=x]>span{gap:4px;padding:0 3px 0 2
     <div class="set"><label>文字の大きさ</label><div class="seg" data-k="fz"><button class="jp" data-v="0.9">小</button><button class="jp" data-v="1">ふつう</button><button class="jp" data-v="1.1">大</button><button class="jp" data-v="1.2">特大</button></div></div>
     <div class="set"><label>ツールのボタンの整理<small>「🧰 ツール」に出すボタンを選ぶ</small></label><button class="btn" id="toolOrdBtn" style="flex:0 0 auto">🧰 並べ替え</button></div>
     <div class="set"><label>石を返すアニメ</label><div class="seg" data-k="anim"><button class="jp" data-v="off">なし</button><button class="jp" data-v="fast">速い</button><button class="jp" data-v="normal">ふつう</button><button class="jp" data-v="slow">ゆっくり</button></div></div>
+    <div class="set"><label>次の手のマス<small>手をもどしたとき、棋譜で次に打ったマスの見せ方</small></label><div class="seg" data-k="nextm"><button class="jp" data-v="dash">はっきり点線</button><button class="jp" data-v="ghost">うすい石</button></div></div>
     <div class="set"><label>盤の座標（a〜h・1〜8）</label><div class="seg" data-k="coords"><button class="jp" data-v="on">表示</button><button class="jp" data-v="off">非表示</button></div></div>
     <div class="set"><label>設定のプロファイル<small>AI対局と表示の設定を保存・切り替え</small></label><button class="btn" id="profBtn" style="flex:0 0 auto">💾 プロファイル</button></div>
     <div class="set"><label>☁️ クラウドバックアップ<small id="cbInfo">設定・練習の記録・自分の対局を自動で保存</small></label><button class="btn" id="cbBtn" style="flex:0 0 auto">☁️ 開く</button></div>
@@ -2601,7 +2609,7 @@ const count=b=>{let x=0,o=0;for(const v of b){if(v===1)x++;else if(v===-1)o++;}r
 // ================= config / state =================
 // HTML に入れる文字を安全にする（共通）
 function escH(x){return String(x||'').replace(/[<&>"]/g,c=>'&#'+c.charCodeAt(0)+';');}
-const cfg={cfgv:6,tabs:'lib,pr,bk,aPlay,qTools,qMore',pln:'on',bdsz:'fit',qbPos:'low',skin:'new',illust:'on',rivSort:'my',bkPos:'panel',rkj:'en',mvc:'on',opn:'on',eng:'kl',senMax:'1e8',navPin:'top',evDec:'2',evc:'std',evw:'500',pal:'mint',bookDeep:'on',prswap:'off',lvOp:'same',lvMid:'same',lvEnd:'same',pclockAI:'off',conf:'on',anim:'normal',coords:'on',sound:'off',vib:'off',speak:'off',fz:'1',openv:'off',reply:'off',thermo:'off',opwarn:'on',pchar:'normal',teach:'off',begin:'off',promo:'off',pclock:'0',parity:'off',bskin:'def',sskin:'def',lvNum:'21',mode:'play',black:'human',white:'ai',level:'max',aiTime:'1000',hintTime:'inf',exact:'24',anaTime:'1000',hints:'on',detail:'on',round:'2',flip:'off',bookUse:'on',bookAI:'on',bookDepth:'39',umigame:'on',bookFmt:'dat',bkExact:'24',umiB:'best',umiW:'best',stage:'on',exactAll:'all',lvMode:'21',threads:'auto',prune:'2',halfGap:'4',myTime:'auto',lrnD:'30',lrnE1:'2',lrnEs:'4',topn:'0',stab:'off',bmode:'ev',pcolor:'1',pstart:'init',pguard:'3',phide:'on',gmode:'ev',prk:'mis',prth:'4',pre:'12',prmid:'28',propen:'40',prpre:'20',prbal:'on',prrs:'all',prrg:'4',pthm:'pass',me:'',prsrc:'me',premis:'on',theme:'hwl',pauto:'on',phand:'0',popen:'',evalSrc:'kl',eco:'off',idleStop:'90000',bestRing:'on',pstyle:'normal',popp:''};
+const cfg={cfgv:6,tabs:'lib,pr,bk,aPlay,qTools,qMore',pln:'on',bdsz:'fit',qbPos:'low',skin:'new',illust:'on',rivSort:'my',bkPos:'panel',rkj:'en',mvc:'on',opn:'on',eng:'kl',senMax:'1e8',navPin:'top',evDec:'2',evc:'std',evw:'500',pal:'mint',bookDeep:'on',prswap:'off',lvOp:'same',lvMid:'same',lvEnd:'same',pclockAI:'off',conf:'on',anim:'normal',coords:'on',sound:'off',vib:'off',speak:'off',fz:'1',openv:'off',reply:'off',thermo:'off',opwarn:'on',pchar:'normal',teach:'off',begin:'off',promo:'off',pclock:'0',parity:'off',bskin:'def',sskin:'def',lvNum:'21',mode:'play',black:'human',white:'ai',level:'max',aiTime:'1000',hintTime:'inf',exact:'24',anaTime:'1000',hints:'on',detail:'on',round:'2',flip:'off',bookUse:'on',bookAI:'on',bookDepth:'39',umigame:'on',bookFmt:'dat',bkExact:'24',umiB:'best',umiW:'best',stage:'on',exactAll:'all',lvMode:'21',threads:'auto',prune:'2',halfGap:'4',myTime:'auto',lrnD:'30',lrnE1:'2',lrnEs:'4',topn:'0',stab:'off',bmode:'ev',pcolor:'1',pstart:'init',pguard:'3',phide:'on',gmode:'ev',prk:'mis',prth:'4',pre:'12',prmid:'28',propen:'40',prpre:'20',prbal:'on',prrs:'all',prrg:'4',pthm:'pass',me:'',prsrc:'me',premis:'on',theme:'hwl',pauto:'on',phand:'0',popen:'',evalSrc:'kl',eco:'off',idleStop:'90000',bestRing:'on',nextm:'dash',pstyle:'normal',popp:''};
 try{Object.assign(cfg,JSON.parse(localStorage.getItem('oa_cfg')||'{}'));}catch(e){}
 cfg.mode='study'; // v3: always open in analysis (AI対局 is started from its sheet)
 if((cfg.cfgv||1)<2){cfg.hintTime='inf';cfg.exact='24';cfg.cfgv=2;}
@@ -2609,6 +2617,7 @@ if(cfg.cfgv<3){cfg.lvMode='21';cfg.lvNum='21';cfg.cfgv=3;}
 if(cfg.cfgv<4){cfg.threads='auto';cfg.cfgv=4;}
 if(cfg.cfgv<5){cfg.evalSrc='kl';cfg.cfgv=5;}
 cfg.evalSrc='kl';
+delete cfg.lastm;if(cfg.nextm!=='ghost') cfg.nextm='dash';
 if(cfg.cfgv<6){cfg.theme='hwl';cfg.cfgv=6;}
 if(cfg.cfgv<7){const L=(cfg.me||'').split(/[,、，]/).map(x=>x.trim()).filter(Boolean);if(L.some(x=>/^328_cocoa_?$|^tan_ponpon$/i.test(x))){for(const x of ['328_cocoa_','328_cocoa','tan_ponpon']) if(!L.some(y=>y.toLowerCase()===x)) L.push(x);cfg.me=L.join(',');}cfg.cfgv=7;try{localStorage.setItem('oa_cfg',JSON.stringify(cfg));}catch(e){}} // 既定のテーマは「てがき・ひる」 // 既定の評価関数は Kifu Lab（アプリに同梱） // スレッド数は端末に合わせて自動（1スレッドだと読みが遅い） // 読みの既定はレベル21（一度だけ切り替え）
 if(cfg.cfgv<8){cfg.evc='std';cfg.cfgv=8;}
@@ -3947,7 +3956,7 @@ function render(){
         }else if(!isAI(n.me)) html='<div class="dot"></div>';
       }
     }
-    if(sq===nx&&v===0) cls+=' nx';
+    if(sq===nx&&v===0) cls+=cfg.nextm==='ghost'?' nx nx-ghost'+(n.me<0?' nxW':''):' nx nx-dash';
     if(BRS&&BRS.has(sq)&&v===0) cls+=' brm';
     if(XTRA&&!v){const r=XTRA(sq);if(r){cls+=r[0];html+=r[1];}}
     if(c.className!==cls) c.className=cls;
@@ -4777,6 +4786,7 @@ function openQuick(){const seg=(k,opts,cur)=>`<div class="seg" data-q="${k}">${o
     <div class="qr"><span>📱 下のタブ</span><button class="btn" id="qsTabs" style="flex:0 0 auto">えらぶ</button></div>
     <div class="qr"><span>🔢 評価値</span>${seg('evDec',[['0','整数'],['1','小数1'],['2','小数2']],String(evD()))}</div>
     <div class="qr"><span>🔢 マスの表示</span>${seg('cellm',[['all','ぜんぶ'],['val','評価値だけ'],['off','かくす']],cellm)}</div>
+    <div class="qr"><span>🔜 次の手のマス</span>${seg('nextm',[['dash','はっきり点線'],['ghost','うすい石']],cfg.nextm)}</div>
     <div class="qr"><span>🌡️ ヒートマップ</span>${seg('heat',[['on','オン'],['off','オフ']],cfg.heat==='on'?'on':'off')}</div>
     <div class="qr"><span>👣 手順のスライドバー</span>${seg('mvc',[['on','表示'],['off','かくす']],cfg.mvc==='off'?'off':'on')}</div>
     <div class="qr"><span>🏷️ 定石名</span>${seg('opn',[['on','名前＋勝率'],['name','名前だけ'],['off','かくす']],cfg.opn==='off'||cfg.opn==='name'?cfg.opn:'on')}</div>
@@ -9096,5 +9106,5 @@ if(!restored) newGame(); else settle();
 libInit();
 loadEval();
 </script>
-<style>.knupd{position:fixed;left:12px;right:12px;bottom:calc(var(--tbh,0px) + 16px + env(safe-area-inset-bottom));z-index:60;display:flex;align-items:center;gap:10px;padding:10px 12px 10px 16px;border-radius:16px;background:#24443a;color:#fff;font-size:14px;box-shadow:0 6px 24px rgba(0,0,0,.25)}.knupd span{flex:1}.knupd button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:7px 14px;background:#27a77c;color:#fff}.knupd i{font-style:normal;padding:4px 6px;opacity:.7}</style><script>(function(){const KN_BUILD="93480e72c3be";let shown=false,busy=false;async function chk(){if(shown||busy||!navigator.onLine)return;busy=true;try{const r=await fetch("./?u="+Date.now(),{cache:"no-store"});if(r.ok){const t=await r.text();const m=/KN_BUILD="([0-9a-f]{12})"/.exec(t);if(m&&m[1]!==KN_BUILD)show();}}catch(e){}busy=false;}function show(){shown=true;const d=document.createElement("div");d.className="knupd";d.innerHTML="<span>✨ 新しいバージョンがあります</span><button>更新する</button><i>✕</i>";d.querySelector("button").onclick=()=>{location.replace("./?v="+Date.now());};d.querySelector("i").onclick=()=>d.remove();document.body.appendChild(d);}setTimeout(chk,8000);setInterval(chk,30*60*1000);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")setTimeout(chk,1500);});})();</script></body>
+<style>.knupd{position:fixed;left:12px;right:12px;bottom:calc(var(--tbh,0px) + 16px + env(safe-area-inset-bottom));z-index:60;display:flex;align-items:center;gap:10px;padding:10px 12px 10px 16px;border-radius:16px;background:#24443a;color:#fff;font-size:14px;box-shadow:0 6px 24px rgba(0,0,0,.25)}.knupd span{flex:1}.knupd button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:7px 14px;background:#27a77c;color:#fff}.knupd i{font-style:normal;padding:4px 6px;opacity:.7}</style><script>(function(){const KN_BUILD="5b56b62c4fa4";let shown=false,busy=false;async function chk(){if(shown||busy||!navigator.onLine)return;busy=true;try{const r=await fetch("./?u="+Date.now(),{cache:"no-store"});if(r.ok){const t=await r.text();const m=/KN_BUILD="([0-9a-f]{12})"/.exec(t);if(m&&m[1]!==KN_BUILD)show();}}catch(e){}busy=false;}function show(){shown=true;const d=document.createElement("div");d.className="knupd";d.innerHTML="<span>✨ 新しいバージョンがあります</span><button>更新する</button><i>✕</i>";d.querySelector("button").onclick=()=>{location.replace("./?v="+Date.now());};d.querySelector("i").onclick=()=>d.remove();document.body.appendChild(d);}setTimeout(chk,8000);setInterval(chk,30*60*1000);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")setTimeout(chk,1500);});})();</script></body>
 </html>
