@@ -1163,8 +1163,9 @@ html[data-il=off][data-th^=hw] .sb h2{max-width:100%}
 #gAna{display:none}
 #hIm{color:var(--ac)}
 .imst{margin:4px 0 10px;padding-left:1.5em;font-size:14px;line-height:1.7}.imst li::marker{font-weight:700;color:var(--ac)}
-.imrow{display:flex;gap:8px;align-items:stretch;margin:0 0 8px}.imrow input{flex:1;min-width:0;font-size:16px}.imrow .btn{flex:none;display:grid;place-items:center;text-decoration:none}
-.imnm{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 8px}
+.imcol{display:grid;gap:8px;margin:0 0 8px}.imcol .btn{width:100%;margin:0;display:grid;place-items:center;text-decoration:none}
+.qkw{margin:0 0 10px;padding:12px 14px;border-radius:14px;background:var(--s2);font-size:15px;line-height:1.7}.qkw small{display:block;color:var(--mu);font-size:12.5px}
+.imst code{display:inline-block;padding:1px 7px;border-radius:7px;background:var(--s2);font:600 13px/1.5 var(--num);overflow-wrap:anywhere}.imst .chip{min-height:30px;padding:3px 11px;margin:3px 0 3px 4px}
 #imPaste.go{animation:impl 1.1s ease-in-out infinite}@keyframes impl{50%{transform:scale(1.025)}}html[data-anim=off] #imPaste.go{animation:none}
 .tbg .qb{position:relative}.tbg .qb:not(.sel){opacity:.5}.tbg .qb svg.hi{width:26px;height:26px}
 html .tbg .qb.sel{background:var(--acbg);box-shadow:inset 0 0 0 2px var(--ac)}
@@ -4622,21 +4623,41 @@ function tabSheet(){const all=[['an','解析'],...TAB_V,...TAB_A];const draw=()=
     const s=tabSet();if(s.has(id)) s.delete(id);else{if(s.size+1>=TAB_MAX){toast(`下のタブは${TAB_MAX}つまでです。どれかをかくしてね`,2600);return;}s.add(id);}set(s);};
   $id('tbR').onclick=()=>set(new Set(TAB_DEF.split(',')));}
 $id('tabsBtn').onclick=tabSheet;
-// 📥 取り込み。オセロクエストの対局は、履歴検索のサイト（c-loft.com/quest）で SGF をコピーして貼る。u＝名前、g＝fxsp はそのサイトの「オセロ 5分」
-const QS_URL='https://c-loft.com/quest/',QS_KEY='oa_questName';
-function openImport(){const names=prMeNames();let nm='';try{nm=localStorage.getItem(QS_KEY)||'';}catch(e){}nm=nm||names[0]||'';
+// 📥 取り込み。オセロクエストの対局は、アプリの「シェア」でコピーした文を貼ると、公式の棋譜ページのデータ（game/番号.json）への案内が出る。
+// そのデータは、ほかのサイトのページからは直接読めない（CORS の許可がない）ので、利用者がコピーして貼るか、iPhone のショートカットに取ってきてもらう
+const QK='https://kifu.questgames.net/';
+function qkShare(t){const u=/https?:\/\/kifu\.questgames\.net\/(?:reversi|game)\/([0-9A-Za-z_-]{6,40})/i.exec(t);if(!u||/^\s*[\[{]/.test(t)) return null;
+  const m=/【\s*([^】]+?)\s*】\s*棋譜\s*[（(]?\s*([0-9A-Za-z_:]+)\s*\[(\d+)\]\s*対\s*([0-9A-Za-z_:]+)\s*\[(\d+)\]/.exec(t);
+  return {id:u[1],url:`${QK}game/${u[1]}.json`,kind:m?m[1]:'',black:m?m[2]:'',br:m?m[3]:'',white:m?m[4]:'',wr:m?m[5]:''};}
+let qkLast='';
+function qkSheet(q){const had=LIB.games.find(g=>g.source==='oq:'+q.id);if(had){toast('✓ 棋譜帳に入っている対局です',2600);pgSheet(had);return;}
+  const again=qkLast===q.id;qkLast=q.id;
+  openSheet(`<h2>⚔️ オセロクエストの<wbr>対局</h2>${q.black?`<div class="qkw">● ${escH(q.black)} <small style="display:inline">R${escH(q.br)}</small><br>○ ${escH(q.white)} <small style="display:inline">R${escH(q.wr)}</small>${q.kind?`<small>${escH(q.kind)}</small>`:''}</div>`:''}
+    <ol class="imst"><li>下の<b>「棋譜を開く」</b>を押す（公式の棋譜ページのデータが、文字で出ます）</li><li>文字を長押し → <b>「すべてを選択」→「コピー」</b></li><li>ここに戻って<b>「📋」</b>を押す</li></ol>
+    <div class="imcol"><a class="btn pri" id="qkGo" href="${escH(q.url)}" target="_blank" rel="noopener noreferrer">📄 棋譜を開く</a><button class="btn" id="qkP">📋 コピーした棋譜を貼り付けて解析</button><button class="btn" id="qkS">⚡ この手間をなくす（ショートカット）</button></div>${CLOSE_ROW}`);
+  if(again) toast('まだシェアの文のままです。「棋譜を開く」から、出てきた文字をコピーしてね',4500);
+  $id('qkGo').onclick=()=>{const b=$id('qkP');b.classList.add('pri');$id('qkGo').classList.remove('pri');};$id('qkP').onclick=pgGo;$id('qkS').onclick=()=>qkCut(()=>qkSheet(q));}
+// ⚡ iPhone の「ショートカット」アプリで、シェアするだけで棋譜をコピーできるようにする手順
+function qkCut(back){const c=t=>`<code>${t}</code><button class="chip" data-c="${t}">📋 コピー</button>`;
+  openSheet(`<h2>⚡ シェアだけで<wbr>コピー</h2><p class="st" style="margin-top:-4px">iPhone の「ショートカット」アプリで、はじめに1回だけ作ります。作ったあとは、<b>シェア →「棋譜 Noteへ」→ 棋譜 Note で「📋」</b>だけになります。</p>
+    <ol class="imst"><li>「ショートカット」アプリで<b>＋</b>を押し、名前を<b>「棋譜 Noteへ」</b>にする</li>
+    <li>下の<b>ⓘ</b> →<b>「共有シートに表示」</b>をオン</li>
+    <li><b>「入力からURLを取得」</b>を足す（入力は「ショートカットの入力」）</li>
+    <li><b>「テキストを置き換え」</b>を足す<br>検索 ${c('/reversi/')}<br>置き換え ${c('/game/')}</li>
+    <li><b>「テキスト」</b>を足し、中に、上でできた「更新されたテキスト」と、すぐ後ろに ${c('.json')}</li>
+    <li><b>「URLの内容を取得」</b>を足す（URL は、上の「テキスト」）</li>
+    <li>もう1つ<b>「テキスト」</b>を足し、中に「URLの内容」を入れる</li>
+    <li><b>「クリップボードにコピー」</b>を足す（上の「テキスト」をコピー）</li></ol>
+    <p class="note">3 からは「アクションを検索」に名前を入れると見つかります。iOS の版によって、名前が少しちがうことがあります。初めて使うとき、kifu.questgames.net への接続をたずねられたら「許可」を押してね。</p><div class="row">${back?'<button class="btn" id="qkB">もどる</button>':''}<button class="btn" data-x>閉じる</button></div>`);
+  document.querySelectorAll('#sb [data-c]').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.dataset.c);toast('コピーしました',1500);}catch(e){toast('左の文字を長押ししてコピーしてね',2500);}});
+  if(back) $id('qkB').onclick=back;}
+function openImport(){
   openSheet(`<h2>📥 取り込み</h2><button class="btn pri" id="imPaste" style="width:100%">📋 コピーした棋譜を貼り付けて解析</button>
     <div class="sect">オセロクエストの対局</div>
-    <ol class="imst"><li>名前を入れて<b>「さがす」</b></li><li>開いたサイトで、対局の<b>棋譜（SGF）をコピー</b></li><li>この画面に戻って、上の<b>「📋」</b>を押す</li></ol>
-    <div class="imrow"><input class="linp" id="imQ" placeholder="オセロクエストの名前" aria-label="オセロクエストの名前" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" enterkeyhint="search"><a class="btn" id="imGo" target="_blank" rel="noopener noreferrer">🔍 さがす</a></div>
-    ${names.length>1?`<div class="imnm">${names.slice(0,8).map((x,i)=>`<button class="chip" data-n="${i}">${escH(x)}</button>`).join('')}</div>`:''}
-    <p class="note">「さがす」を押すと、入れた名前で「クエストシリーズ履歴検索」（c-loft.com）が開きます。何度も続けてさがすのは、ひかえてね。</p>
-    <div class="sect">ほかの入れ方</div><div class="row"><button class="btn" id="imIn">⌨️ 手入力・ファイル・スクショ</button><button class="btn" id="imLib">📚 .kbz をまとめて</button></div>${CLOSE_ROW}`);
-  const q=$id('imQ'),a=$id('imGo'),upd=()=>{const v=q.value.trim();a.href=v?`${QS_URL}?u=${encodeURIComponent(v)}&g=fxsp`:`${QS_URL}?game=reversi`;};
-  q.value=nm;upd();q.oninput=upd;q.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing) a.click();};
-  a.onclick=()=>{try{localStorage.setItem(QS_KEY,q.value.trim());}catch(e){}const b=$id('imPaste');b.textContent='📋 コピーできたら、ここを押してね';b.classList.add('go');};
-  document.querySelectorAll('#sb [data-n]').forEach(b=>b.onclick=()=>{q.value=names[+b.dataset.n];upd();});
-  $id('imPaste').onclick=pgGo;$id('imIn').onclick=()=>openSheet($id('inBox'));
+    <ol class="imst"><li>オセロクエストで対局を開いて、<b>シェア → コピー</b></li><li>この画面で、上の<b>「📋」</b>を押す</li><li>あとは、出てきた案内のとおりに</li></ol>
+    <div class="imcol"><button class="btn" id="imCut">⚡ シェアだけでコピー（ショートカット）</button></div>
+    <div class="sect">ほかの入れ方</div><div class="imcol"><button class="btn" id="imIn">⌨️ 手入力・ファイル・スクショ</button><button class="btn" id="imLib">📚 .kbz をまとめて</button></div>${CLOSE_ROW}`);
+  $id('imPaste').onclick=pgGo;$id('imCut').onclick=()=>qkCut(openImport);$id('imIn').onclick=()=>openSheet($id('inBox'));
   $id('imLib').onclick=()=>{closeSheet();setView('lib');setTimeout(()=>{const f=$id('libPaste');if(f) f.scrollIntoView({block:'center'});toast('「📥 棋譜を取り込む」から、ファイルをえらんでね',3000);},350);};}
 $id('hIm').onclick=openImport;
 $id('gop').onclick=()=>{const t=$id('gop').textContent.trim();if(t) toast('🏷️ '+t,3000);}; // 長い定石名は、タップで全部出す
@@ -8255,6 +8276,8 @@ function libGamesFromOQ(o){const out=[];const list=[];
     const g={moves:mv,black:String(b.name||''),white:String(w.name||''),date,event:'オセロクエスト'+(kind?' '+kind:''),
       blackRank:b.oldR!=null?'R'+Math.round(b.oldR):'',whiteRank:w.oldR!=null?'R'+Math.round(w.oldR):'',
       comment:[op?op.replace(/^opening:(vs-)?/i,'定石: '):'',b.oldR!=null&&b.newR!=null?`レート ●${Math.round(b.oldR)}→${Math.round(b.newR)} ○${Math.round(w.oldR)}→${Math.round(w.newR)}`:'',x.finished===false?'（対局が途中で終わっています）':''].filter(Boolean).join(' / '),source:'oq'+(x.id?':'+x.id:'')};
+    const dr=(+b.newR-+b.oldR)-(+w.newR-+w.oldR),end=String((x.position.moves[x.position.moves.length-1]||{}).s||'');
+    if(x.finished&&dr&&!/^SCORE/i.test(end)&&!libResult(g)) g.result=(dr>0?'B+':'W+')+(/time/i.test(end)?'T':/resign/i.test(end)?'R':'');
     if(date){g.time=date;g.date=date.slice(0,10);}
     out.push(g);}
   return out;}
@@ -8571,7 +8594,7 @@ function pgList(gs){const can=pgCan(),names=prMeNames();
   const a=$id('pgAll');if(a) a.onclick=()=>{const r=pgSave(gs,$id('pgFo').value);toast(`📚 ${r.add}局を保存しました${r.add<gs.length?`（${gs.length-r.add}局はもう入っていました）`:''}`,4000);pgList(gs);};}
 // 貼り付けた文字を読む。棋譜が見つかれば確認の画面を出して true
 function pgText(t){const gs=pgParse(t);if(!gs.length) return false;if(gs.length>1) pgList(gs);else pgSheet(gs[0]);return true;}
-function pgLoad(t){ // 盤面の文字や短い手順は、これまでと同じ読み方
+function pgLoad(t){const qk=qkShare(t);if(qk){qkSheet(qk);return true;} // 盤面の文字や短い手順は、これまでと同じ読み方
   const r=pgRich(t)?null:parseGameText(t);if(!(r&&r.board)&&pgText(t)) return true;
   if(r){if(loadGameText(t)){closeSheet();return true;}return false;}
   toast('棋譜が見つかりませんでした。棋譜をコピーしてから、もう一度押してね',4500);return false;}
@@ -8579,7 +8602,7 @@ async function pgGo(){let t='';try{t=await navigator.clipboard.readText();}catch
   if(t&&t.trim()){if(pgLoad(t)) setView('an');return;}
   openSheet($id('inBox'));$id('kin').focus();toast('下の欄を長押しして「ペースト」してね',4500);}
 $id('pgGo').onclick=pgGo;
-$id('kin').addEventListener('paste',()=>setTimeout(()=>{const t=$id('kin').value;if(pgRich(t)&&pgText(t)) $id('kin').value='';},0));
+$id('kin').addEventListener('paste',()=>setTimeout(()=>{const t=$id('kin').value;const qk=qkShare(t);if(qk) qkSheet(qk);if(qk||(pgRich(t)&&pgText(t))) $id('kin').value='';},0));
 function libBigAsk(bytes){return new Promise(res=>{let done=false;const fin=v=>{if(done) return;done=true;closeSheet();res(v);};
   openSheet(`<h2>📦 大きなファイルの<wbr>取り込み</h2><p class="st">${(bytes/1e6).toFixed(0)}MB の大きなファイルです。少しずつ読んで保存するので途中で止まっても続きから保存されますが、念のため先にバックアップを書き出しておくと安心です。</p>
   <div class="row" style="flex-direction:column;gap:8px"><button class="btn pri" id="bgB">💾 バックアップしてから取り込む</button><button class="btn" id="bgG">このまま取り込む</button><button class="btn" id="bgC">やめる</button></div>`);
@@ -8954,5 +8977,5 @@ if(!restored) newGame(); else settle();
 libInit();
 loadEval();
 </script>
-<style>.knupd{position:fixed;left:12px;right:12px;bottom:calc(var(--tbh,0px) + 16px + env(safe-area-inset-bottom));z-index:60;display:flex;align-items:center;gap:10px;padding:10px 12px 10px 16px;border-radius:16px;background:#24443a;color:#fff;font-size:14px;box-shadow:0 6px 24px rgba(0,0,0,.25)}.knupd span{flex:1}.knupd button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:7px 14px;background:#27a77c;color:#fff}.knupd i{font-style:normal;padding:4px 6px;opacity:.7}</style><script>(function(){const KN_BUILD="c52dc051b71e";let shown=false,busy=false;async function chk(){if(shown||busy||!navigator.onLine)return;busy=true;try{const r=await fetch("./?u="+Date.now(),{cache:"no-store"});if(r.ok){const t=await r.text();const m=/KN_BUILD="([0-9a-f]{12})"/.exec(t);if(m&&m[1]!==KN_BUILD)show();}}catch(e){}busy=false;}function show(){shown=true;const d=document.createElement("div");d.className="knupd";d.innerHTML="<span>✨ 新しいバージョンがあります</span><button>更新する</button><i>✕</i>";d.querySelector("button").onclick=()=>{location.replace("./?v="+Date.now());};d.querySelector("i").onclick=()=>d.remove();document.body.appendChild(d);}setTimeout(chk,8000);setInterval(chk,30*60*1000);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")setTimeout(chk,1500);});})();</script></body>
+<style>.knupd{position:fixed;left:12px;right:12px;bottom:calc(var(--tbh,0px) + 16px + env(safe-area-inset-bottom));z-index:60;display:flex;align-items:center;gap:10px;padding:10px 12px 10px 16px;border-radius:16px;background:#24443a;color:#fff;font-size:14px;box-shadow:0 6px 24px rgba(0,0,0,.25)}.knupd span{flex:1}.knupd button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:7px 14px;background:#27a77c;color:#fff}.knupd i{font-style:normal;padding:4px 6px;opacity:.7}</style><script>(function(){const KN_BUILD="21ee2fe47a69";let shown=false,busy=false;async function chk(){if(shown||busy||!navigator.onLine)return;busy=true;try{const r=await fetch("./?u="+Date.now(),{cache:"no-store"});if(r.ok){const t=await r.text();const m=/KN_BUILD="([0-9a-f]{12})"/.exec(t);if(m&&m[1]!==KN_BUILD)show();}}catch(e){}busy=false;}function show(){shown=true;const d=document.createElement("div");d.className="knupd";d.innerHTML="<span>✨ 新しいバージョンがあります</span><button>更新する</button><i>✕</i>";d.querySelector("button").onclick=()=>{location.replace("./?v="+Date.now());};d.querySelector("i").onclick=()=>d.remove();document.body.appendChild(d);}setTimeout(chk,8000);setInterval(chk,30*60*1000);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")setTimeout(chk,1500);});})();</script></body>
 </html>
