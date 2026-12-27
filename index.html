@@ -1218,9 +1218,73 @@ html .tbg .qb.sel{background:var(--acbg);box-shadow:inset 0 0 0 2px var(--ac)}
   html:not([data-qb=top]) .qbar{margin-top:12px}
   html[data-qb=off] .qbar,.qbar.none{display:none}
 }
-/* 小さい iPhone の横向き: 上の帯のボタンが4つでもタブが切れないように */
-@media (orientation:landscape) and (max-height:560px) and (max-width:760px){html .top{gap:4px}html[data-th^=hw] .top .ib{width:34px;height:34px;margin-left:0}html .top .hdoc{display:none}html .top .him{margin-left:auto!important}html .vtabs:not(.btm) button{padding:0 7px;font-size:13px}}
 @media (max-width:399px){.gdock #gtt small{display:none}}
+/* ===== 横向きのスマホ: 左に盤、右の列に 名前・グラフ・ボタンを順に並べる（2026-12-27） =====
+   右の列は、左右の余白（body に入っている安全領域）を引いてから数える。--kl＝色の説明、--kc＝手順チップ、--kv＝分岐の帯 */
+.lsrow{display:none}
+@media (orientation:landscape) and (max-height:560px){
+  :root{--lsx:calc(var(--bsz) + var(--lgap) + 14px);--lsr:max(env(safe-area-inset-right),12px);--kl:0px;--kc:33px;--kv:0px;--lsb:calc(46px + max(6px,calc(env(safe-area-inset-bottom) - 4px)))}
+  html[data-mvc=off]{--kc:0px}html:has(#hmLeg:not(.hide)){--kl:27px}html:has(#vTree:not(.hide)){--kv:34px}
+  body:is([data-view=an],[data-view=pr]) main{padding:calc(var(--hdr,46px) + 2px) calc(var(--lsr) - env(safe-area-inset-right)) calc(var(--lsb) + 12px) calc(var(--lsx) - env(safe-area-inset-left))!important}
+  /* 上の帯: 絵はなし。ボタン4つとタブを、右の列の幅ちょうどに */
+  html .top,html[data-th^=hw] .top{left:var(--lsx);gap:6px;padding:calc(5px + env(safe-area-inset-top)) var(--lsr) 5px 0;background:var(--bg)!important;-webkit-backdrop-filter:none;backdrop-filter:none}
+  html .top::before,html .top::after{display:none!important}
+  html .top .ib,html[data-th^=hw] .top .ib{flex:none;width:36px;height:36px;min-width:0;min-height:0;margin:0!important}
+  html .vtabs:not(.btm),html[data-th^=hw] .vtabs:not(.btm){flex:1 1 0;min-width:0;max-width:340px;margin:0 0 0 auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:3px}
+  html .vtabs:not(.btm) button,html[data-th^=hw] .vtabs:not(.btm) button{min-width:0;min-height:30px;padding:0;font-size:13.5px;letter-spacing:-.02em;text-align:center;transform:none}
+  /* タイトルと手数は1行 */
+  body[data-view=an] .gt{margin:0 0 2px;min-height:25px;gap:8px}
+  html body[data-view=an] .gt h1{flex:1 1 auto;flex-wrap:nowrap;white-space:nowrap;overflow:hidden;min-width:0;font-size:15px;text-overflow:ellipsis}
+  body[data-view=an] .gt .pl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  body[data-view=an] .gt .gn{display:flex;align-items:center;gap:6px;min-width:0}
+  html[data-pln=off] body[data-view=an] .gt h1{font-size:14px}html[data-pln=off] .plyb small{display:none}
+  .plyb{padding:3px 10px 3px 8px}.plyb b{font-size:17px}
+  body[data-view=an] .plyp{margin:0 0 4px}
+  html:not([data-pln=off]) .gt h1 .gn{display:none!important}html:not([data-pln=off]) .gt h1 .gi{display:inline;overflow:hidden;text-overflow:ellipsis}
+  /* 対局者名と .00・123 */
+  .lsrow{display:flex;align-items:center;justify-content:flex-end;gap:7px;height:28px}
+  body.ed-on .lsrow{display:none}
+  html:not([data-pln=off]) .plst{flex:1 1 0;min-width:0;display:grid;grid-template-columns:1fr 1fr;gap:4px;height:28px;padding:0;border:0;background:none;color:var(--tx);font:700 13px/1 var(--body,inherit);text-align:left}
+  html[data-th^=hw]:not([data-pln=off]) .plst{font-family:var(--hand)}
+  .plst>span{display:flex;align-items:center;gap:6px;min-width:0;padding:0 8px 0 3px;border-radius:15px;border:1.5px solid transparent}
+  .plst>span.on{background:var(--key,var(--s1));border-color:var(--ac)}
+  .plst i{flex:none;display:grid;place-items:center;width:21px;height:21px;border-radius:50%;font:700 12px/1 var(--num);font-style:normal;letter-spacing:-.03em;box-shadow:0 0 0 1.5px #1b1f1d}
+  .plst .B i{background:#1c211f;color:#fff}.plst .W i{background:#fff;color:#1b1f1d}
+  .plst b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.35}.plst b.no{color:var(--mu);font-weight:500}
+  html .lsrow .cvb{position:relative;flex:none;inset:auto;height:26px;min-width:40px;justify-content:center;padding:0 8px;font-size:11.5px}
+  /* 色の説明・定石名・手順は1行ずつ */
+  body[data-view=an] .hmleg{margin:4px 0 0;padding:0 8px;height:23px;gap:2px;font-size:11px;overflow:hidden}
+  .hmleg i{width:13px;height:13px;border-radius:4px;box-shadow:inset 0 0 0 1.5px rgb(var(--c))}.hmleg button{padding:1px 7px;margin-left:0}
+  body[data-view=an] .bfoot{flex-wrap:nowrap;min-height:23px;margin:4px 2px 0!important}.bfoot:has(>.bkc:not(.hide)){flex-wrap:wrap!important}
+  .bfoot .lvinfo{flex:0 1 auto;min-width:0;max-width:56%;overflow:hidden;text-overflow:ellipsis}.bfoot .lvinfo .bar{display:none}
+  .bfoot .op{display:flex;align-items:center;min-width:0;flex:0 1 auto}.bfoot .op::before{flex:none}.bfoot .op .opx{flex:none;max-width:38%;overflow:hidden;text-overflow:ellipsis}.bfoot .op .opx:last-child{max-width:calc(100% - 14px)}html body .bfoot .op{padding-block:2px;padding-inline:8px 6px}.bfoot .op .ost{flex:0 1 auto;margin-left:5px;gap:0 4px;min-width:0;flex-wrap:wrap;height:1.35em;line-height:1.35;overflow:hidden}
+  body[data-view=an] #mvChips{margin:2px 0 0;padding:3px 2px 4px}#mvChips:empty{display:none}
+  html .mvc button,html[data-th^=hw] .mvc button{padding:4px 9px}
+  /* グラフ: 残った高さに合わせる */
+  body[data-view=an] .gdock{margin-top:3px;padding:3px 9px 4px!important}
+  .gdock .h2t{min-height:20px;font-size:12px}.gdock #gtt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gdock .h2t .lk{padding-block:2px}
+  html .gdock .fig{margin-top:-9px;height:clamp(54px,calc(100svh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 254px - var(--kl) - var(--kc) - var(--kv)),150px)}
+  /* ボタンの段: 絵と文字を横に並べて1行 */
+  html .qbar,html[data-th^=hw] .qbar{margin:6px 0 8px;gap:6px;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:auto}
+  html .qbar .qb{flex-direction:row;min-height:32px;gap:4px;padding:0 4px}.qbar .qb svg.hi{flex:none;width:18px;height:18px}.qbar .nw{display:none}
+  /* 手送り: 右の列の下に固定。後ろは透けない */
+  html body[data-view=an] .ctl{left:var(--lsx)!important;right:0!important;padding:4px var(--lsr) calc(var(--lsb) - 44px) 0!important;background:var(--bg)!important;-webkit-backdrop-filter:none;backdrop-filter:none;border:0;box-shadow:none}
+  html body[data-view=an] .ctl .ib{height:40px;min-height:0}#plyLbl{white-space:nowrap}
+  /* 盤面編集・AI対局・練習のボタンも、文字がはみ出さないように */
+  body.ed-on .bfoot{display:none}
+  html #pbar .row{display:grid;grid-template-columns:auto auto auto auto;gap:6px}html #pbar .btn,html #editPanel :is(.btn,.jp){min-width:0;padding-inline:5px;font-size:12.5px;white-space:nowrap;letter-spacing:-.03em}
+}
+/* 横幅のせまい横向き（小さい iPhone） */
+@media (orientation:landscape) and (max-height:560px) and (max-width:760px){
+  html .top,html[data-th^=hw] .top{gap:4px}html .top .ib,html[data-th^=hw] .top .ib{width:32px;height:32px}
+  html .vtabs:not(.btm) button,html[data-th^=hw] .vtabs:not(.btm) button{font-size:12.5px;letter-spacing:-.05em}
+  .hmleg i{width:9px;height:9px}body[data-view=an] .hmleg{font-size:9.5px;padding:0 6px;letter-spacing:-.05em}.hmleg button{font-size:9.5px;padding:1px 5px}
+  html body[data-view=an] .ctl{gap:5px}html body[data-view=an] .ctl .ib{flex:0 0 44px;width:44px;min-width:0}#plyLbl{font-size:13px}.bfoot .lvinfo{max-width:48%}
+  .plyb small{display:none}.gdock #gtt small{display:none}
+  html .qbar,html[data-th^=hw] .qbar{gap:4px}html .qbar .qb{flex-direction:column;gap:1px;min-height:38px}html .qbar .qb span{font-size:10px}
+  html #pbar .row{grid-template-columns:1fr 1fr}html #editPanel :is(.btn,.jp){font-size:11.5px}
+  html #prm .jp{font-size:12px;padding-inline:2px;letter-spacing:-.04em}html #v-pr #prset .qchips{gap:5px}html #v-pr #prset .qchips .chip{padding-inline:6px;font-size:11.5px;letter-spacing:-.04em}
+}
 </style>
 </head>
 <body>
@@ -1237,7 +1301,7 @@ html .tbg .qb.sel{background:var(--acbg);box-shadow:inset 0 0 0 2px var(--ac)}
 <main>
 <section id="v-an" class="an">
   <div>
-    <div class="gt"><h1 id="gtitle" title="対局情報を保存・編集">新しい対局</h1><span class="plyb" id="plyBadge"></span></div><div class="plyp" id="plyProg"><i></i></div>
+    <div class="gt"><h1 id="gtitle" title="対局情報を保存・編集">新しい対局</h1><span class="plyb" id="plyBadge"></span></div><div class="plyp" id="plyProg"><i></i></div><div class="lsrow" id="lsRow"></div>
     <div class="bw" id="boardbox">
       <div class="cl" id="colLbl"></div><div class="rl" id="rowLbl"></div>
       <div id="board" role="grid" aria-label="盤面"></div>
@@ -1249,7 +1313,7 @@ html .tbg .qb.sel{background:var(--acbg);box-shadow:inset 0 0 0 2px var(--ac)}
     <div class="pausenote hide" id="pauseNote">⏸ 省電力のため読みを一時停止中（盤をタップで再開）</div>
     <div class="bfoot"><div class="lvinfo" id="lvInfo"></div><span id="gop" class="op"></span></div>
     <div class="qbar" id="qbar">
-      <button class="qb" id="aLoad"><svg class="hi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.6c-.1 3.4 0 6.8.1 10.2"/><path d="M8.2 10.1c1.3 1.4 2.5 2.7 3.9 4 1.3-1.4 2.5-2.7 3.8-4.2"/><path d="M4.1 14.6c-.1 2 .1 3.9.9 5.5 4.6.5 9.4.4 14-.1.7-1.7.9-3.5.9-5.4"/></svg><span>入力・新規</span></button>
+      <button class="qb" id="aLoad"><svg class="hi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.6c-.1 3.4 0 6.8.1 10.2"/><path d="M8.2 10.1c1.3 1.4 2.5 2.7 3.9 4 1.3-1.4 2.5-2.7 3.8-4.2"/><path d="M4.1 14.6c-.1 2 .1 3.9.9 5.5 4.6.5 9.4.4 14-.1.7-1.7.9-3.5.9-5.4"/></svg><span>入力<span class="nw">・新規</span></span></button>
       <button class="qb" id="bAna"><svg class="hi" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.6 19.9c5.6.3 11.2.2 16.8-.1"/><path d="M4.6 16.2c1.4-1.9 2.9-3.6 4.4-5.2 1.2 1 2.4 2.1 3.6 3.1 2-2.6 4.1-5.2 6.2-7.7"/><circle cx="9" cy="11" r="1.1"/><circle cx="12.6" cy="14.1" r="1.1"/><circle cx="18.8" cy="6.4" r="1.1"/></svg><span>解析</span></button>
       <button class="qb" id="aPlay"><svg class="hi" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.9 8.7c4-.7 8.1-.7 12.2-.1.6 3.1.6 6.3 0 9.5-4.1.7-8.2.7-12.2.1-.6-3.2-.6-6.4 0-9.5z"/><path d="M12 8.4c0-1.2.1-2.3 0-3.4"/><circle cx="12" cy="4.2" r=".9"/><path d="M9.3 12.4v.9M14.7 12.3v.9"/><path d="M10 15.6c1.3.7 2.7.7 4-.1"/><path d="M3.6 12.4v2.4M20.4 12.3v2.5"/></svg><span>AI対局</span></button>
       <button class="qb" id="qTools"><svg class="hi" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.9 9.6c5.4-.6 10.8-.6 16.2 0 .5 3.3.5 6.7 0 10-5.4.6-10.8.6-16.2 0-.5-3.3-.5-6.7 0-10z"/><path d="M8.9 9.4V6.6c2-.5 4.1-.5 6.2 0v2.8"/><path d="M4.1 13.7c5.3.5 10.5.5 15.8 0"/><path d="M11 13.6v1.8c.7.2 1.4.2 2 0v-1.8"/></svg><span>ツール</span></button>
@@ -1434,7 +1498,7 @@ html .tbg .qb.sel{background:var(--acbg);box-shadow:inset 0 0 0 2px var(--ac)}
     <div class="set"><label>合法手に評価値を表示</label><div class="seg" data-k="hints"><button class="jp" data-v="on">表示</button><button class="jp" data-v="off">隠す</button></div></div>
     <div class="set"><label>評価値グラフ<small>オフにすると、グラフのぶん下の情報が上に詰まります</small></label><div class="seg" data-k="graph"><button class="jp" data-v="on">表示</button><button class="jp" data-v="off">かくす</button></div></div>
     <div class="set"><label>手順のスライドバー<small>盤の下に横に並ぶ「b3 17」「c7 18」などの手（横にスライドして選べる）</small></label><div class="seg" data-k="mvc"><button class="jp" data-v="on">表示</button><button class="jp" data-v="off">かくす</button></div></div>
-    <div class="set"><label>対局者名<small>盤のすぐ下に、2人の名前・石の数・手番を出します（縦向きのスマホ）</small></label><div class="seg" data-k="pln"><button class="jp" data-v="on">表示</button><button class="jp" data-v="off">かくす</button></div></div>
+    <div class="set"><label>対局者名<small>盤のすぐ下に、2人の名前・石の数・手番を出します（横向きは盤の右。スマホ）</small></label><div class="seg" data-k="pln"><button class="jp" data-v="on">表示</button><button class="jp" data-v="off">かくす</button></div></div>
     <div class="set"><label>盤の大きさ<small>「グラフも見える」は、開いた画面にグラフまで入る大きさにします（縦向きのスマホ）</small></label><div class="seg" data-k="bdsz"><button class="jp" data-v="fit">グラフも見える</button><button class="jp" data-v="big">大きく</button></div></div>
     <div class="set"><label>ボタンの段<small>「入力・新規」「解析」などの段。下のタブに出したボタンは、ここには出しません（縦向きのスマホ）</small></label><div class="seg wrap" data-k="qbPos"><button class="jp" data-v="low">グラフの下</button><button class="jp" data-v="top">グラフの上</button><button class="jp" data-v="off">かくす</button></div></div>
     <div class="set"><label>下のタブ<small>画面の下に出すタブをえらびます（縦向きのスマホ）</small></label><button class="btn" id="tabsBtn" style="flex:0 0 auto">📱 えらぶ</button></div>
@@ -4170,18 +4234,22 @@ new ResizeObserver(()=>drawGraph()).observe(gsv);
 let gDockPlace=()=>{};
 (function(){const fig=gsv.closest('.fig'),pn=fig&&fig.closest('.pn');if(!pn) return;const hd=pn.querySelector('.h2t'),home=pn;
   const dock=document.createElement('div');dock.className='pn gdock hide';dock.id='gDock';
-  const mq=matchMedia('(orientation:portrait) and (max-width:899px)');
+  const mq=matchMedia('(orientation:portrait) and (max-width:899px)'),ls=matchMedia('(orientation:landscape) and (max-height:560px)');
+  // 横向きスマホ：（左に盤）名前 → Lv・定石名 → 手順チップ → グラフ → ボタンの段。◀▶は下に固定
   // 縦向きスマホ：盤 → 名前 → Lv・定石名 → 手順チップ → ◀▶バー → グラフ → ボタンの段（cfg.qbPos==='top' なら、ボタンの段 → グラフ）
   function place(){const bb=$id('boardbox'),c=$id('ctrl'),ph=document.querySelector('.ctlph'),qb=$id('qbar');
     const bf=document.querySelector('#boardbox ~ .bfoot, .bfoot'),mc=$id('mvChips');
-    if(mq.matches&&bf&&mc&&bf.nextElementSibling!==mc) mc.before(bf); // 深さ・Lv の行を手順チップの上へ
-    if(!mq.matches&&bf&&qb&&bf.nextElementSibling!==qb) qb.before(bf);
-    if(mq.matches){const vt=$id('vTree');if(vt&&(ph||c).previousElementSibling!==vt){if(ph) vt.after(ph,c);else vt.after(c);}
+    const ps=$id('plStrip'),ro=$id('lsRow'),ph2=mq.matches||ls.matches; // 横向きでは、名前と .00・123 を盤の外へ
+    if(ls.matches){if(ps.parentNode!==ro) ro.append(ps,$id('dcBtn'),$id('cvBtn'));}else if(ps.parentNode===ro) $id('zmBtn').before(ps,$id('dcBtn'),$id('cvBtn'));
+    const ep=$id('editPanel'),pb=$id('pbar');if(ls.matches){$id('vTree').after(ep,$id('clk'),pb,qb);ro.on=1;}else if(ro.on){ro.on=0;$id('segm').before(ep,pb);$id('tipBox').before($id('clk'));$id('pauseNote').after(qb);} // 横向きでは、盤面編集・AI対局の操作 → グラフとボタンの段 → お知らせの帯
+    if(ph2&&bf&&mc&&bf.nextElementSibling!==mc) mc.before(bf); // 深さ・Lv の行を手順チップの上へ
+    if(!ph2&&bf&&qb&&bf.nextElementSibling!==qb) qb.before(bf);
+    if(ph2){const vt=$id('vTree');if(mq.matches&&vt&&(ph||c).previousElementSibling!==vt){if(ph) vt.after(ph,c);else vt.after(c);}
       if(fig.parentNode!==dock) dock.append(hd,fig);if(cfg.qbPos==='top'){if(dock.previousElementSibling!==qb) qb.after(dock);}else if(dock.nextElementSibling!==qb) qb.before(dock);dock.classList.remove('hide');}
-    else{if(fig.parentNode===dock){home.prepend(hd,fig);hd.after(fig);dock.classList.add('hide');}
-      if(ph) qb.after(ph,c);else qb.after(c);}
+    else if(fig.parentNode===dock){home.prepend(hd,fig);hd.after(fig);dock.classList.add('hide');}
+    if(!mq.matches){if(ph) qb.after(ph,c);else qb.after(c);}
     try{drawGraph();}catch(e){}}
-  try{mq.addEventListener('change',place);}catch(e){mq.addListener&&mq.addListener(place);}place();gDockPlace=place;})();
+  for(const m of [mq,ls]) try{m.addEventListener('change',place);}catch(e){m.addListener&&m.addListener(place);}place();gDockPlace=place;})();
 {let down=false;const pick=e=>{if(cfg.mode==='edit'||ana.running||!gsv._x) return;const r=gsv.getBoundingClientRect();const i=Math.max(0,Math.min(S.hist.length-1,gsv._x(e.clientX-r.left)));if(i!==S.cur) stepTo(i);};
   gsv.addEventListener('pointerdown',e=>{down=true;try{gsv.setPointerCapture(e.pointerId);}catch(_){}pick(e);});gsv.addEventListener('pointermove',e=>{if(down) pick(e);});gsv.addEventListener('pointerup',()=>down=false);gsv.addEventListener('pointercancel',()=>down=false);}
 
@@ -8886,5 +8954,5 @@ if(!restored) newGame(); else settle();
 libInit();
 loadEval();
 </script>
-<style>.knupd{position:fixed;left:12px;right:12px;bottom:calc(var(--tbh,0px) + 16px + env(safe-area-inset-bottom));z-index:60;display:flex;align-items:center;gap:10px;padding:10px 12px 10px 16px;border-radius:16px;background:#24443a;color:#fff;font-size:14px;box-shadow:0 6px 24px rgba(0,0,0,.25)}.knupd span{flex:1}.knupd button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:7px 14px;background:#27a77c;color:#fff}.knupd i{font-style:normal;padding:4px 6px;opacity:.7}</style><script>(function(){const KN_BUILD="2438c5698131";let shown=false,busy=false;async function chk(){if(shown||busy||!navigator.onLine)return;busy=true;try{const r=await fetch("./?u="+Date.now(),{cache:"no-store"});if(r.ok){const t=await r.text();const m=/KN_BUILD="([0-9a-f]{12})"/.exec(t);if(m&&m[1]!==KN_BUILD)show();}}catch(e){}busy=false;}function show(){shown=true;const d=document.createElement("div");d.className="knupd";d.innerHTML="<span>✨ 新しいバージョンがあります</span><button>更新する</button><i>✕</i>";d.querySelector("button").onclick=()=>{location.replace("./?v="+Date.now());};d.querySelector("i").onclick=()=>d.remove();document.body.appendChild(d);}setTimeout(chk,8000);setInterval(chk,30*60*1000);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")setTimeout(chk,1500);});})();</script></body>
+<style>.knupd{position:fixed;left:12px;right:12px;bottom:calc(var(--tbh,0px) + 16px + env(safe-area-inset-bottom));z-index:60;display:flex;align-items:center;gap:10px;padding:10px 12px 10px 16px;border-radius:16px;background:#24443a;color:#fff;font-size:14px;box-shadow:0 6px 24px rgba(0,0,0,.25)}.knupd span{flex:1}.knupd button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:7px 14px;background:#27a77c;color:#fff}.knupd i{font-style:normal;padding:4px 6px;opacity:.7}</style><script>(function(){const KN_BUILD="c52dc051b71e";let shown=false,busy=false;async function chk(){if(shown||busy||!navigator.onLine)return;busy=true;try{const r=await fetch("./?u="+Date.now(),{cache:"no-store"});if(r.ok){const t=await r.text();const m=/KN_BUILD="([0-9a-f]{12})"/.exec(t);if(m&&m[1]!==KN_BUILD)show();}}catch(e){}busy=false;}function show(){shown=true;const d=document.createElement("div");d.className="knupd";d.innerHTML="<span>✨ 新しいバージョンがあります</span><button>更新する</button><i>✕</i>";d.querySelector("button").onclick=()=>{location.replace("./?v="+Date.now());};d.querySelector("i").onclick=()=>d.remove();document.body.appendChild(d);}setTimeout(chk,8000);setInterval(chk,30*60*1000);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")setTimeout(chk,1500);});})();</script></body>
 </html>
