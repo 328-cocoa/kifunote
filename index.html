@@ -1286,6 +1286,17 @@ html .tbg .qb.sel{background:var(--acbg);box-shadow:inset 0 0 0 2px var(--ac)}
   html #pbar .row{grid-template-columns:1fr 1fr}html #editPanel :is(.btn,.jp){font-size:11.5px}
   html #prm .jp{font-size:12px;padding-inline:2px;letter-spacing:-.04em}html #v-pr #prset .qchips{gap:5px}html #v-pr #prset .qchips .chip{padding-inline:6px;font-size:11.5px;letter-spacing:-.04em}
 }
+/* 盤の下の名前と段位。data-f は入りきるまで順に細かくする（plFit） */
+.plst u{display:flex;align-items:baseline;gap:4px;min-width:0;text-decoration:none}
+.plst em{flex:none;font-weight:500;font-size:11px;font-style:normal;color:var(--mu);white-space:nowrap}
+html .plst:is([data-f=a],[data-f=t],[data-f=x]){grid-template-columns:minmax(0,auto) minmax(0,auto)!important;justify-content:start}
+html .plst:is([data-f=a],[data-f=t])>span{gap:5px;padding:0 5px 0 3px}
+html .plst[data-f=t]{gap:2px}html .plst[data-f=t]>span{gap:4px;padding:0 3px 0 2px}html .plst[data-f=t] u{gap:3px}html .plst[data-f=t] b{font-size:12px}html .plst[data-f=t] em{font-size:10px}
+html .plst:is([data-f=s],[data-f=x]) u{flex-direction:column;align-items:flex-start;gap:0}
+html .plst:is([data-f=s],[data-f=x]) b{max-width:100%;font-size:12.5px;line-height:15px}html .plst:is([data-f=s],[data-f=x]) em{font-size:10px;line-height:11px}
+html .plst[data-f=x]{gap:2px}html .plst[data-f=x]>span{gap:4px;padding:0 3px 0 2px}html .plst[data-f=x] b{font-size:11px;line-height:14px}
+/* グラフの見出し: 説明は2行目に小さく（横に並べると「帯 ±5/…」で切れる） */
+@media (min-width:400px) and (orientation:portrait),(min-width:800px){.gdock #gtt{line-height:1.2}.gdock #gtt small{display:block;margin:0;font-size:10px;line-height:12px;overflow:hidden;text-overflow:ellipsis}}
 </style>
 </head>
 <body>
@@ -4608,8 +4619,18 @@ $id('hSet').onclick=()=>$id('aSet').click();
 function plNames(){const t=gameTitle(),m=/^(.+?) vs (.+)$/.exec(t);if(m) return [m[1],m[2]].map(x=>x==='?'?'':x);
   const a=/^AI対局（(.+)）$/.exec(S.title||'');if(a||cfg.mode==='play'){const ai='AI '+(a?a[1]:LVNAME[cfg.level]||''),me=prMeNames()[0]||'あなた';return [cfg.black,cfg.white].map(x=>x==='human'?me:ai);}
   return ['',''];}
-function renderPlayers(n,nb,nw,over){const el=$id('plStrip'),N=plNames(),c=(k,x,nm,on)=>`<span class="${k}${on?' on':''}"><i>${x}</i><b${nm?'':' class="no"'}>${nm?escH(nm):'名前なし'}</b></span>`;
-  const h=c('B',nb,N[0],!over&&n.me===1)+c('W',nw,N[1],!over&&n.me===-1);if(el._h!==h){el.innerHTML=h;el._h=h;}}
+// 段位: 棋譜帳の対局（名前が同じとき）か、保存しないで開いた貼り付けの対局（S.pgR）から
+function plRanks(N){const g=knLibGame()||(S.pgR&&S.pgR.t===S.title?S.pgR.g:null);
+  return g&&(g.black||'?')===(N[0]||'?')&&(g.white||'?')===(N[1]||'?')?[N[0]&&rkShow(g.blackRank),N[1]&&rkShow(g.whiteRank)]:['',''];}
+function renderPlayers(n,nb,nw,over){const el=$id('plStrip'),N=plNames(),R=plRanks(N),c=(k,x,nm,r,on)=>`<span class="${k}${on?' on':''}"><i>${x}</i><u><b${nm?'':' class="no"'}>${nm?escH(nm):'名前なし'}</b>${r?`<em>${escH(r)}</em>`:''}</u></span>`;
+  const h=c('B',nb,N[0],R[0],!over&&n.me===1)+c('W',nw,N[1],R[1],!over&&n.me===-1);if(el._h!==h){el.innerHTML=h;el._h=h;}
+  plFit(el,[...N,...R].join('|'));}
+// 名前と段位が切れない並びをえらぶ: ふつう → つめる → 小さめ → 段位を名前の下に → もっと小さく。名前や画面の大きさが変わったときだけ測る
+function plFit(el,k){if(k!==undefined) el._n=k;const d=document.documentElement.dataset,key=[el._n,innerWidth,innerHeight,el.parentNode.id,d.th,d.skin,d.pln].join('|');if(el._f===key) return;
+  if(!el.offsetWidth){el._f=null;return;}
+  for(const f of ['','a','t','s','x']){el.dataset.f=f;if([...el.querySelectorAll('b')].every(b=>b.scrollWidth<=b.clientWidth)&&el.scrollWidth<=el.clientWidth) break;}el._f=key;}
+{const re=()=>requestAnimationFrame(()=>{const el=$id('plStrip');el._f=null;plFit(el);});addEventListener('resize',re);if(document.fonts&&document.fonts.addEventListener) document.fonts.addEventListener('loadingdone',re);
+  new MutationObserver(()=>plFit($id('plStrip'))).observe(document.body,{attributes:true,attributeFilter:['data-view']});}
 $id('plStrip').onclick=()=>$id('gtitle').click();
 // 下のタブ: 解析と「もっと」はいつも出す。ほかは cfg.tabs でえらぶ
 const TAB_V=[['lib','棋譜'],['pr','練習'],['bk','book']],TAB_A=[['aLoad','入力'],['bAna','解析する'],['aPlay','AI対局'],['qTools','ツール'],['qMore','もっと']],TAB_DEF='lib,pr,bk,aPlay,qTools,qMore',TAB_MAX=8;
@@ -8591,7 +8612,7 @@ async function pgOpen(g,ana_){ // 盤に出して、必要なら解析を始め�
   if(ana.running){ana.cancel=true;toast('前の解析を止めています…',4000);for(let i=0;i<300&&ana.running;i++) await new Promise(r=>setTimeout(r,100));if(ana.running){toast('前の解析が止まりませんでした。少し待ってからもう一度押してね',4000);return;}}
   if(g.id) openLibGameObj(g);
   else{closeSheet();stopPlay(true);if(cfg.mode!=='study'){cfg.mode='study';saveCfg();}
-    S.libId=null;applyKifu(g.moves,g.root||null);S.title=g.black||g.white?`${g.black||'?'} vs ${g.white||'?'}`:'貼り付けた対局';S.cur=S.hist.length-1;setView('an');settle();}
+    S.libId=null;applyKifu(g.moves,g.root||null);S.title=g.black||g.white?`${g.black||'?'} vs ${g.white||'?'}`:'貼り付けた対局';S.pgR={t:S.title,g};S.cur=S.hist.length-1;setView('an');settle();}
   if(ana_){const O=Object.assign({range:'all',pre:true,book:true},prLoad('oa_ana',{}),{skip:'0',force:false});if(O.range==='here') O.range='all';setTimeout(()=>runGameAnalysis(O),80);}}
 function pgSheet(g,back){
   const old=pgFind(g);if(old){pgRank(old,g);g=old;}
@@ -9075,5 +9096,5 @@ if(!restored) newGame(); else settle();
 libInit();
 loadEval();
 </script>
-<style>.knupd{position:fixed;left:12px;right:12px;bottom:calc(var(--tbh,0px) + 16px + env(safe-area-inset-bottom));z-index:60;display:flex;align-items:center;gap:10px;padding:10px 12px 10px 16px;border-radius:16px;background:#24443a;color:#fff;font-size:14px;box-shadow:0 6px 24px rgba(0,0,0,.25)}.knupd span{flex:1}.knupd button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:7px 14px;background:#27a77c;color:#fff}.knupd i{font-style:normal;padding:4px 6px;opacity:.7}</style><script>(function(){const KN_BUILD="95cecfd1f430";let shown=false,busy=false;async function chk(){if(shown||busy||!navigator.onLine)return;busy=true;try{const r=await fetch("./?u="+Date.now(),{cache:"no-store"});if(r.ok){const t=await r.text();const m=/KN_BUILD="([0-9a-f]{12})"/.exec(t);if(m&&m[1]!==KN_BUILD)show();}}catch(e){}busy=false;}function show(){shown=true;const d=document.createElement("div");d.className="knupd";d.innerHTML="<span>✨ 新しいバージョンがあります</span><button>更新する</button><i>✕</i>";d.querySelector("button").onclick=()=>{location.replace("./?v="+Date.now());};d.querySelector("i").onclick=()=>d.remove();document.body.appendChild(d);}setTimeout(chk,8000);setInterval(chk,30*60*1000);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")setTimeout(chk,1500);});})();</script></body>
+<style>.knupd{position:fixed;left:12px;right:12px;bottom:calc(var(--tbh,0px) + 16px + env(safe-area-inset-bottom));z-index:60;display:flex;align-items:center;gap:10px;padding:10px 12px 10px 16px;border-radius:16px;background:#24443a;color:#fff;font-size:14px;box-shadow:0 6px 24px rgba(0,0,0,.25)}.knupd span{flex:1}.knupd button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:7px 14px;background:#27a77c;color:#fff}.knupd i{font-style:normal;padding:4px 6px;opacity:.7}</style><script>(function(){const KN_BUILD="93480e72c3be";let shown=false,busy=false;async function chk(){if(shown||busy||!navigator.onLine)return;busy=true;try{const r=await fetch("./?u="+Date.now(),{cache:"no-store"});if(r.ok){const t=await r.text();const m=/KN_BUILD="([0-9a-f]{12})"/.exec(t);if(m&&m[1]!==KN_BUILD)show();}}catch(e){}busy=false;}function show(){shown=true;const d=document.createElement("div");d.className="knupd";d.innerHTML="<span>✨ 新しいバージョンがあります</span><button>更新する</button><i>✕</i>";d.querySelector("button").onclick=()=>{location.replace("./?v="+Date.now());};d.querySelector("i").onclick=()=>d.remove();document.body.appendChild(d);}setTimeout(chk,8000);setInterval(chk,30*60*1000);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")setTimeout(chk,1500);});})();</script></body>
 </html>
