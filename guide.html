@@ -59,6 +59,7 @@ img{display:block;max-width:100%;height:auto}
       <h1><span class="hand">棋譜 Note</span>使い方ガイド 📘</h1>
       <p>リバーシの<mark>解析・練習・棋譜の整理・定石（book）づくり</mark>が、iPhone ひとつでできるアプリです。このノートでは、画面を見ながら、ひとつずつ使い方を説明していきます 🙂</p>
       <p>ぜんぶ覚えなくても大丈夫。<b>迷ったら「解析」タブに戻ればOK</b>です。気になるところから読んでね。</p>
+      <p>🔖 途中で閉じても大丈夫。次に開くと、<b>前に読んでいた場所から続き</b>が読めます。はじめに戻りたいときは「最初から読む」をタップしてね。</p>
       <p class="date">2026年12月29日 版 ・ 画面はてがき・ひるテーマ（縦画面）です</p>
     </div>
     <div class="stack" aria-label="アプリの画面3枚">
@@ -295,7 +296,7 @@ main{max-width:1080px;margin:0 auto;padding:8px max(4vw,12px) 60px}
   </div>
   <div class="row two">
     <div>
-      <h3><span class="nw">📈 評価値のグラフと </span><span class="nw">⚡ 勝負所</span></h3>
+      <h3><span class="nw">📈 評価値のグラフと</span> <span class="nw">⚡ 勝負所</span></h3>
       <p>盤の下のグラフは、1手ごとの評価値の動きです（上が黒有利）。まだ解析していない棋譜は、グラフの右上の<b>「解析」</b>を押してね。<b>グラフをタップ</b>すると、その手に飛べます。その右の「累積石損」で、それぞれがどれだけ損を重ねたかの表示に切り替わります。</p>
       <p>形勢が大きく動いた3か所には <b>①②③の印</b>がつきます。印をタップするとその局面へ。グラフの下の「⚡ 勝負所」のボタンからも飛べます。</p>
       <h3>🧾 手順チップ</h3>
@@ -823,5 +824,71 @@ main{max-width:1080px;margin:0 auto;padding:8px max(4vw,12px) 60px}
 </main>
 <a id="toApp" href="./" hidden style="position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));z-index:30;padding:12px 22px;border-radius:999px;background:#1b7f5a;color:#fff;font-weight:700;text-decoration:none;box-shadow:0 3px 12px rgba(0,0,0,.25);white-space:nowrap">‹ 棋譜 Note にもどる</a>
 <script>if(navigator.standalone){const a=document.getElementById('toApp');a.hidden=false;a.onclick=e=>{if(history.length>1&&document.referrer.startsWith(location.origin)){e.preventDefault();history.back();}};}</script>
+<style>
+#rsm{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));z-index:29;width:max-content;max-width:calc(100vw - 24px);display:flex;align-items:center;gap:10px;padding:8px 8px 8px 16px;border-radius:18px;background:var(--note);color:var(--ink);font-size:16px;line-height:1.45;box-shadow:0 3px 14px rgba(0,0,0,.25)}
+#rsm[hidden]{display:none}
+#toApp:not([hidden])~#rsm{bottom:calc(82px + env(safe-area-inset-bottom))}
+#rsm b{display:block;font-size:15px;color:var(--mu)}
+#rsm button{flex:none;min-height:44px;padding:0 14px;border:1.5px solid var(--ac);border-radius:999px;background:var(--paper);color:var(--ink);font:inherit;white-space:nowrap}
+</style>
+<div id="rsm" role="status" hidden><span>🔖 前回の続きから<b></b></span><button type="button">最初から読む</button></div>
+<script>
+/* 🔖 前回の続きから：画面の上にあった段落をおぼえ、次に開いたときその段落を同じ高さに出す。
+   位置(px)ではなく段落でおぼえるので、文字の大きさ・画面の向き・ガイドの更新で長さが変わってもずれにくい */
+{
+const KEY='kn_guide_pos',BAR=72,$=i=>document.getElementById(i);
+const items=s=>[...s.querySelectorAll('h2,h3,p,li,dt,dd,figure,summary')];
+const txt=e=>(e.textContent.trim()||e.querySelector('img')?.alt||'').slice(0,40);
+const secs=[...document.querySelectorAll('main>.sec')],box=$('rsm');
+let mine='',hold=null,timer=0;
+const read=()=>{try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}};
+const save=()=>{
+  clearTimeout(timer);timer=0;
+  if(hold)return;                       // もどしている途中の位置は、おぼえない
+  try{
+    const s=secs.filter(x=>x.getBoundingClientRect().top<=BAR+40).pop();
+    if(!s){localStorage.removeItem(KEY);return}   // 表紙にいる＝最初から
+    const all=items(s);let i=all.findIndex(e=>{const r=e.getBoundingClientRect();return r.height&&r.bottom>BAR&&(e.tagName==='SUMMARY'||!e.closest('details:not([open])'))});
+    if(i<0)i=all.length-1;
+    const e=all[i];
+    localStorage.setItem(KEY,JSON.stringify({s:s.id,i,t:txt(e),o:Math.round(e.getBoundingClientRect().top),d:!!e.closest('details')?.open,h:mine}));
+  }catch(e){}
+};
+const find=p=>{
+  const s=p&&$(p.s);if(!s||!secs.includes(s))return null;
+  const all=items(s),same=all.filter(e=>txt(e)===p.t).sort((a,b)=>Math.abs(all.indexOf(a)-p.i)-Math.abs(all.indexOf(b)-p.i));
+  return same[0]?{e:same[0],o:+p.o||0,s}:{e:s.querySelector('h2'),o:BAR+20,s};   // 段落が消えていたら章の頭
+};
+const jump=y=>{try{scrollTo({top:y,behavior:'instant'})}catch(e){scrollTo(0,y)}};
+const nohash=()=>{try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}};
+const put=()=>{
+  if(!hold)return;
+  const y=scrollY+hold.e.getBoundingClientRect().top-hold.o;
+  if(Math.abs(y-scrollY)<1)return;
+  jump(y);
+};
+const free=()=>{hold=null};
+const p=read(),nav=performance.getEntriesByType?.('navigation')[0]?.type,at=find(p);
+if(at&&(!location.hash||location.hash===p.h||nav==='reload'||nav==='back_forward')){
+  try{history.scrollRestoration='manual'}catch(e){}
+  if(location.hash)nohash();             // # の場所へ飛ぶ動きと、ぶつからないように
+  if(p.d){const d=at.e.closest('details');if(d)d.open=true}
+  hold=at;put();addEventListener('scroll',put,{passive:true});
+  // 文字の形や画像が届いて長さが変わるあいだは、同じ段落に合わせ直す（さわったらやめる）
+  const ro=new ResizeObserver(put);ro.observe(document.body);
+  addEventListener('load',()=>{put();setTimeout(()=>{put();free();ro.disconnect()},2500)});
+  for(const k of['touchstart','pointerdown','wheel','keydown'])addEventListener(k,free,{passive:true,once:true,capture:true});
+  const name=document.querySelector(`.toc a[href="#${at.s.id}"]`)?.textContent||'';
+  box.querySelector('b').textContent=name;box.hidden=false;
+  setTimeout(()=>{box.hidden=true},10000);
+  box.lastChild.onclick=()=>{free();box.hidden=true;jump(0)};
+}
+// もくじなど、ページの中のリンクで付いた # は、次に開いたとき続きを優先する
+document.addEventListener('click',e=>{const a=e.target.closest?.('a[href^="#"]');if(a)mine=a.getAttribute('href')});
+addEventListener('scroll',()=>{if(!timer)timer=setTimeout(save,250)},{passive:true});
+addEventListener('pagehide',save);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
+}
+</script>
 </body>
 </html>
