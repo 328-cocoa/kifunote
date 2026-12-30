@@ -1354,12 +1354,12 @@ html[data-fzb] .seg.prmg button{font-size:calc(13px / var(--z,1))}
 @media (orientation:landscape) and (max-height:560px){html[data-fzb] .qbar .qb span{font-size:calc(10px / var(--z,1))}html[data-fzb] .vtabs:not(.btm) button,html[data-fzb][data-th^=hw] .vtabs:not(.btm) button{font-size:calc(12.5px / var(--z,1));letter-spacing:-.05em}}
 
 /* ===== 📈 評価値グラフと、まちがいの確認（2026-12-30） ===== */
-:root{--gLn:#17936a;--gInk:#24443a;--gHalo:#fff;--gBd:#d9443e;--gWn:#e39a12;--gz1:#e2f3e8;--gz2:#fdf3c8;--gz3:#fde0cb}
-html[data-th=hw],html:not([data-th^=hw]){--gLn:#3ccb98;--gInk:#dcebe4;--gHalo:#14221d;--gBd:#f0645d;--gWn:#f2b23a;--gz1:#182a24;--gz2:#20392f;--gz3:#2d5243}
+:root{--gLn:#17936a;--gInk:#24443a;--gHalo:#fff;--gBd:#d9443e;--gJo:#87928d;--gWn:#e39a12;--gz1:#e2f3e8;--gz2:#fdf3c8;--gz3:#fde0cb}
+html[data-th=hw],html:not([data-th^=hw]){--gLn:#3ccb98;--gInk:#dcebe4;--gHalo:#14221d;--gBd:#f0645d;--gJo:#9aa6a1;--gWn:#f2b23a;--gz1:#182a24;--gz2:#20392f;--gz3:#2d5243}
 #graph .gz :is(.u1,.d1){fill:var(--gz1)}#graph .gz :is(.u2,.d2){fill:var(--gz2)}#graph .gz :is(.u3,.d3){fill:var(--gz3)}#graph .gz :is(.u4,.d4){fill:transparent}
 #graph .gl{stroke:var(--gInk);stroke-opacity:.16}#graph .g0{stroke:var(--gInk);stroke-width:1.2;stroke-opacity:.75}#graph .gt{font-size:11.5px;fill:var(--mu)}#graph .gt.z{font-weight:700;fill:var(--gInk)}
 #graph :is(.gln,.ghl){fill:none;stroke-linejoin:round;stroke-linecap:round}#graph .ghl{stroke:var(--gHalo);stroke-opacity:.7;stroke-width:4}#graph .gln{stroke:var(--gLn);stroke-width:2}#graph .gln.sf{stroke-opacity:.4}#graph .gdt{fill:#fff;stroke:var(--gLn);stroke-width:1.5}#graph .gdt.sf{stroke-opacity:.45}
-#graph .gmc{stroke:#fff;stroke-width:1.2}#graph .gmc.bad{fill:var(--gBd)}#graph .gmc.warn{fill:var(--gWn)}#graph .gmc.opp{stroke:#0b0f0d;stroke-width:1.7}#graph .gcu{stroke:#f0a020;stroke-width:2.5}#graph .gcc{fill:#fff;stroke:#f0a020;stroke-width:2.2}#graph .gbp{fill:var(--warn);stroke:var(--s1);stroke-width:1}
+#graph .gmc{stroke:#fff;stroke-width:1.2}#graph .gmc.bad{fill:var(--gBd)}#graph .gmc.warn{fill:var(--gWn)}#graph .gmc.opp{stroke:#0b0f0d;stroke-width:1.7}#graph .gmc.jo{fill:var(--gJo)}#graph .gcu{stroke:var(--gLn);stroke-width:2.5}#graph .gcu.bad{stroke:var(--gBd)}#graph .gcu.warn{stroke:var(--gWn)}#graph .gcu.jo{stroke:var(--gJo)}#graph .gcc{fill:#fff;stroke:var(--gLn);stroke-width:2.4}#graph .gbp{fill:var(--warn);stroke:var(--s1);stroke-width:1}
 .kin{display:flex;align-items:center;gap:7px;height:34px;font-size:14.5px;font-weight:700;white-space:nowrap}#kInf{height:36px;margin:5px 0 1px;padding:0 5px 0 7px;background:var(--s1);border-radius:14px;box-shadow:inset 0 0 0 1.5px var(--rim,var(--ln)),0 2px 0 var(--edge,transparent)}#kInf.hide{display:none}html[data-key=A][data-kmv=off] #mvChips{display:none!important}
 .kin .tg{color:#fff;border-radius:7px;padding:0 7px;font-size:12.5px;line-height:21px}.kin .tg.bad{background:#d9443e}.kin .tg.warn{background:#b0760a}.kin em{font-style:normal}.kin em.bad{color:var(--gBd)}.kin em.warn{color:#b0760a}html[data-th=hw] .kin em.warn,html:not([data-th^=hw]) .kin em.warn{color:var(--gWn)}.kin small{font-size:12px;color:var(--mu);font-weight:400}.kin .ok{color:var(--ac)}.kin .r{margin-left:auto}
 .kis{display:inline-block;width:13px;height:13px;border-radius:50%;background:#fff;box-shadow:0 0 0 1.4px #1b1f1d;vertical-align:-1.5px;margin:0 5px 0 1px}.kis.B{background:#1b1f1d;box-shadow:0 0 0 1.2px #fff}
@@ -4056,7 +4056,7 @@ function render(){
   const stb=!editing&&cfg.stab==='on'?stableOf(n.b):null;
   const nxN=!editing?S.hist[S.cur+1]:null,nx=nxN&&nxN.mv>=0?nxN.mv:-1;
   const BRA=!editing?(libBranchPts()||new Map()).get(S.cur):null,BRS=BRA?new Set(BRA.map(x=>x.sq)):null;
-  const MQ=nx>=0&&KY&&kOn('kMq')&&!missOff({me:n.me})?(l=>l===null?'':l>=400?'bad':l>=200?'warn':'')(lossAt(S.cur)):'';
+  const MQ=nx>=0&&KY&&kOn('kMq')?(m=>m?m.l>=400?'bad':'warn':'')(missList().find(x=>x.i===S.cur&&!missOff(x))):'';
   const KG=KY&&!pvPlay&&(KEV||KRV===S.cur)&&kNow()?new Map(kGood(n).map(g=>[g.sq,g.top])):null;let smax=0;if(SM&&LST) for(const k in LST) smax=Math.max(smax,LST[k].n);
   
   const PAR=!editing&&cfg.parity==='on'?parityMap(n.b):null;const XTRA=editing?null:cellExtra(n,legal);if(!editing&&typeof sidePanels==='function') sidePanels(n);if(typeof clockEnsure==='function') clockEnsure();if(typeof beginnerTip==='function') beginnerTip(n,editing);
@@ -4410,19 +4410,23 @@ function evGraph(W,H,N){const low=H<84,L=gsv._L=24,R=6,T=3,F=low?0:15,B=H-F-1,sp
   const gs=[5,10,20,40].find(k=>(B-T)*k/(a+z)>=13)||40;for(let v=-60;v<=60;v+=gs){const y=Y(v);if(!v||y<T||y>B) continue;h+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" class="gl"/><text x="${L-5}" y="${y+4}" text-anchor="end" class="gt">${Math.abs(v)}</text>`;}
   h+=`<line x1="${L}" x2="${W-R}" y1="${y0}" y2="${y0}" class="g0"/><text x="${L-5}" y="${y0+4}" text-anchor="end" class="gt z">0</text>`;
   if(!low){const at={};let p=0;for(let i=1;i<N;i++) if(S.hist[i].mv>=0) at[++p]=i;for(let q=10;q<=60;q+=10){const i=at[q]||N-1+q-p;if(i>span) break;h+=`<text x="${Math.min(X(i),W-8)}" y="${H-3}" text-anchor="middle" class="gt">${q}</text>`;}} // 手数の目盛りは、まだ打っていない所にも出す
-  const cx=X(S.cur);h+=`<line x1="${cx}" x2="${cx}" y1="${T}" y2="${B}" class="gcu"/>`;
+  const opp=KEYJ&&{b:1,w:-1}[cfg.grSide]===-(anaMySide()||1),AM=missAll().filter(m=>!missOff(m)&&vals[m.i]!=null&&vals[m.i+1]!=null),mc=m=>m.op?'jo':(m.l>=400?'bad':'warn')+(opp?' opp':'');
+  let ci=S.cur;while(ci>0&&S.hist[ci].mv<0) ci--;const cm=AM.find(m=>m.i+1===ci),cc=cm?mc(cm):''; // 今の手の丸の色。縦線も同じ色にする（0手目は線なし）
+  const cx=X(S.cur);if(S.cur>0) h+=`<line x1="${cx}" x2="${cx}" y1="${T}" y2="${B}" class="gcu ${cc}"/>`;
   for(const q of segs) if(q.length>1) h+=`<polyline points="${q.map(x=>x[0]+','+x[1]).join(' ')}" class="ghl"/>`;
   for(const q of segs){let r=[q[0]];const put=c=>{if(r.length>1) h+=`<polyline points="${r.map(x=>x[0]+','+x[1]).join(' ')}" class="gln${c?' sf':''}"/>`;};let pc=null;for(let k=1;k<q.length;k++){const c=q[k-1][2]||q[k][2];if(pc!==null&&c!==pc){put(pc);r=[q[k-1]];}r.push(q[k]);pc=c;}put(pc);}
   vals.forEach((v,i)=>{if(v!=null) h+=`<circle cx="${X(i)}" cy="${Y(v)}" r="2.1" class="gdt${soft[i]?' sf':''}"/>`;});
   {const BP=libBranchPts();if(BP) for(const [i] of BP) if(i<N) h+=`<path d="M${X(i)} ${B-9}l-5 8.5h10z" class="gbp"/>`;}
   // まちがいの印: 丸を赤（悪手）・黄色（疑問手）にぬる。ふちは白、相手だけを見ているときは黒
-  const M=missList(),opp=KEYJ&&{b:1,w:-1}[cfg.grSide]===-(anaMySide()||1);for(const m of M.slice().sort((p,q)=>(p.i===S.cur)-(q.i===S.cur)||p.l-q.l)){if(vals[m.i]==null||vals[m.i+1]==null) continue;if(missOff(m)) continue;const now=m.i===S.cur,c=(m.l>=400?'bad':'warn')+(opp?' opp':''),x=X(m.i+1),y=Y(vals[m.i+1]);
-    h+=`<circle cx="${x}" cy="${y}" r="${now?4.4:3.4}" class="gmc ${c}"/>`;}
-  gsv._m=M.filter(m=>!missOff(m)&&vals[m.i+1]!=null).map(m=>[X(m.i+1),Y(vals[m.i+1]),m.i]);
-  if(vals[S.cur]!=null) h+=`<circle cx="${cx}" cy="${Y(vals[S.cur])}" r="3.8" class="gcc"/>`;
+  for(const m of AM.slice().sort((p,q)=>(p.i===S.cur&&!p.op)-(q.i===S.cur&&!q.op)||!!q.op-!!p.op||p.l-q.l)){if(m===cm&&ci===S.cur) continue;
+    h+=`<circle cx="${X(m.i+1)}" cy="${Y(vals[m.i+1])}" r="${KEYJ&&m.i===S.cur&&!m.op?4.4:3.4}" class="gmc ${mc(m)}"/>`;}
+  gsv._m=AM.filter(m=>!m.op).map(m=>[X(m.i+1),Y(vals[m.i+1]),m.i]);
+  if(vals[S.cur]!=null) h+=`<circle cx="${cx}" cy="${Y(vals[S.cur])}" r="${cc?4.4:3.8}" class="${cc?'gmc '+cc:'gcc'}"/>`;
   return h;}
 // ⚠️ まちがい（2石以上の損）の一覧と、すぐ飛ぶ・確かめるための欄
-function missList(){if(hideEv()) return [];const o=[];for(let i=0;i<S.hist.length-1;i++){if(S.hist[i+1].mv<0) continue;const l=lossAt(i);if(l!==null&&l>=200) o.push({i,l,me:S.hist[i].me});}return o;}
+function opLast(){if(!isStdRoot()) return 0;opnPos();let l=0;for(let i=1;i<S.hist.length;i++){const n=S.hist[i];if(n.mv<0) continue;if(n._opk===undefined) n._opk=opKey(n.b,n.me);if(!OPN_PATH.has(n._opk)) break;l=i;}return l;}
+const missList=()=>missAll().filter(x=>!x.op); // 重要局面にするまちがい。定石の手は、損していても入れない（ユーザーの希望）
+function missAll(){if(hideEv()) return [];const o=[],ol=opLast();for(let i=0;i<S.hist.length-1;i++){if(S.hist[i+1].mv<0) continue;const l=lossAt(i);if(l!==null&&l>=200) o.push({i,l,me:S.hist[i].me,op:i+1<=ol});}return o;}
 const missOff=x=>KEYJ&&(cfg.grSide==='b'?x.me!==1:cfg.grSide==='w'?x.me!==-1:false); // 切りかえは「重要局面」を押しているあいだだけ効く
 function missGo(d){const M=missList().filter(x=>!missOff(x));const x=d>0?M.find(x=>x.i>S.cur):M.filter(x=>x.i<S.cur).pop();if(x) stepTo(x.i);}
 // 重要局面を見ているあいだの1行の説明（手順の札の場所）。盤の評価値は、入るたびにオフから始まり（KEV）、盤の右下のボタンで出す。ふだんの表示（cfg.hints）は変えない。cfg.kMq ?と??の札・cfg.kMv 手順の札
@@ -4489,7 +4493,7 @@ function redoStep(){let i=S.cur+1;while(i<S.hist.length-1&&S.hist[i+1].mv===-1) 
 let KEYJ=false;const keyList=()=>missList().filter(x=>!missOff(x)),keyOn=()=>KEYJ&&cfg.mode!=='edit'&&cfg.graph!=='off'&&!hideEv()&&(!!pvPlay||missList().length>0);
 const keySide=v=>{cfg.grSide=v;saveCfg();render();};$id('kSide').onclick=e=>{const b=e.target.closest('button');if(b) keySide(b.dataset.s);}; // 黒番だけ・白番だけ・両方
 function keyStep(d){if(KEYJ&&pvPlay) pvStop();if(!keyOn()) return d<0?undoStep():redoStep();const c=S.cur;missGo(d);if(S.cur===c) toast(d<0?'これより前に重要局面はありません':'これより後に重要局面はありません',1800);}
-$id('gKey').onclick=()=>{if(!KEYJ&&!missList().length){toast(S.hist.length<2?'棋譜を開くと使えます':S.hist.every((n,i)=>i===S.hist.length-1||S.hist[i+1].mv<0||lossAt(i)!==null)?'重要局面（2石以上の損）はありません':'先に「解析」を押すと使えます',2600);return;}KEYJ=!KEYJ;KEV=false;KRV=-1;render();};
+$id('gKey').onclick=()=>{if(!KEYJ&&!missList().length){toast(S.hist.length<2?'棋譜を開くと使えます':S.hist.every((n,i)=>i===S.hist.length-1||S.hist[i+1].mv<0||lossAt(i)!==null)?'重要局面（定石のほかで、2石以上の損）はありません':'先に「解析」を押すと使えます',2600);return;}KEYJ=!KEYJ;KEV=false;KRV=-1;render();};
 $id('bUndo').onclick=()=>keyStep(-1);$id('bRedo').onclick=()=>keyStep(1);
 $id('cb').onclick=()=>{if(cfg.mode!=='edit') undoStep();};$id('cw').onclick=()=>{if(cfg.mode!=='edit') redoStep();};
 $id('bFirst').onclick=()=>stepTo(0);$id('bLast').onclick=()=>stepTo(S.hist.length-1);
@@ -9375,5 +9379,5 @@ if(!restored) newGame(); else settle();
 libInit();
 loadEval();
 </script>
-<style>.knupd{position:fixed;left:12px;right:12px;bottom:calc(var(--tbh,0px) + 16px + env(safe-area-inset-bottom));z-index:60;display:flex;align-items:center;gap:10px;padding:10px 12px 10px 16px;border-radius:16px;background:#24443a;color:#fff;font-size:14px;box-shadow:0 6px 24px rgba(0,0,0,.25)}.knupd span{flex:1}.knupd button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:7px 14px;background:#27a77c;color:#fff}.knupd i{font-style:normal;padding:4px 6px;opacity:.7}</style><script>(function(){const KN_BUILD="e93811d911f0";let shown=false,busy=false;async function chk(){if(shown||busy||!navigator.onLine)return;busy=true;try{const r=await fetch("./?u="+Date.now(),{cache:"no-store"});if(r.ok){const t=await r.text();const m=/KN_BUILD="([0-9a-f]{12})"/.exec(t);if(m&&m[1]!==KN_BUILD)show();else if(m)offSave(t,KN_BUILD);}}catch(e){}busy=false;}function show(){shown=true;const d=document.createElement("div");d.className="knupd";d.innerHTML="<span>✨ 新しいバージョンがあります</span><button>更新する</button><i>✕</i>";d.querySelector("button").onclick=()=>{location.replace("./?v="+Date.now());};d.querySelector("i").onclick=()=>d.remove();document.body.appendChild(d);}swNow().then(offShow);setTimeout(chk,8000);setInterval(chk,30*60*1000);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")setTimeout(chk,1500);});})();</script></body>
+<style>.knupd{position:fixed;left:12px;right:12px;bottom:calc(var(--tbh,0px) + 16px + env(safe-area-inset-bottom));z-index:60;display:flex;align-items:center;gap:10px;padding:10px 12px 10px 16px;border-radius:16px;background:#24443a;color:#fff;font-size:14px;box-shadow:0 6px 24px rgba(0,0,0,.25)}.knupd span{flex:1}.knupd button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:7px 14px;background:#27a77c;color:#fff}.knupd i{font-style:normal;padding:4px 6px;opacity:.7}</style><script>(function(){const KN_BUILD="ff835c2d5b73";let shown=false,busy=false;async function chk(){if(shown||busy||!navigator.onLine)return;busy=true;try{const r=await fetch("./?u="+Date.now(),{cache:"no-store"});if(r.ok){const t=await r.text();const m=/KN_BUILD="([0-9a-f]{12})"/.exec(t);if(m&&m[1]!==KN_BUILD)show();else if(m)offSave(t,KN_BUILD);}}catch(e){}busy=false;}function show(){shown=true;const d=document.createElement("div");d.className="knupd";d.innerHTML="<span>✨ 新しいバージョンがあります</span><button>更新する</button><i>✕</i>";d.querySelector("button").onclick=()=>{location.replace("./?v="+Date.now());};d.querySelector("i").onclick=()=>d.remove();document.body.appendChild(d);}swNow().then(offShow);setTimeout(chk,8000);setInterval(chk,30*60*1000);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")setTimeout(chk,1500);});})();</script></body>
 </html>
