@@ -8844,6 +8844,62 @@ async function libExtract(u8,name,depth=0){ // → [{folder, games}]
   return games.length?[{folder:base,games}]:[];
 }
 const libDKey=g=>libHashKey([g.moves,g.black||'',g.white||'',g.date||'',g.result||'',g.event||''].join('|'));
+// ---- 👯 同じ対局: 取り込み元で大会名・結果の書き方や時刻の細かさ（秒まで・分まで）がちがっても見つける ----
+// 手順と対局者が同じで、時刻のちがいが2分まで（20手未満は1分まで。すぐに打ち直した別の対局を守る）。時刻がないときは、同じ日の20手以上だけ
+function libT(g){const m=/^(\d{4})-(\d{1,2})-(\d{1,2})[T ](\d{1,2}):(\d{2})(?::(\d{2}))?(?:\.\d+)?\s*(Z|[+-]\d{2}:?\d{2})?/.exec(g.time||g.date||'');if(!m) return null;
+  const a=[+m[1],m[2]-1,+m[3],+m[4],+m[5],+(m[6]||0)];if(!m[7]) return +new Date(...a);
+  const z=m[7]==='Z'?0:(m[7][0]==='-'?-1:1)*(+m[7].slice(1,3)*60+ +m[7].slice(-2));return Date.UTC(...a)-z*6e4;}
+const libIdt=g=>[lnz(g.black).trim(),lnz(g.white).trim(),libT(g),libWhen(g).slice(0,10)];
+// いまの情報と、直す前の情報（g.ik の「~」で始まるもの）
+const libIdts=g=>[libIdt(g),...(g.ik||[]).filter(x=>typeof x==='string'&&x[0]==='~').map(x=>{try{return JSON.parse(x.slice(1));}catch(e){return ['','',null,''];}})];
+const libIdEq=(x,y,n)=>!!x[0]&&!!x[1]&&x[0]===y[0]&&x[1]===y[1]&&(x[2]!==null&&y[2]!==null?Math.abs(x[2]-y[2])<=(n>=40?12e4:6e4):n>=40&&!!x[3]&&x[3]===y[3]);
+const libRootK=g=>g.root?g.root.b.join('')+g.root.me:'';
+function libSame(a,b){if(a.moves!==b.moves||libRootK(a)!==libRootK(b)) return false;const Y=libIdts(b);return libIdts(a).some(x=>Y.some(y=>libIdEq(x,y,a.moves.length)));}
+const libByMv=gs=>{const m=new Map();for(const g of gs){const L=m.get(g.moves);if(L) L.push(g);else m.set(g.moves,[g]);}return m;};
+// 同じ対局 g の中身を o に足す。o にあるものは消さない（コメントがちがえば、両方残す）
+function libMerge(o,g){const li=S.libId===o.id&&S.libLine>0&&o.vars&&o.vars[S.libLine-1]?vMv(o.vars[S.libLine-1]):null,add=(a,b)=>{a=String(a||'').trim();b=String(b||'').trim();return !b||a.includes(b)?a:a&&!b.includes(a)?a+'\n'+b:b;};
+  const line=(x,y)=>{if(!x.ev&&y.ev){x.ev=y.ev;if(y.bm) x.bm=y.bm;if(y.vl) x.vl=y.vl;}for(const k in y.mc||{}){const t=add((x.mc||{})[k],y.mc[k]);if(t) (x.mc||(x.mc={}))[k]=t;}};
+  line(o,g);if(!o.ana&&g.ana) o.ana=g.ana;
+  for(const k of ['time','date','result','event']) if(!o[k]&&g[k]) o[k]=g[k];delete o._mg;
+  for(const k of ['blackRank','whiteRank']) if(g[k]&&(!o[k]||(/^R\d/.test(o[k])&&/^\d+[dk]$/.test(g[k])))) o[k]=g[k];
+  {const a=cmShow(o),t=add(a,cmShow(g));if(t!==a.trim()) o.comment=t;if(g.cu) o.cu=1;}
+  if(/^oq:/.test(g.source||'')&&!/^oq:/.test(o.source||'')) o.source=g.source;
+  if(g.fav) o.fav=true;if(g.tags&&g.tags.length) o.tags=[...new Set([...(o.tags||[]),...g.tags])];
+  let nw=false;for(const v of g.vars||[]){const m=vMv(v);if(m===o.moves) continue;const i=(o.vars||[]).findIndex(x=>vMv(x)===m);
+    if(i<0){(o.vars||(o.vars=[])).push(v);nw=true;}else if(typeof v!=='string') line(libVar(o,i+1),v);}
+  if(nw) brSortVars(o);if(li) S.libLine=1+o.vars.findIndex(x=>vMv(x)===li);
+  o.ik=[...new Set([...(o.ik||[]),libDKey(g),...(g.ik||[])])];} // 足したほうの鍵。次に取り込み直したとき、すぐ同じだとわかる
+// 重複している組の一覧 [[g,g],…]
+const LDUP={ver:-1,L:[]};
+function libDups(){if(LDUP.ver===LIB.ver) return LDUP.L;const out=[];
+  for(const L of libByMv(LIB.games).values()){if(L.length<2) continue;
+    const to=new Map(),by=new Map(),n=L[0].moves.length,join=(a,b)=>{if(a===b) return;const x=to.get(a)||[a],y=to.get(b)||[b];if(x===y) return;const z=x.concat(y);for(const g of z) to.set(g,z);};
+    for(const g of L){const r=libRootK(g);for(const d of libIdts(g)){if(!d[0]||!d[1]) continue;const k=JSON.stringify([d[0],d[1],r]);const a=by.get(k);if(a) a.push([d,g]);else by.set(k,[[d,g]]);}}
+    for(const a of by.values()){if(a.length<2) continue;const t=a.filter(x=>x[0][2]!==null).sort((x,y)=>x[0][2]-y[0][2]),u=a.filter(x=>x[0][2]===null);
+      for(let i=1;i<t.length;i++) if(libIdEq(t[i-1][0],t[i][0],n)) join(t[i-1][1],t[i][1]);
+      for(const x of u) for(const y of a) if(x!==y&&libIdEq(x[0],y[0],n)) join(x[1],y[1]);}
+    for(const z of new Set(to.values())) if(z.length>1) out.push(z);}
+  LDUP.ver=LIB.ver;LDUP.L=out;return out;}
+// 条件に合う棋譜が1局でも入っている組を、組ごと出す
+function libDupOnly(gs){const has=new Set(gs.map(x=>x[1])),ix=new Map(LIB.games.map((g,i)=>[g,i])),out=[];for(const z of libDups()){const I=z.map(g=>ix.get(g));if(I.some(i=>has.has(i))) for(const i of I) out.push([LIB.games[i],i]);}return out.sort((a,b)=>a[1]-b[1]);}
+const libDupShown=()=>{const has=new Set(libFiltered().map(x=>x[0]));return libDups().filter(z=>z.some(g=>has.has(g)));};
+// 残す1局: 自分で直した棋譜 → 解析した棋譜 → 先に入れた棋譜
+function libDupKeep(z){const p=g=>(g.cu||(g.ik||[]).some(x=>typeof x==='string')?4:0)+(g.ana?2:0),at=new Map(z.map(g=>[g,LIB.games.indexOf(g)]));return z.slice().sort((a,b)=>p(b)-p(a)||at.get(a)-at.get(b))[0];}
+function libDupMerge(Z){const all=LIB.games,del=new Set(),was=[],o0=S.libId,l0=S.libLine,f0=(LIB.f||{}).dup;if(!Z.length) return;
+  for(const z of Z){const o=libDupKeep(z);was.push([o,{...o,...JSON.parse(JSON.stringify({mc:o.mc,vars:o.vars,tags:o.tags,ik:o.ik}))}]);
+    for(const g of z) if(g!==o){const v=S.libId===g.id&&S.libLine>0&&g.vars&&g.vars[S.libLine-1]?vMv(g.vars[S.libLine-1]):null,op=S.libId===g.id;libMerge(o,g);del.add(g);if(op){S.libId=o.id;S.libLine=v?1+(o.vars||[]).findIndex(x=>vMv(x)===v):0;}}}
+  const put=()=>{LSW.w=null;libSave();libRender();render();};
+  LIB.games=all.filter(g=>!del.has(g));LIB.f.dup='';put();libFApply();
+  libUndoBar(`👯 ${del.size.toLocaleString()}局をまとめました`,()=>{const old=new Set(all),now=new Set(LIB.games);
+    for(const [o,c] of was){for(const k of Object.keys(o)) delete o[k];for(const k in c) if(c[k]!==undefined) o[k]=c[k];}
+    for(const g of del) if(!LIB.folders.some(f=>f.id===g.folder)) g.folder=LIB.folders[0].id;
+    LIB.games=all.filter(g=>now.has(g)||del.has(g)).concat(LIB.games.filter(g=>!old.has(g)));
+    if(was.some(([o])=>o.id===S.libId)&&[...del].some(g=>g.id===o0)){S.libId=o0;S.libLine=l0;}else if(S.libId===o0) S.libLine=l0;LIB.f.dup=f0;put();libFApply();});}
+function libDupAsk(){const Z=libDupShown(),n=Z.reduce((a,z)=>a+z.length-1,0);if(!n) return;
+  openSheet(`<h2>👯 重複を1つに<wbr>まとめますか？</h2><p class="st">いま出ている ${Z.length.toLocaleString()}組を、1組につき1局にします（${n.toLocaleString()}局へります）</p>
+    <ul class="imst"><li>💬 コメント・分岐・評価値・解析の結果・タグ・⭐は、残る1局にまとめます</li><li>📁 残るのは、自分で直した棋譜、解析した棋譜、先に入れた棋譜の順です。フォルダもその棋譜のものです</li><li>↩️ まとめたあと8秒のあいだは「元に戻す」で戻せます</li></ul>
+    <div class="row"><button class="btn" data-x>やめる</button><button class="btn pri" id="ldGo">👯 まとめる</button></div>`);
+  $id('ldGo').onclick=()=>{closeSheet();libSelSet(false);libDupMerge(Z);};}
 // ⚙️ バックアップの設定と「自分の名前」を移す。勝手には変えず、ちがいがあるときだけたずねる。端末しだいの項目（NO）は移さない
 const CFG_NO=new Set(['cfgv','mode','eng','evalSrc','threads','klver','me','vib','speak']);
 const cfgNames=v=>String(v||'').split(/[,、，]/).map(x=>x.trim()).filter(Boolean);
@@ -8870,6 +8926,7 @@ async function libImportFiles(files,noCfg){let cfgApp=null;
   let added=0,dup=0,fold=0;const pcL=[];const prog=document.getElementById('libProg');prog.classList.remove('hide');
   const dkey=libDKey;
   const byKey=new Map();for(const g of LIB.games) for(const k of g.ik||[]) byKey.set(k,g);for(const g of LIB.games) byKey.set(dkey(g),g);
+  let byMv=new Map();const twin=g=>{const L=byMv.get(g.moves);return L&&L.find(o=>libSame(o,g));}; // 前から入っている対局（ファイルごとに作り直す）
   let upd=0,tUpd=0;libImportKBZ.names=new Set();const pool=libIntern(LIB.games);let changed=[];
   const fillEv=(k,g)=>{const o=byKey.get(k);if(!o) return;let c=false;if(!o.ev&&g.ev){o.ev=g.ev;o.bm=g.bm;o.vl=g.vl;upd++;c=true;}if(!o.ik&&!o.time&&g.time){o.time=g.time;tUpd++;c=true;}if(!o.ik&&!o.blackRank&&g.blackRank){o.blackRank=g.blackRank;o.whiteRank=g.whiteRank;c=true;}
     if(g.vars&&o.vars){const om=new Map(o.vars.map((v,i)=>[vMv(v),i]));for(const v of g.vars){if(typeof v==='string') continue;const i=om.get(v.m);if(i!=null&&typeof o.vars[i]==='string'){o.vars[i]=v;c=true;}}}
@@ -8877,10 +8934,11 @@ async function libImportFiles(files,noCfg){let cfgApp=null;
   const addGames=(fname,games)=>{let fo=LIB.folders.find(x=>x.name===fname);if(!fo){fo={id:libUid(),name:fname};LIB.folders.push(fo);fold++;}
     libIntern(games,pool);const now=Date.now();
     for(const g of games){const k=dkey(g);if(byKey.has(k)){dup++;fillEv(k,g);continue;}
+      const tw=twin(g);if(tw){const e=!tw.ev;libMerge(tw,g);if(e&&tw.ev) upd++;byKey.set(k,tw);dup++;changed.push(tw);continue;}
       if(g.mc&&!Object.keys(g.mc).length) delete g.mc;
       const ng={black:'',white:'',event:'',date:'',result:'',comment:'',...g,id:libUid(),folder:fo.id,created:now};byKey.set(k,ng);LIB.games.push(ng);changed.push(ng);added++;}};
   const flush=async()=>{if(!changed.length) return;const c=changed;changed=[];libSave(c);clearTimeout(libSaveT);await libFlush();};
-  for(const f of files){
+  for(const f of files){byMv=libByMv(LIB.games);
     try{
       const head=await libSlice(f,0,4);
       if(head[0]===0x50&&head[1]===0x4b){ // ZIP（棋譜Boxのバックアップなど）は少しずつ読む
@@ -8951,7 +9009,7 @@ function pgParse(t){t=String(t||'').replace(/^\uFEFF/,'').trim();if(!t) return [
 const pgRich=t=>/\(\s*;/.test(t)||/^\s*[\[{]/.test(t); // 対局者などの情報が入っている形式
 const pgKey=g=>[g.moves,g.black||'',g.white||'',g.root?g.root.b.join('')+g.root.me:''].join('|').toLowerCase();
 function pgFind(g){const k=pgKey(g),d=(g.date||'').slice(0,10);const o=LIB.games.find(x=>x.moves===g.moves&&pgKey(x)===k&&(!d||!x.date||x.date.slice(0,10)===d));if(o) return o;
-  const q=libDKey(g);return LIB.games.find(x=>x.ik&&x.ik.includes(q));}
+  const q=libDKey(g);return LIB.games.find(x=>x.ik&&x.ik.includes(q))||LIB.games.find(x=>x.moves===g.moves&&libSame(x,g));}
 function pgRank(o,g){if(o===g) return;let c=false;for(const k of ['blackRank','whiteRank']) if(/^R\d/.test(o[k]||'')&&/^\d+[dk]$/.test(g[k]||'')){o[k]=g[k];c=true;}if(c){libSave(o);libRenderList();}}
 const pgCan=()=>LIB.loadOk&&LIB.ver>0;
 function pgFoOpts(){const id=prLoad('oa_pasteFo',''),cur=LIB.folders.find(f=>f.id===id)||LIB.folders.find(f=>f.name===PG_FO);
@@ -9051,9 +9109,10 @@ function libInit(){
   <div class="lcs" id="libCs"></div>
   <div class="bkstat" id="libHd" style="margin-top:12px"><span><b id="libCnt">0</b>局</span><span id="libSub"></span></div>
   <div class="lhint"><span>左にスライドで 📁移動 ✏️編集 🗑️削除</span><button class="lk" id="libSelB">☑️ えらぶ</button></div>
+  <div id="libDupB" class="ldb hide"></div>
   <div id="libList" class="llist"></div>
   <div id="libBar" class="lundo lbar hide"><span></span><button data-b="all">ぜんぶ</button><button data-b="mv">📁 移動</button><button data-b="del">🗑️ 削除</button><button data-b="end" aria-label="えらぶのをやめる">✕</button></div>
-  <details class="bkgrp"><summary>ℹ️ 棋譜帳の使い方</summary><p class="note">棋譜帳はこの端末に保存されます。棋譜を左にスライドすると、フォルダの移動、名前・段位・日付・結果などの編集、削除ができます。「えらぶ」で、まとめて移動・削除もできます。棋譜をタップすると検討モードで開き、盤の下に「この手のコメント」と「局面コメント」（同じ局面を含むすべての棋譜で共有）を書けます。局面コメントがある局面では、棋譜を開いていなくても表示されます。<br>棋譜Box のバックアップ（.kbz）から、フォルダ名・対局者・段級位・大会・日付・結果・コメント・分岐をそのまま取り込みます（同じ棋譜は重複して取り込みません）。数万局ある場合は1分ほどかかることがあります。</p></details>`;
+  <details class="bkgrp"><summary>ℹ️ 棋譜帳の使い方</summary><p class="note">棋譜帳はこの端末に保存されます。棋譜を左にスライドすると、フォルダの移動、名前・段位・日付・結果などの編集、削除ができます。「えらぶ」で、まとめて移動・削除もできます。棋譜をタップすると検討モードで開き、盤の下に「この手のコメント」と「局面コメント」（同じ局面を含むすべての棋譜で共有）を書けます。局面コメントがある局面では、棋譜を開いていなくても表示されます。<br>棋譜Box のバックアップ（.kbz）から、フォルダ名・対局者・段級位・大会・日付・結果・コメント・分岐をそのまま取り込みます（同じ棋譜は重複して取り込みません。オセロクエストから直接取り込んだ対局も、同じ対局ならまとめます。前から重なっている棋譜は、しぼりこみの「👯 重複」でさがせます）。数万局ある場合は1分ほどかかることがあります。</p></details>`;
   document.getElementById('libHost').appendChild(panel);
   const st=document.createElement('style');st.textContent=`
   .lsel{flex:1;min-width:0;background:var(--s2);color:var(--tx);border:1px solid var(--ln);border-radius:12px;padding:9px 10px;font:inherit;font-size:13px}
@@ -9063,6 +9122,7 @@ function libInit(){
   .llist{max-height:420px;overflow:auto;border-top:1px solid var(--ln)}
   .lrow{display:grid;grid-template-columns:1fr auto;gap:6px;padding:9px 2px;border-bottom:1px solid var(--ln);cursor:pointer}
   .lrow.on{background:var(--acbg)}
+  .ldb{display:flex;align-items:center;gap:10px;margin:0 0 8px;font-size:13px}.ldb.hide{display:none}.ldb span{flex:1;min-width:0}.ldb .btn{flex:none;width:auto;min-height:40px;padding:6px 14px;font-size:13px}.ldg{font-size:11.5px;font-weight:700;color:var(--mu);padding:9px 2px 3px}
   .lrow .t{font-size:13px;line-height:1.4;overflow-wrap:anywhere}.lrow .t .p{display:inline-block;max-width:100%}
   .lsw{position:relative;overflow:hidden}.lsw .lrow{position:relative;touch-action:pan-y;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;transition:transform .2s cubic-bezier(.2,.8,.3,1)}.lsw.drag .lrow{transition:none}
   .lsw.sw .lrow{background:var(--s1)}.lsw.sw .lrow.on{background:linear-gradient(var(--acbg),var(--acbg)),var(--s1)}
@@ -9147,7 +9207,7 @@ function libInit(){
   $('lfOk').onclick=libSubmitForm;
   $('libFile').onchange=e=>{const fs=[...e.target.files];e.target.value='';if(fs.length) libImportFiles(fs);};
   $('libExport').onclick=libExport;$('libPaste').onclick=pgGo;
-  $('libList').onclick=libListClick;libSwInit($('libList'));
+  $('libDupB').onclick=e=>{if(e.target.closest('button')) libDupAsk();};$('libList').onclick=libListClick;libSwInit($('libList'));
   cm.addEventListener('click',e=>{const c=e.target.closest('[data-line]');if(!c) return;const g=LIB.games.find(x=>x.id===S.libId);if(!g) return;
     const li=+c.dataset.line;libToBoard(g,li);settle();});
   let cmT=null;
@@ -9186,6 +9246,7 @@ function libFiltered(){
   for(const w of libWords(LIB.q)) gs=gs.filter(libWordOk(w));
   if(LIB.posOnly){const set=libGamesAt(node());if(set) gs=gs.filter(([,i])=>set.has(i));else gs=[];}
   gs=libApplyF(gs);
+  if((LIB.f||{}).dup==='on') gs=libDupOnly(gs);
   return gs;
 }
 // ---- 検索: 言葉のそろえ方（全角・半角、大文字・小文字、ひらがな・カタカナを同じに見る） ----
@@ -9239,7 +9300,7 @@ function libCText(c){const s=c.s==='b'?'（黒番）':c.s==='w'?'（白番）':'
   return c.k==='l'?`🧮 ${c.s==='b'?'黒番の':c.s==='w'?'白番の':'自分の'}終盤石損が${c.v}${c.c==='ge'?'以上':'以下'}`:c.k==='t'?`🔎 「${c.v}」`:c.k==='g'?`🏷️ #${c.v}`:c.k==='n'?`👤 ${c.v}${s}`:c.k==='e'?`🏆 ${c.v}`:c.k==='d'?`📅 ${c.t}`:c.k==='o'?`📖 ${c.v}${c.x?'で終わる':''}`:c.k==='r'?`🎖️ ${prMeNames().length?'相手が':''}${rkShow(c.v)}${c.c==='le'?'以下':'以上'}`:'';}
 // いまの条件の一覧 [文字, 外すときの動き]
 function libChips(){const f=LIB.f||{},L=[],T={per:{today:'今日','7':'7日','30':'30日',year:'今年'},side:{b:'● 自分が黒',w:'○ 自分が白'},res:{mw:'自分の勝ち',ml:'自分の負け',bw:'黒勝ち',ww:'白勝ち',d:'引き分け'},mg:{close:'接戦（4石以内）',mid:'5〜19石',big:'大差（20石〜）',perf:'パーフェクト'},tod:{'0':'0〜5時','1':'6〜11時','2':'12〜17時','3':'18〜23時'},wd:{wk:'平日',we:'土日'},len:{short:'50手未満',full:'50手以上'}},
-    IC={per:'📅',side:'',res:'🏁',mg:'⚖️',tod:'🕐',wd:'🗓️',len:'📏'},G={mine:'👤 自分の対局',fav:'⭐ お気に入り',hasEv:'📈 評価値あり',ana:'🔍 解析済み',cm:'💬 コメントあり'},me=prMeNames().length;
+    IC={per:'📅',side:'',res:'🏁',mg:'⚖️',tod:'🕐',wd:'🗓️',len:'📏'},G={mine:'👤 自分の対局',fav:'⭐ お気に入り',hasEv:'📈 評価値あり',ana:'🔍 解析済み',cm:'💬 コメントあり',dup:'👯 重複'},me=prMeNames().length;
   if(LIB.q) L.push([`🔎 「${LIB.q}」`,()=>{LIB.q='';$id('libQ').value='';}]);
   (f.c||[]).forEach(c=>L.push([libCText(c),()=>{f.c=f.c.filter(x=>x!==c);}]));
   if(LIB.posOnly) L.push(['📍 いまの盤の局面',()=>libSetPos(false)]);
@@ -9296,6 +9357,7 @@ function libCands(base,q){const L=[],cnt=c=>{const ok=libCOk(c);let n=0;for(cons
 function libSugRender(){const el=$id('libSug');if(!el||el.classList.contains('hide')) return;const raw=$id('libQ').value.trim(),keep=LIB.q;let L=[];
   if(!raw){if(prMeNames().length) L.push({c:{me:'x'},t:'👤 自分の対局',alt:[['● 黒',{me:'b'}],['○ 白',{me:'w'}]]});
     if(S.cur>0||!isStdRoot()) L.push({c:{pos:1},t:'📍 いまの盤の局面を含む棋譜'});
+    {const n=libDups().length;if(n) L.push({c:{dup:1},t:`👯 重複している棋譜（${n.toLocaleString()}組）`});}
     libPreGet().forEach((x,i)=>L.push({c:{pre:i},t:'💾 '+x.name,alt:[[LSUG.del===i?'本当に消す':'🗑️',{del:i}]]}));}
   else{LIB.q='';let base;try{base=libFiltered();}finally{LIB.q=keep;}
     let n=0;{const W=libWords(raw).map(libWordOk);for(const x of base) if(W.every(f=>f(x))) n++;}
@@ -9303,9 +9365,10 @@ function libSugRender(){const el=$id('libSug');if(!el||el.classList.contains('hi
     let C=libCands(base,lnz(raw)),pre='';const m=/^(.*?\s)((?:終盤)?石損\s*[\d０-９]*|\S+)$/.exec(raw);
     if(!C.length&&m){pre=m[1].trim();const W=libWords(pre).map(libWordOk);C=libCands(base.filter(x=>W.every(f=>f(x))),lnz(m[2]));} // 「名前 2026」のように続けて打ったときは、最後の言葉で候補を出す
     for(const x of C) L.push(x.wait?x:{...x,t:libCText(x.c),pre});
+    if(/^(重複|ちょうふく|じゅうふく|かぶり|だぶり)/.test(lnz(raw))){const d=libDups();L.push({c:{dup:1},t:'👯 重複している棋譜',n:d.reduce((a,z)=>a+z.length,0)});}
     if(!n&&L.length>1&&!L[1].wait) L.push(L.shift());} // 言葉では見つからないとき（日付など）は、候補を先に
   if(LIB.cur!=='all') L.push({c:{all:1},t:'📂 すべてのフォルダからさがす'});
-  LSUG.L=L;el.innerHTML=L.map((x,i)=>x.wait?`<p class="st">${x.wait}</p>`:`<div class="lsr"><button class="m" data-s="${i}">${libEsc(x.t)}${x.n===undefined?'':` <small>${x.n.toLocaleString()}局</small>`}</button>${(x.alt||[]).map((a,j)=>`<button class="o" data-s="${i}" data-j="${j}"${a[0]==='🗑️'?' aria-label="この条件を消す"':''}>${a[0]}</button>`).join('')}</div>`).join('')||'<p class="st">名前・大会・日付（2026/12 など）・定石・段位（6d、六段）・終盤石損（石損6）・コメントでさがせます</p>';}
+  LSUG.L=L;el.innerHTML=L.map((x,i)=>x.wait?`<p class="st">${x.wait}</p>`:`<div class="lsr"><button class="m" data-s="${i}">${libEsc(x.t)}${x.n===undefined?'':` <small>${x.n.toLocaleString()}局</small>`}</button>${(x.alt||[]).map((a,j)=>`<button class="o" data-s="${i}" data-j="${j}"${a[0]==='🗑️'?' aria-label="この条件を消す"':''}>${a[0]}</button>`).join('')}</div>`).join('')||'<p class="st">名前・大会・日付（2026/12 など）・定石・段位（6d、六段）・終盤石損（石損6）・コメント・「重複」でさがせます</p>';}
 function libSugShow(on){const el=$id('libSug');if(!el) return;LSUG.del=-1;if(on===!el.classList.contains('hide')) return;el.classList.toggle('hide',!on);if(on) libSugRender();}
 function libToList(){const c=$id('libCs');(c&&c.innerHTML?c:$id('libHd')).scrollIntoView({block:'start'});}
 function libSugPick(x,c){const inp=$id('libQ'),f=LIB.f||(LIB.f={});
@@ -9315,6 +9378,7 @@ function libSugPick(x,c){const inp=$id('libQ'),f=LIB.f||(LIB.f={});
   if(c.pre!==undefined){const y=libPreGet()[c.pre];if(y) libPreUse(y);libToList();return;}
   if(c.txt) LIB.q=inp.value.trim();
   else if(c.me){if(c.me==='x'){f.mine='on';f.side='all';}else f.side=c.me;}
+  else if(c.dup){f.dup='on';LIB.q='';inp.value='';}
   else if(c.pos) libSetPos(true);
   else{LIB.q=x.pre||'';inp.value=LIB.q;const same=y=>y.k===c.k&&(c.k==='l'?y.s===c.s&&y.c===c.c:c.k==='d'?y.t===c.t:y.v===c.v);f.c=[...(f.c||[]).filter(y=>!same(y)),c];}
   libFApply();libToList();}
@@ -9377,7 +9441,7 @@ function libSorted(gs){const o=LIB.ord;const a=gs.slice();
   else if(o==='ev') a.sort((x,y)=>String(x[0].event||'').localeCompare(String(y[0].event||''),'ja')||(libWhen(y[0])<libWhen(x[0])?-1:1));
   return a;}
 const LIB_ORD=[['new','🕒 新しい順（対局日時）'],['old','🕒 古い順（対局日時）'],['addnew','📥 取り込んだ順（新しい順）'],['add','📥 取り込んだ順（古い順）'],['mgbig','💥 石差が大きい順'],['mgsmall','🤏 接戦の順（石差が小さい）'],['len','📏 手数が多い順'],['lenS','📏 手数が少ない順'],['opp','👤 相手の名前順'],['ev','🏆 大会名の順']];
-function libFCount(){const f=LIB.f||{};let n=0;for(const k of ['per','side','res','mg','tod','wd','len']) if(f[k]&&f[k]!=='all') n++;for(const k of ['mine','hasEv','ana','cm','fav']) if(f[k]==='on') n++;if(f.ev2) n++;if(f.opp) n++;if(f.op) n++;return n;}
+function libFCount(){const f=LIB.f||{};let n=0;for(const k of ['per','side','res','mg','tod','wd','len']) if(f[k]&&f[k]!=='all') n++;for(const k of ['mine','hasEv','ana','cm','fav','dup']) if(f[k]==='on') n++;if(f.ev2) n++;if(f.opp) n++;if(f.op) n++;return n;}
 function libFilterInit(){const $=id=>document.getElementById(id);const sel=$('libOrd');
   sel.innerHTML=LIB_ORD.map(([v,t])=>`<option value="${v}"${v===LIB.ord?' selected':''}>${t}</option>`).join('');
   sel.onchange=()=>{LIB.ord=sel.value;try{localStorage.setItem(LO_KEY,LIB.ord);}catch(e){}LIB.shown=200;libRenderList();};
@@ -9399,7 +9463,7 @@ function libFPanel(){const f=LIB.f||(LIB.f={});const names=typeof prMeNames==='f
     <div class="lfl">🏆 大会</div><select id="lfEv2" class="lsel" style="width:100%"><option value="">すべて</option>${EV.map(([e,n])=>`<option value="${libEsc(e)}"${f.ev2===e?' selected':''}>${libEsc(e)}（${n}）</option>`).join('')}</select>
     <div class="lfl">👤 相手（別アカウントもまとめて）</div><input id="lfOpp" class="linp" list="lfOppL" placeholder="名前" value="${libEsc(f.opp||'')}"><datalist id="lfOppL">${(()=>{const m=new Map();for(const g of LIB.games) for(const x of [g.black,g.white]){const k=String(x||'').trim();if(k) m.set(k,(m.get(k)||0)+1);}return [...m.entries()].sort((a,b)=>b[1]-a[1]).slice(0,600).map(([k])=>`<option value="${libEsc(k)}">`).join('');})()}</datalist>
     <div class="lfl">📖 定石</div><select id="lfOp" class="lsel" style="width:100%"><option value="">すべて</option>${(()=>{const m=new Map();for(const g of LIB.games){const o=typeof gameOpening==='function'?gameOpening(g):'';if(o) m.set(o,(m.get(o)||0)+1);}return [...m.entries()].sort((a,b)=>b[1]-a[1]).slice(0,60).map(([o,n])=>`<option value="${libEsc(o)}"${f.op===o?' selected':''}>${libEsc(o)}（${n}）</option>`).join('');})()}</select>
-    <div class="lfl">✨ そのほか</div><div class="seg wrap">${tog('fav','⭐ お気に入り')}${names.length?tog('mine','👤 自分の対局だけ'):''}${tog('hasEv','📈 評価値あり')}${tog('ana','🔍 解析済み')}${tog('cm','💬 コメントあり')}</div>
+    <div class="lfl">✨ そのほか</div><div class="seg wrap">${tog('fav','⭐ お気に入り')}${names.length?tog('mine','👤 自分の対局だけ'):''}${tog('hasEv','📈 評価値あり')}${tog('ana','🔍 解析済み')}${tog('cm','💬 コメントあり')}${tog('dup','👯 重複')}</div>
     ${names.length?'':'<p class="st" style="font-size:11.5px;margin:4px 0 0">「自分の勝ち・負け」「自分の色」は、棋譜タブの「👤 自分の名前」で自分の名前を入れると使えます</p>'}
     <div class="lfl">💾 よく使う条件</div><div class="seg wrap" id="lfPre">${(()=>{try{return JSON.parse(localStorage.getItem('oa_libpre'))||[];}catch(e){return [];}})().map((x,i)=>`<button class="jp" data-pre="${i}">${libEsc(x.name)}</button>`).join('')}<button class="jp" data-presave="1">＋ 今の条件を保存</button>${(()=>{try{return (JSON.parse(localStorage.getItem('oa_libpre'))||[]).length?'<button class="jp" data-predel="1">🗑️ 保存した条件を消す</button>':'';}catch(e){return '';}})()}</div>
     <div class="row"><button class="btn" id="lfReset">条件をリセット</button><button class="btn pri" id="lfClose">閉じる</button></div>`;
@@ -9428,15 +9492,20 @@ function libRenderList(){
   if(names.length&&gs.length&&gs.length<=50000){let w=0,l=0,d=0;for(const [g] of gs){const s=prSideOf(g,names);if(s!==1&&s!==2) continue;const v=libMargin(g);if(v===null) continue;const my=s===1?v:-v;if(my>0) w++;else if(my<0) l++;else d++;}
     if(w+l+d) sub=(sub?sub+' · ':'')+`自分 ${w}勝${l}敗${d?d+'分':''}（勝率 ${Math.round((w+d/2)/(w+l+d)*100)}%）`;}
   document.getElementById('libSub').textContent=sub;libFBadge();
-  const sorted=libSorted(gs);const byDay=LIB.ord==='new'||LIB.ord==='old';const dayN=new Map();if(byDay) for(const [g] of sorted){const d=libWhen(g).slice(0,10);const o=dayN.get(d)||{n:0,w:0,l:0};o.n++;if(names.length){const s=prSideOf(g,names),v=libMargin(g);if((s===1||s===2)&&v!==null){const my=s===1?v:-v;if(my>0) o.w++;else if(my<0) o.l++;}}dayN.set(d,o);}
+  const dupOn=(LIB.f||{}).dup==='on',dg=new Map(),dZ=dupOn?libDupShown():[];for(const z of dZ) for(const g of z) dg.set(g,z);
+  {const b=$id('libDupB'),n=dZ.reduce((a,z)=>a+z.length-1,0);b.classList.toggle('hide',!n);b.innerHTML=n?`<span>👯 ${dZ.length.toLocaleString()}組が重なっています</span><button class="btn pri">1つにまとめる</button>`:'';}
+  let sorted=libSorted(gs);if(dupOn){const at=new Map(sorted.map(x=>[x[0],x])),seen=new Set(),out=[];for(const [g] of sorted){const z=dg.get(g);if(!z||seen.has(z)) continue;seen.add(z);for(const y of z) out.push(at.get(y));}sorted=out;} // 同じ対局は、となりにならべる
+  const fN=dupOn?new Map(LIB.folders.map(f=>[f.id,f.name])):null;let lastG=null;
+  const byDay=LIB.ord==='new'||LIB.ord==='old';const dayN=new Map();if(byDay) for(const [g] of sorted){const d=libWhen(g).slice(0,10);const o=dayN.get(d)||{n:0,w:0,l:0};o.n++;if(names.length){const s=prSideOf(g,names),v=libMargin(g);if((s===1||s===2)&&v!==null){const my=s===1?v:-v;if(my>0) o.w++;else if(my<0) o.l++;}}dayN.set(d,o);}
   let lastDay=null;const LS=[...new Set(((LIB.f||{}).c||[]).filter(c=>c.k==='l').map(c=>c.s))];
   const rows=sorted.slice(0,LIB.shown).map(([g])=>{let hd='';
     if(byDay){const d=libWhen(g).slice(0,10);if(d!==lastDay){lastDay=d;const dt=d?new Date(+d.slice(0,4),+d.slice(5,7)-1,+d.slice(8,10)):null;hd=`<div class="lday">${d?`${d}（${WD[dt.getDay()]}）`:'日付なし'}<small>${(o=>`${o.n}局${o.w+o.l?` · ${o.w}勝${o.l}敗`:''}`)(dayN.get(d))}</small></div>`;}}
+    if(dupOn&&dg.get(g)!==lastG){lastG=dg.get(g);hd+=`<div class="ldg">👯 同じ対局 ${lastG.length}局</div>`;}
     const my=names.length?prSideOf(g,names):0;const mv=libMargin(g);const mres=(my===1||my===2)&&mv!==null?(my===1?mv:-mv):null;
     const rk=x=>x?`<span style="color:var(--dim);font-size:11px">(${libEsc(rkShow(x))})</span>`:'';const title=(g.black||g.white)?`<span class="p">${libEsc(g.black||'?')}${rk(g.blackRank)}</span> <span class="p">vs ${libEsc(g.white||'?')}${rk(g.whiteRank)}</span>`:libEsc(g.event||g.moves.slice(0,24)+'…');
-    const when=libWhenText(g);const sub=[...LS.map(s=>{const v=libLossOf(g,s);return v===null?'':`${s==='b'?'黒の':s==='w'?'白の':''}終盤石損 ${v}`;}),byDay&&when.length>14?when.slice(14).trim():when,g.black||g.white?g.event:'',`${g.moves.length/2}手`,...(g.tags||[]).map(t=>'#'+t),g.vars&&g.vars.length?`分岐${g.vars.length}`:'',g.comment||(g.mc&&Object.keys(g.mc).length)?'💬':''].filter(Boolean).map(x=>`<span>${libEsc(x)}</span>`).join(' · ');
+    const when=libWhenText(g);const sub=[...LS.map(s=>{const v=libLossOf(g,s);return v===null?'':`${s==='b'?'黒の':s==='w'?'白の':''}終盤石損 ${v}`;}),byDay&&when.length>14?when.slice(14).trim():when,g.black||g.white?g.event:'',`${g.moves.length/2}手`,...(g.tags||[]).map(t=>'#'+t),g.vars&&g.vars.length?`分岐${g.vars.length}`:'',g.comment||(g.mc&&Object.keys(g.mc).length)?'💬':'',...(dupOn?[g.ana?'🔍解析済み':'',g.ev?'📈評価値':'','📁'+(fN.get(g.folder)||'')]:[])].filter(Boolean).map(x=>`<span>${libEsc(x)}</span>`).join(' · ');
     return hd+`<div class="lsw"><div class="lrow${g.id===S.libId?' on':''}${mres===null?'':mres>0?' resW':mres<0?' resL':' resD'}${LSEL.on&&LSEL.set.has(g.id)?' lpk':''}" data-id="${g.id}">${LSEL.on?'<i class="lck">✓</i>':''}<div style="min-width:0"><div class="t">${title}</div><div class="s">${sub}</div></div><div style="display:flex;align-items:center;gap:6px"><span class="r">${mres!==null?`<b class="mr">${mres>0?'勝':mres<0?'負':'分'}</b>`:''}${libEsc(libResultText(g,mres!==null))}</span><button class="x fav${g.fav?' on':''}" data-fav="${g.id}" aria-label="お気に入り">${g.fav?'★':'☆'}</button></div></div></div>`;}).join('');
-  LSW.w=null;el.innerHTML=rows+(gs.length>LIB.shown?`<div class="empty"><button class="btn" data-more="1">さらに表示（残り${gs.length-LIB.shown}局）</button></div>`:'')+(gs.length?'':wait?'<div class="empty">しらべています…</div>':(typeof emptyBox==='function'?emptyBox(LIB.games.length?'条件に合う棋譜がありません':'まだ棋譜がありません',LIB.games.length?'絞りこみを変えてみてね':'棋譜Boxの .kbz や WTHOR、テキストの棋譜を取り込めます',LIB.games.length?'':'<button class="btn" data-mv="1">📦 Safari などから引っこす</button>'):'<div class="empty">棋譜がありません</div>'));
+  LSW.w=null;el.innerHTML=rows+(gs.length>LIB.shown?`<div class="empty"><button class="btn" data-more="1">さらに表示（残り${gs.length-LIB.shown}局）</button></div>`:'')+(gs.length?'':wait?'<div class="empty">しらべています…</div>':(typeof emptyBox==='function'?emptyBox(LIB.games.length?(dupOn&&!libDups().length?'重複している棋譜はありません':'条件に合う棋譜がありません'):'まだ棋譜がありません',LIB.games.length?'絞りこみを変えてみてね':'棋譜Boxの .kbz や WTHOR、テキストの棋譜を取り込めます',LIB.games.length?'':'<button class="btn" data-mv="1">📦 Safari などから引っこす</button>'):'<div class="empty">棋譜がありません</div>'));
 }
 // 棋譜の行を左にスライドすると「移動」「編集」「削除」が出る（パソコンでは右クリック）。ボタンは出すときに作る
 const LSW={w:null,pos:0,W:186};
@@ -9548,14 +9617,15 @@ function libSubmitForm(){
   if(!ed){data.moves=kifuStr();if(!isStdRoot()) data.root={b:S.root.b.slice(),me:S.root.me};
     if(!data.moves&&isStdRoot()){toast('棋譜がありません');return;}
     if(/^AI対局/.test(S.title||'')){const t=data.tags||(g&&g.tags)||[];if(!t.includes('AI対局')) data.tags=[...t,'AI対局'];}}
-  const mv=g&&!ed&&data.moves!==g.moves;
+  const mv=g&&!ed&&data.moves!==g.moves,idt=g&&JSON.stringify(libIdt(g));
   if(mv){const old={m:g.moves};if(g.ev){old.ev=g.ev;if(g.bm) old.bm=g.bm;}if(g.mc&&Object.keys(g.mc).length) old.mc={...g.mc};
     g.vars=[...(g.vars||[]).filter(v=>vMv(v)!==data.moves&&vMv(v)!==g.moves),old];brReplace(g,0,data.moves);S.libLine=0;S.main=null;S.imp=null;}
   const isNew=!g;if(g) Object.assign(g,data);else{g={id:libUid(),mc:{},created:Date.now(),result:'',...data};LIB.games.push(g);S.libId=g.id;}
   for(const k of ['time','blackRank','whiteRank']) if(!g[k]) delete g[k];
   if(rs) g.result=libResText(g,val('lfR'),$('lfK').value,val('lfM'));else if(isNew){const r=libResult(g);if(r) g.result=`${r.x}-${r.o}`;}
   delete g._mg;
-  if(key&&!mv&&libDKey(g)!==key&&!(g.ik||[]).includes(key)) g.ik=[...(g.ik||[]).slice(0,7),key]; // 直す前の内容の鍵。同じ棋譜を取り込み直しても増えないように
+  if(key&&!mv&&libDKey(g)!==key&&!(g.ik||[]).includes(key)) g.ik=[...(g.ik||[]).slice(-7),key]; // 直す前の内容の鍵。同じ棋譜を取り込み直しても増えないように
+  if(idt&&!mv&&JSON.stringify(libIdt(g))!==idt&&!(g.ik||[]).includes('~'+idt)) g.ik=[...(g.ik||[]).slice(-8),'~'+idt];
   LIB.ed=null;$('libForm').classList.add('hide');closeSheet();libSave(g);libRender();render();toast(isNew||mv?'棋譜帳に保存しました':'棋譜の情報を保存しました');
 }
 async function libExport(){
@@ -9684,5 +9754,5 @@ if(!restored) newGame(); else settle();
 libInit();
 loadEval();
 </script>
-<style>.knupd{position:fixed;left:12px;right:12px;bottom:calc(var(--tbh,0px) + 16px + env(safe-area-inset-bottom));z-index:60;display:flex;align-items:center;gap:10px;padding:10px 12px 10px 16px;border-radius:16px;background:#24443a;color:#fff;font-size:14px;box-shadow:0 6px 24px rgba(0,0,0,.25)}.knupd span{flex:1}.knupd button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:7px 14px;background:#27a77c;color:#fff}.knupd i{font-style:normal;padding:4px 6px;opacity:.7}</style><script>(function(){const KN_BUILD="05f406b9fe3d";let shown=false,busy=false;async function chk(){if(shown||busy||!navigator.onLine)return;busy=true;try{const r=await fetch("./?u="+Date.now(),{cache:"no-store"});if(r.ok){const t=await r.text();const m=/KN_BUILD="([0-9a-f]{12})"/.exec(t);if(m&&m[1]!==KN_BUILD)show();else if(m)offSave(t,KN_BUILD);}}catch(e){}busy=false;}function show(){shown=true;const d=document.createElement("div");d.className="knupd";d.innerHTML="<span>✨ 新しいバージョンがあります</span><button>更新する</button><i>✕</i>";d.querySelector("button").onclick=()=>{location.replace("./?v="+Date.now());};d.querySelector("i").onclick=()=>d.remove();document.body.appendChild(d);}swNow().then(offShow);setTimeout(chk,8000);setInterval(chk,30*60*1000);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")setTimeout(chk,1500);});})();</script></body>
+<style>.knupd{position:fixed;left:12px;right:12px;bottom:calc(var(--tbh,0px) + 16px + env(safe-area-inset-bottom));z-index:60;display:flex;align-items:center;gap:10px;padding:10px 12px 10px 16px;border-radius:16px;background:#24443a;color:#fff;font-size:14px;box-shadow:0 6px 24px rgba(0,0,0,.25)}.knupd span{flex:1}.knupd button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:7px 14px;background:#27a77c;color:#fff}.knupd i{font-style:normal;padding:4px 6px;opacity:.7}</style><script>(function(){const KN_BUILD="e762f5607965";let shown=false,busy=false;async function chk(){if(shown||busy||!navigator.onLine)return;busy=true;try{const r=await fetch("./?u="+Date.now(),{cache:"no-store"});if(r.ok){const t=await r.text();const m=/KN_BUILD="([0-9a-f]{12})"/.exec(t);if(m&&m[1]!==KN_BUILD)show();else if(m)offSave(t,KN_BUILD);}}catch(e){}busy=false;}function show(){shown=true;const d=document.createElement("div");d.className="knupd";d.innerHTML="<span>✨ 新しいバージョンがあります</span><button>更新する</button><i>✕</i>";d.querySelector("button").onclick=()=>{location.replace("./?v="+Date.now());};d.querySelector("i").onclick=()=>d.remove();document.body.appendChild(d);}swNow().then(offShow);setTimeout(chk,8000);setInterval(chk,30*60*1000);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")setTimeout(chk,1500);});})();</script></body>
 </html>
