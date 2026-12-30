@@ -4035,10 +4035,10 @@ function numTween(el){try{if(!el) return;const txt=el.textContent;if(el._tw&&txt
 // ---- 🧾 手順チップ・🌿 変化ツリー ----
 function renderMoveChips(){const el=$id('mvChips'),vt=$id('vTree');if(!el) return;const ed=cfg.mode==='edit';
   if(ed||S.hist.length<2){if(el._k!==''){el.innerHTML='';el._k='';}vt.classList.add('hide');vt._k='';return;}
-  const hid=typeof hideEv==='function'&&hideEv();let k=S.hist.length+':'+hid+':';const L=[];
-  for(let i=1;i<S.hist.length;i++){const mv=S.hist[i].mv;const l=hid||mv<0?null:lossAt(i-1);k+=mv+(l==null?'.':l>=400?'b':l>=200?'w':'o');L.push([i,mv,l]);}
+  const hid=typeof hideEv==='function'&&hideEv();let k=S.hist.length+':'+hid+':';const L=[],pcs=!hid&&pcAny();
+  for(let i=1;i<S.hist.length;i++){const mv=S.hist[i].mv;const l=hid||mv<0?null:lossAt(i-1);const pc=pcs&&pcHas(S.hist[i]);k+=mv+(l==null?'.':l>=400?'b':l>=200?'w':'o')+(pc?'p':'');L.push([i,mv,l,pc]);}
   if(el._k===k&&el._c!==S.cur){const a=el.querySelector('.cur'),b=el.children[S.cur-1];if(a) a.classList.remove('cur');if(b) b.classList.add('cur');}
-  if(el._k!==k||el._c!==S.cur){if(el._k!==k) el.innerHTML=L.map(([i,mv,l])=>`<button data-i="${i}" class="${i===S.cur?'cur':''}${l!=null&&l>=400?' bad':l!=null&&l>=200?' warn':''}"><i class="${S.hist[i-1].me===1?'B':'W'}"></i>${mv<0?'パス':sqName(mv)}<small>${plyNo(i)}</small></button>`).join('');el._k=k;el._c=S.cur;
+  if(el._k!==k||el._c!==S.cur){if(el._k!==k) el.innerHTML=L.map(([i,mv,l,pc])=>`<button data-i="${i}" class="${i===S.cur?'cur':''}${l!=null&&l>=400?' bad':l!=null&&l>=200?' warn':''}"><i class="${S.hist[i-1].me===1?'B':'W'}"></i>${mv<0?'パス':sqName(mv)}<small>${plyNo(i)}${pc?' 📌':''}</small></button>`).join('');el._k=k;el._c=S.cur;
     if(!el._r) el._r=requestAnimationFrame(()=>{el._r=0;const c=el.querySelector('.cur');if(c){el.style.scrollBehavior='auto';el.scrollLeft=Math.max(0,c.offsetLeft-el.clientWidth/2+c.offsetWidth/2);el.style.scrollBehavior='';}});}
   // 🌿 分かれた手順の一覧はやめて、変化中だけ小さな「本譜に戻す」を出す
   {const M=S.main;const on=!!(M&&M.hist&&cfg.mode!=='play'&&!S.hist._main);let bp=1;if(on) while(bp<M.hist.length&&bp<S.hist.length&&M.hist[bp].mv===S.hist[bp].mv) bp++;
@@ -4903,7 +4903,7 @@ function qkSheet(q){const had=LIB.games.find(g=>g.source==='oq:'+q.id);if(had){t
   if(again) toast('まだシェアの文のままです。「棋譜を開く」から、出てきた文字をコピーしてね',4500);
   $id('qkGo').onclick=()=>{const b=$id('qkP');b.classList.add('pri');$id('qkGo').classList.remove('pri');};$id('qkP').onclick=pgGo;$id('qkS').onclick=()=>qkCut(()=>qkSheet(q));}
 // ⚡ シェアするだけで棋譜をコピーして、ホーム画面の棋譜 Note を開く、iPhone のショートカット。リンクは配布用（中身は下の手順と同じ）
-const QK_CUT='https://www.icloud.com/shortcuts/d41c1ef4b9ab44f289914dd72af06387',QK_APP='328-cocoa.github.io/kifunote/';
+const QK_CUT='https://www.icloud.com/shortcuts/6515affb06cc4182a32f78bd609a8382',QK_APP='328-cocoa.github.io/kifunote/';
 function qkCut(back){const c=t=>`<code>${t}</code><button class="chip" data-c="${t}">📋 コピー</button>`;
   openSheet(`<h2>⚡ シェアだけで<wbr>コピー</h2><p class="st" style="margin-top:-4px">シェアすると、棋譜をコピーして棋譜 Note まで開く、iPhone のショートカットです。</p>
     <div class="sect">はじめに1回</div><ol class="imst"><li><a href="https://${QK_APP}" target="_blank" rel="noopener noreferrer" style="color:var(--ac)">棋譜 Note のページ</a>を Safari で開いて、<b>共有 →「ホーム画面に追加」</b>（もう追加してあれば、とばして OK）</li><li>下のボタンから、ショートカットを追加</li></ol>
@@ -5324,7 +5324,7 @@ $id('bmBtn').onclick=openBookmarks;
 var CMT=(()=>{try{return JSON.parse(localStorage.getItem('oa_cmt'))||{};}catch(e){return {};}})(),CMT_N=Object.keys(CMT).length;
 function cmtKey(i){let k='';for(let j=1;j<=i&&j<S.hist.length;j++){const m=S.hist[j].mv;k+=m>=0?sqName(m):'--';}return (S.libId?'L'+S.libId+':':'P:')+(isStdRoot()?'':'r'+S.root.b.join('')+S.root.me+':')+k;}
 function cmtGet(i){return CMT_N?CMT[cmtKey(i)]||'':'';}
-function cmtRender(){const el=$id('cmtBox');if(!el) return;const t=S.cur>0?cmtGet(S.cur):'';const h=t?`<b>📝 ${plyNo(S.cur)}手目</b> ${t.replace(/[<&>"]/g,c=>'&#'+c.charCodeAt(0)+';').replace(/\n/g,'<br>')}`:'';
+function cmtRender(){const el=$id('cmtBox');if(!el) return;const t=S.cur>0?cmtGet(S.cur):'';const h=t?`<b>📝 ${plyNo(S.cur)}手目</b> ${linkEsc(t).replace(/\n/g,'<br>')}`:'';
   if(el._h!==h){el._h=h;el.innerHTML=h;el.classList.toggle('hide',!t);}}
 $id('cmtBtn').onclick=()=>{if(S.cur<1){toast('1手以上進めてからコメントしてね',2500);return;}const k=cmtKey(S.cur),t=CMT[k]||'';
   openSheet(`<h2>📝 ${plyNo(S.cur)}手目 ${sqName(node().mv)} にコメント</h2><textarea id="cmtIn" rows="4" placeholder="例: ここは辺を取るより中割りがよかった">${t.replace(/[<&>]/g,c=>'&#'+c.charCodeAt(0)+';')}</textarea><div class="row">${t?'<button class="btn" id="cmtDel">消す</button>':''}<button class="btn" data-x>やめる</button><button class="btn pri" id="cmtOk">保存</button></div>`);
@@ -5495,7 +5495,7 @@ async function reportBlob(o){const N=S.hist.length,he=hideEv();const ev=i=>he?nu
   return knBlob(K.c);}
 
 // ---- 🖼️ 注釈つき盤面画像 ----
-function annotatedImage(){const lg=knLibGame(),n=node();const lmc=libCurMC(lg),mc=lmc?lmc[libMoveNo()]||'':'';const pc=(typeof LIB!=='undefined'&&LIB.pc)?LIB.pc[libKey(n.b,n.me)[0]]||'':'';
+function annotatedImage(){const lg=knLibGame(),n=node();const lmc=libCurMC(lg),mc=lmc?lmc[libMoveNo()]||'':'';const pc=(typeof LIB!=='undefined'&&LIB.pc)?pcText(n):'';
   knPreviewSheet({title:'🖼️ 注釈つき盤面画像',key:'oa_annimg',noSave:['note'],fn:()=>`kifu-note_${plyNo(S.cur)}.png`,msg:'🖼️ 盤面画像を保存しました',
     def:{vals:'all',pv:'0',shape:'tall',last:true,coords:true,graph:true,cmt:true,hide:false,note:mc||pc||''},
     ctl:[['seg','vals','評価値',[['all','ぜんぶ'],['top3','上位3手'],['best','最善だけ'],['off','なし']]],['seg','pv','読み筋の番号',[['0','なし'],['3','3手'],['5','5手'],['8','8手']]],['seg','shape','形',[['tall','たて長'],['sq','正方形（Xむけ）']]],
@@ -8441,6 +8441,67 @@ function libScoreB(g){ // {sgn, diff|null} from black's view, or null
 }
 // canonical key of a position (symmetry-normalized) + symmetry index
 function libKey(b,me){const s=BK.canon(...halves(b,me));return [BK.K.join(','),s];}
+// ---- 📌 局面コメントの座標・向き ----
+// LIB.pc[局面の鍵] は文字列のまま。座標・列・行・辺・向きの言葉は「鍵の向き」に直し、前に見えない印 PC_M（U+200B）を付けて保存する。
+// 印のない文字は、そのまま出す（この仕組みより前に書いたコメントは、書いたときの向きが分からないので変えない）。
+// 「左」「上」だけの言葉はふつうの文にも出る（以上・上手い）ので、パレットから入れたとき（入力欄の文字に印が付く）だけ変わる
+// PC_X（U+200C）は「この言葉は変えない」の印。向きの分からない言葉（取り込んだコメントの、印のない座標など）の前に付ける
+const PC_M='\u200B',PC_X='\u200C';const pcStrip=t=>t.replace(/[\u200B\u200C]/g,'');
+const PC_RX=(()=>{const L='[a-hA-Hａ-ｈＡ-Ｈ]',N='[1-8１-８]',P='[・･,，、/／〜～~\\-−–]';
+  return new RegExp(`https?:\\/\\/[!-~]+|(${PC_M}?)(?:((?:${L}${N})+)|(${L}(?:${P}${L})*)列|(${N}(?:${P}${N})*)行|(左上|右上|左下|右下)|(左右|上下|[左右上下]))`,'g');})();
+// 印がなくても、盤の言葉とみてよいか
+function pcAuto(t,off,end,co,cl,rw,dg){if(t.startsWith('http',off)||t.charAt(off-1)===PC_X) return false;const a=t.charAt(off-1),z=t.slice(end),W=/[A-Za-z0-9Ａ-Ｚａ-ｚ０-９]/;
+  if(co) return !W.test(a)&&!W.test(z.charAt(0));if(cl) return !W.test(a);if(rw) return !W.test(a)&&a!=='.';
+  if(dg) return !/^が[りっる]/.test(z);return a!=='以'&&/^の?(?:中?辺|側|方向|方面)/.test(z);}
+// f: マス→マス（8通りの向き）、fd: 向きの言葉用（白が手前のときは、画面の上下左右で考える）
+function pcMap(f,fd,co,cl,rw,dg,dr){const li=c=>{const x=c.charCodeAt(0),y=x>0xff00?x-0xfee0:x;return y<57?y-49:(y|32)-97;},wide=c=>c.charCodeAt(0)>0xff00;
+  const mk=(i,base,w)=>String.fromCharCode(base+i+(w?0xfee0:0)),EACH=/[1-8a-hA-H１-８ａ-ｈＡ-Ｈ]/g;
+  if(co) return co.replace(/(.)(.)/g,(m,x,y)=>{const q=f(li(y)*8+li(x)),up=/[A-HＡ-Ｈ]/.test(x);return mk(q&7,up?65:97,wide(x))+mk(q>>3,49,wide(y));});
+  if(cl||rw){const st=cl?1:8,far=cl?56:7;const tr=((f(0)&7)===(f(far)&7))===!!cl;const col=cl?tr:!tr; // col: 直したあとが列か
+    return (cl||rw).replace(EACH,c=>{const p=f(li(c)*st);return col?mk(p&7,/[A-HＡ-Ｈ]/.test(c)?65:97,wide(c)):mk(p>>3,49,wide(c));})+(col?'列':'行');}
+  if(dg){const C={左上:0,右上:7,左下:56,右下:63},q=fd(C[dg]);return Object.keys(C).find(k=>C[k]===q);}
+  const one=d=>{const [p,q]={左:[24,32],右:[31,39],上:[3,4],下:[59,60]}[d].map(fd);return (p&7)===(q&7)?((p&7)?'右':'左'):((p>>3)?'下':'上');};
+  return dr.length===2?(/[左右]/.test(one(dr[0]))?'左右':'上下'):one(dr);}
+const pcFlip=q=>cfg.flip==='on'?63-q:q;
+// 入力欄の文字 → 保存する文字
+function pcEnc(t,s,abs){const f=q=>BK.symSq(q,s),fd=abs?f:q=>BK.symSq(pcFlip(q),s); // abs: 向きの言葉も a1 が左上の盤で考える
+  return t.replace(PC_RX,(m,k,co,cl,rw,dg,dr,off)=>k||pcAuto(t,off,off+m.length,co,cl,rw,dg)?'\u0001'+pcMap(f,fd,co,cl,rw,dg,dr):m).split(PC_M).join('').replace(/\u0001/g,PC_M);}
+// 保存した文字 → いまの盤の向きの文字（印は、もう一度保存するときに要る所だけ残す）
+function pcDec(t,s){if(!t||!t.includes(PC_M)) return t||'';const f=q=>BK.invSq(q,s),fd=q=>pcFlip(BK.invSq(q,s));
+  return t.replace(PC_RX,(m,k,co,cl,rw,dg,dr,off)=>k?(pcAuto(t,off,off+m.length,co,cl,rw,dg)?'':'\u0001')+pcMap(f,fd,co,cl,rw,dg,dr):m).split(PC_M).join('').replace(/\u0001/g,PC_M);}
+// 文字のうち、向きに合わせて変わる言葉の場所 [はじめ,おわり,座標のならびか]
+function pcToks(t){const o=[];t.replace(PC_RX,(m,k,co,cl,rw,dg,dr,off)=>{let e=off+m.length;if(k||pcAuto(t,off,e,co,cl,rw,dg)){if(dr) e+=(/^の?(?:中?辺|側|方向|方面)/.exec(t.slice(e))||[''])[0].length;o.push([off,e,!!co]);}return m;});return o;}
+// 文字の中の http(s) の URL。うしろの句読点と、閉じるだけのかっこは入れない
+const URL_RX=/https?:\/\/[!-~]+/g;function urlCut(u){for(;;){const c=u.slice(-1);if(/[.,;:!?'"<>]/.test(c)||(c===')'&&!u.includes('('))||(c===']'&&!u.includes('['))) u=u.slice(0,-1);else return u;}}
+const urlA=u=>`<a class="cmA" href="${libEsc(u)}" target="_blank" rel="noopener noreferrer">${libEsc(u)}</a>`;
+function linkEsc(t){let h='',i=0;for(const m of t.matchAll(URL_RX)){const u=urlCut(m[0]);if(u.length<10) continue;h+=libEsc(t.slice(i,m.index))+urlA(u);i=m.index+u.length;}return h+libEsc(t.slice(i));}
+// 入力欄（リンクにできない）の下に出す、押せる URL の一覧
+function cmtLinks(){const el=document.getElementById('libCmtL');if(!el) return;const t=document.getElementById('libCmtTx').value,h=[...new Set((t.match(URL_RX)||[]).map(urlCut))].filter(u=>u.length>=10).map(u=>'🔗 '+urlA(u)).join('<br>');if(el._h!==h){el.innerHTML=h;el._h=h;}}
+// 言葉に印（.pcm）を付けた HTML。link なら URL を押せるようにする。cur があれば、その場所に入力位置の線を出す
+function pcHtml(t,cur=-1,link=false){let h='',i=0;const put=(a,b)=>{const x=(p,q)=>(link?linkEsc:libEsc)(t.slice(p,q));h+=cur>=a&&cur<b?x(a,cur)+'<i class="cr"></i>'+x(cur,b):x(a,b);};
+  for(const [a,b] of pcToks(t)){put(i,a);h+='<mark class="pcm">';put(a,b);h+='</mark>';i=b;}put(i,t.length);if(cur>=t.length) h+='<i class="cr"></i>';return pcStrip(h);}
+// その局面のコメント [鍵,向き,保存した文字]
+function pcFind(n){const [k,s]=libKey(n.b,n.me);return [k,s,LIB.pc[k]||''];}
+function pcText(n){const [,s,raw]=pcFind(n);return pcStrip(pcDec(raw,s));}
+const PC_NK=new WeakMap();function pcHas(n){let k=PC_NK.get(n);if(!k){k=libKey(n.b,n.me)[0];PC_NK.set(n,k);}return !!LIB.pc[k];}
+// 書いたときのままの言葉（v はいまの向きの文字）
+function pcLits(raw,v){const W=t=>[...new Set(pcToks(t).map(([a,b])=>pcStrip(t.slice(a,b))))];if(!raw.includes(PC_X)) return raw.includes(PC_M)?[]:W(v);
+  const o=[];v.replace(PC_RX,(m,k,co,cl,rw,dg,dr,off)=>{if(v.charAt(off-1)===PC_X&&pcToks(v.slice(off)).some(x=>x[0]===0)){const e=pcToks(v.slice(off))[0][1];o.push(pcStrip(v.slice(off,off+e)));}return m;});return [...new Set(o)];}
+const pcLit=t=>t.replace(PC_RX,(m,k,co,cl,rw,dg,dr,off)=>!k&&pcAuto(t,off,off+m.length,co,cl,rw,dg)?PC_X+m:m);
+// ---- 棋譜Box の全棋譜共通コメント ----
+// PositionComment/<黒の16桁><白の16桁><手番。00=黒 01=白>.txt。はじめの2桁から 1行目・2行目…で、1行の8ビットは下の桁から a〜h。
+// 文の [b3] [左辺] [右上] などは向きに合わせて変わる言葉。印のない座標は、棋譜Box でも変わらず、どの向きで書いたか分からないので、そのままにする
+const pcBoxText=t=>pcLit(pcStrip(t).replace(/\r\n?/g,'\n').trim().replace(/\[([a-h][1-8]|[a-h]列|[1-8]行|[左右上下]辺?|[左右][上下])\](?=([\s\S]?))/g,(m,w,z)=>PC_M+w+(/[左右上下a-hA-H1-8]/.test(z)?PC_X:'')));
+function pcBoxBoard(h){const b=new Array(64).fill(0);for(const [o,v] of [[0,1],[16,-1]]) for(let r=0;r<8;r++){const x=parseInt(h.substr(o+r*2,2),16);for(let c=0;c<8;c++) if(x>>c&1){if(b[r*8+c]) return null;b[r*8+c]=v;}}return b;}
+async function pcImport(L){const R={n:0,same:0,bad:0,conf:[]};let i=0;
+  for(const [h,t0] of L){if(++i%200===0) await new Promise(r=>setTimeout(r,0));const b=pcBoxBoard(h),t=pcBoxText(t0);if(!b||!pcStrip(t).trim()){R.bad++;continue;}
+    const [k,s,raw]=pcFind({b,me:h.slice(32)==='01'?-1:1}),v=pcEnc(t,s,true);
+    if(!raw){LIB.pc[k]=v;R.n++;}else if(pcStrip(pcDec(raw,s)).includes(pcStrip(pcDec(v,s)))) R.same++;else R.conf.push([k,raw,v]);}
+  return R;}
+// 同じ局面に、ちがうコメントがもう書いてあるとき
+function pcConfAsk(C,msg){openSheet(`<h2>📌 ${C.length}局面に、ちがうコメントがあります</h2><p class="note">${libEsc(msg)}</p><p class="note">棋譜 Note に、もう別のコメントが書いてある局面です。どうしますか？</p><div class="row" style="flex-direction:column;align-items:stretch"><button class="btn pri" data-pk="both">両方のこす（下に書き足す）</button><button class="btn" data-pk="new">取り込んだほうに入れかえる</button><button class="btn" data-pk="old">いまのまま</button></div>`);
+  $id('sb').querySelectorAll('[data-pk]').forEach(b=>b.onclick=()=>{const w=b.dataset.pk;closeSheet();if(w==='old') return;for(const [k,raw,v] of C) LIB.pc[k]=w==='new'?v:(/[\u200B\u200C]/.test(raw)?raw:pcLit(raw))+'\n'+v;libSave('meta');render();toast(`📌 ${C.length}局面のコメントを${w==='new'?'入れかえました':'書き足しました'}`,4000);});}
+const pcAny=()=>{for(const k in LIB.pc) return true;return false;};
 function libNumKey(){const a=BK.K[0],b=BK.K[1],c=BK.K[2],d=BK.K[3];
   const h1=BK.hash(a,b,c,d),h2=(Math.imul(a^0x5bd1e995,0x27d4eb2f)^Math.imul(b,0x165667b1)^Math.imul(c^0x9e3779b9,0x85ebca6b)^Math.imul(d,0xc2b2ae35))>>>0;
   return h1*2097152+(h2>>>11);}
@@ -8472,7 +8533,7 @@ async function libBuildIndex(){
       Object.assign(LIX,{ver,keys:k2,gi:g2,mv:m2,n});break;
     }
   }finally{LIX.building=false;}
-  libStatCache={ver:'',map:new WeakMap()};render();if(LIB.posOnly) libRenderList();
+  libStatCache={ver:'',map:new WeakMap()};render();if(LIB.posOnly||((LIB.f||{}).c||[]).some(c=>c.k==='o')) libRenderList();libSugRender();
 }
 function libLookup(b,me){ // → [start,end,sym] range in the index, or null if not ready
   if(!libIndexReady()){if(LIB.games.length) libBuildIndex();return null;}
@@ -8704,10 +8765,10 @@ async function libZipEntriesBlob(f){
 async function libEntryData(f,e){const h=await libSlice(f,e.lo,e.lo+30);const dv=new DataView(h.buffer);if(dv.getUint32(0,true)!==0x04034b50) throw new Error('ZIPが壊れています');
   const ds=e.lo+30+dv.getUint16(26,true)+dv.getUint16(28,true);const raw=await libSlice(f,ds,ds+e.csz);return e.meth===8?await libInflate(raw):e.meth===0?raw:null;}
 // onFolder(folderName, games) を束ごとに呼ぶ。棋譜Boxの形でなければ null
-async function libImportKBZFile(f,onFolder,onProg){
+async function libImportKBZFile(f,onFolder,onProg,onPc){
   const top=await libZipEntriesBlob(f);if(!top) return null;
-  const inner=top.filter(e=>/\.zip$/i.test(e.name)),direct=top.filter(e=>/\.sgf$/i.test(e.name));
-  if(!inner.length&&!direct.length) return null;
+  const PCF=/(?:^|\/)([0-9a-f]{32}0[01])\.txt$/i,inner=top.filter(e=>/\.zip$/i.test(e.name)),direct=top.filter(e=>/\.sgf$/i.test(e.name)),pcs=top.filter(e=>PCF.test(e.name));
+  if(!inner.length&&!direct.length&&!pcs.length) return null;
   const caption={};const toc=top.find(e=>/backup\.toc$/i.test(e.name));
   if(toc){try{for(const x of JSON.parse(new TextDecoder().decode(await libEntryData(f,toc)))) caption[x.physicalFolder]=x.caption||x.physicalFolder;}catch(e){}}
   const dec=new TextDecoder('utf-8');const fileName=f.name.replace(/\.[^.]+$/,'');let done=0;
@@ -8717,9 +8778,12 @@ async function libImportKBZFile(f,onFolder,onProg){
         if(g){const phys=e.name.split('/').slice(-2,-1)[0]||'';const fn=caption[phys]||phys||fileName;(by[fn]||(by[fn]=[])).push(g);}}catch(err){}
       if(++done%250===0){onProg(done);await new Promise(r=>setTimeout(r,0));}}};
     await Promise.all(Array.from({length:4},work));return by;};
+  // 全棋譜共通コメント（1局面1ファイル）
+  const readPc=async(list,getRaw)=>{let nx=0;await Promise.all(Array.from({length:4},async()=>{while(nx<list.length){const e=list[nx++];try{const raw=await getRaw(e);if(raw&&onPc) onPc(PCF.exec(e.name)[1],dec.decode(raw));}catch(err){}}}));};
+  if(pcs.length) await readPc(pcs,e=>libEntryData(f,e));
   if(direct.length){const by=await parse(direct,e=>libEntryData(f,e));for(const k in by) await onFolder(k,by[k]);}
   for(let i=0;i<inner.length;i++){
-    let u8=await libEntryData(f,inner[i]);if(!u8) continue;const es=libZipEntries(u8);const sg=[];
+    let u8=await libEntryData(f,inner[i]);if(!u8) continue;const es=libZipEntries(u8);const sg=[],pt=es.filter(x=>PCF.test(x.name));if(pt.length) await readPc(pt,libRaw);
     for(const x of es){if(/\.sgf$/i.test(x.name)) sg.push(x);
       else if(/settings\.json$/i.test(x.name)) await libKbzNames(x);}
     const by=await parse(sg,libRaw);u8=null;
@@ -8803,7 +8867,7 @@ setTimeout(()=>{try{if(sessionStorage.getItem('knMoved')){sessionStorage.removeI
 async function libImportFiles(files,noCfg){let cfgApp=null;
   const big=files.reduce((a,f)=>a+f.size,0);
   if(big>30e6&&LIB.games.length){const c=await libBigAsk(big);if(c==='cancel') return;if(c==='backup'){await libExport();}}
-  let added=0,dup=0,fold=0;const prog=document.getElementById('libProg');prog.classList.remove('hide');
+  let added=0,dup=0,fold=0;const pcL=[];const prog=document.getElementById('libProg');prog.classList.remove('hide');
   const dkey=libDKey;
   const byKey=new Map();for(const g of LIB.games) for(const k of g.ik||[]) byKey.set(k,g);for(const g of LIB.games) byKey.set(dkey(g),g);
   let upd=0,tUpd=0;libImportKBZ.names=new Set();const pool=libIntern(LIB.games);let changed=[];
@@ -8821,7 +8885,7 @@ async function libImportFiles(files,noCfg){let cfgApp=null;
       const head=await libSlice(f,0,4);
       if(head[0]===0x50&&head[1]===0x4b){ // ZIP（棋譜Boxのバックアップなど）は少しずつ読む
         const ok=await libImportKBZFile(f,async(fname,games)=>{addGames(fname,games);if(changed.length>=LIB_CH) await flush();},
-          (n,i,m)=>toast(`${f.name}: 取り込み中 ${n.toLocaleString()}局${m?`（${i}/${m}）`:''}`,99999));
+          (n,i,m)=>toast(`${f.name}: 取り込み中 ${n.toLocaleString()}局${m?`（${i}/${m}）`:''}`,99999),(h,t)=>pcL.push([h,t]));
         if(ok){await flush();continue;}}
       if(f.size>300e6){toast(`${f.name}: ファイルが大きすぎます`,5000);continue;}
       const u8=new Uint8Array(await f.arrayBuffer());
@@ -8840,12 +8904,14 @@ async function libImportFiles(files,noCfg){let cfgApp=null;
       await flush();
     }catch(e){toast(`${f.name}: ${e.message}`,5000);}
   }
-  await flush();libSave('meta');
+  await flush();const pcR=pcL.length?await pcImport(pcL):null;libSave('meta');
   prog.classList.add('hide');
   if(libImportKBZ.names.size&&!(cfg.me||'').trim()){cfg.me=[...libImportKBZ.names].join(', ');saveCfg();}
   LIB.ver++;libRender();render();
   const nev=LIB.games.filter(g=>g.ev).length;
-  toast(`${added.toLocaleString()}局を取り込みました${dup?`（重複${dup}局はスキップ${upd?`、うち${upd}局に評価値を追加`:''}）`:''}${fold?` · フォルダ${fold}個作成`:''}${nev?` · 棋譜Boxの評価値つき ${nev.toLocaleString()}局（練習の問題になります）`:''}${tUpd?` · ${tUpd.toLocaleString()}局に対局時刻を追加`:''}`,7000);
+  const pcT=pcR?`📌 局面コメント ${pcR.n.toLocaleString()}局面を取り込みました${pcR.same?`（同じもの${pcR.same.toLocaleString()}局面はそのまま）`:''}${pcR.bad?`・読めないもの${pcR.bad}`:''}`:'';
+  const say=m=>{if(pcR&&pcR.conf.length){toast('📥 読み込みました',800);pcConfAsk(pcR.conf,m);}else toast(m,7000);};
+  if(pcR&&!added&&!dup) say(pcT);else say(`${pcT?pcT+' · ':''}${added.toLocaleString()}局を取り込みました${dup?`（重複${dup}局はスキップ${upd?`、うち${upd}局に評価値を追加`:''}）`:''}${fold?` · フォルダ${fold}個作成`:''}${nev?` · 棋譜Boxの評価値つき ${nev.toLocaleString()}局（練習の問題になります）`:''}${tUpd?` · ${tUpd.toLocaleString()}局に対局時刻を追加`:''}`,7000);
   if(cfgApp) cfgMoveAsk(cfgApp);
 }
 // ---- 📋 貼り付けて解析: 対局アプリやサイトでコピーした棋譜（SGF・GGF・手順の文字など）→ 確認の画面 → 解析 ----
@@ -8960,7 +9026,7 @@ function libInit(){
   const panel=document.createElement('div');panel.id='p-lib';
   panel.innerHTML=`
   <div class="row" style="margin-top:0"><select id="libFolder" class="lsel"></select><button class="btn" id="libFNew" style="flex:0 0 42px;padding:0" aria-label="フォルダを作る">＋</button><button class="btn" id="libFRen" style="flex:0 0 42px;padding:0" aria-label="フォルダ名を変える">✏️</button><button class="btn" id="libFDel" style="flex:0 0 42px;padding:0" aria-label="フォルダを削除">🗑️</button></div>
-  <div class="row"><input id="libQ" class="linp" placeholder="検索（名前・大会・コメント・棋譜・#タグ）"></div><div class="tagbar" id="libTags"></div>
+  <div class="row lqw"><input id="libQ" class="linp" type="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="棋譜を検索" placeholder="検索（名前・大会・日付・定石・段位）"><div id="libSug" class="lsug hide"></div></div><div class="tagbar" id="libTags"></div>
   <div class="lctl"><select id="libOrd" class="lsel"></select><button class="btn" id="libFBtn">🔎 しぼりこみ<span id="libFN"></span></button></div>
   <div id="libFP" class="lfp hide"></div>
   <div class="set"><label>この局面を含む棋譜だけ表示</label><div class="seg" id="libPos"><button class="jp" data-v="1">ON</button><button class="jp on" data-v="0">OFF</button></div></div>
@@ -8982,10 +9048,12 @@ function libInit(){
   <div class="row"><label class="btn fileBtn">📥 棋譜を取り込む（.kbz など）<input type="file" id="libFile" multiple></label></div>
   <div class="prog hide" id="libProg"><div style="width:100%;animation:pl 1s infinite"></div></div>
   <button class="hide" id="libExport"></button>
-  <div class="bkstat" style="margin-top:12px"><span><b id="libCnt">0</b>局</span><span id="libSub"></span></div>
-  <p class="lhint">左にスライドで ✏️ 編集・🗑️ 削除</p>
+  <div class="lcs" id="libCs"></div>
+  <div class="bkstat" id="libHd" style="margin-top:12px"><span><b id="libCnt">0</b>局</span><span id="libSub"></span></div>
+  <div class="lhint"><span>左にスライドで 📁移動 ✏️編集 🗑️削除</span><button class="lk" id="libSelB">☑️ えらぶ</button></div>
   <div id="libList" class="llist"></div>
-  <details class="bkgrp"><summary>ℹ️ 棋譜帳の使い方</summary><p class="note">棋譜帳はこの端末に保存されます。棋譜を左にスライドすると、名前・段位・日付・結果などの編集と、削除ができます。棋譜をタップすると検討モードで開き、盤の下に「この手のコメント」と「局面コメント」（同じ局面を含むすべての棋譜で共有）を書けます。局面コメントがある局面では、棋譜を開いていなくても表示されます。<br>棋譜Box のバックアップ（.kbz）から、フォルダ名・対局者・段級位・大会・日付・結果・コメント・分岐をそのまま取り込みます（同じ棋譜は重複して取り込みません）。数万局ある場合は1分ほどかかることがあります。</p></details>`;
+  <div id="libBar" class="lundo lbar hide"><span></span><button data-b="all">ぜんぶ</button><button data-b="mv">📁 移動</button><button data-b="del">🗑️ 削除</button><button data-b="end" aria-label="えらぶのをやめる">✕</button></div>
+  <details class="bkgrp"><summary>ℹ️ 棋譜帳の使い方</summary><p class="note">棋譜帳はこの端末に保存されます。棋譜を左にスライドすると、フォルダの移動、名前・段位・日付・結果などの編集、削除ができます。「えらぶ」で、まとめて移動・削除もできます。棋譜をタップすると検討モードで開き、盤の下に「この手のコメント」と「局面コメント」（同じ局面を含むすべての棋譜で共有）を書けます。局面コメントがある局面では、棋譜を開いていなくても表示されます。<br>棋譜Box のバックアップ（.kbz）から、フォルダ名・対局者・段級位・大会・日付・結果・コメント・分岐をそのまま取り込みます（同じ棋譜は重複して取り込みません）。数万局ある場合は1分ほどかかることがあります。</p></details>`;
   document.getElementById('libHost').appendChild(panel);
   const st=document.createElement('style');st.textContent=`
   .lsel{flex:1;min-width:0;background:var(--s2);color:var(--tx);border:1px solid var(--ln);border-radius:12px;padding:9px 10px;font:inherit;font-size:13px}
@@ -8998,9 +9066,18 @@ function libInit(){
   .lrow .t{font-size:13px;line-height:1.4;overflow-wrap:anywhere}.lrow .t .p{display:inline-block;max-width:100%}
   .lsw{position:relative;overflow:hidden}.lsw .lrow{position:relative;touch-action:pan-y;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;transition:transform .2s cubic-bezier(.2,.8,.3,1)}.lsw.drag .lrow{transition:none}
   .lsw.sw .lrow{background:var(--s1)}.lsw.sw .lrow.on{background:linear-gradient(var(--acbg),var(--acbg)),var(--s1)}
-  .lsa{position:absolute;right:0;top:0;bottom:1px;width:136px;display:flex;visibility:hidden}.lsw.sw .lsa{visibility:visible}
-  .lsa button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;background:#2b7a5f;color:#fff;font-weight:700;font-size:12px;border-radius:0}.lsa button+button{background:#c2413d}.lsa i{font-style:normal;font-size:15px;line-height:1.2}
-  .lhint{margin:0 0 6px;font-size:11.5px;color:var(--mu)}
+  .lsa{position:absolute;right:0;top:0;bottom:1px;width:186px;display:flex;visibility:hidden}.lsw.sw .lsa{visibility:visible}
+  .lsa button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;background:#2b7a5f;color:#fff;font-weight:700;font-size:12px;border-radius:0}.lsa button:first-child{background:#3a6f96}.lsa button:last-child{background:#c2413d}.lsa i{font-style:normal;font-size:15px;line-height:1.2}
+  .lhint{margin:0 0 6px;font-size:11.5px;color:var(--mu);display:flex;align-items:center;justify-content:space-between;gap:8px}.lhint .lk{flex:none;font-size:13px;min-height:34px;padding:4px 2px 4px 8px}
+  .lqw{position:relative}.lqw input{-webkit-appearance:none;appearance:none;scroll-margin-top:calc(76px + env(safe-area-inset-top))}#libHd,.lcs:not(:empty){scroll-margin-top:calc(76px + env(safe-area-inset-top))}
+  .lsug{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:20;max-height:min(330px,46vh);overflow:auto;overscroll-behavior:contain;background:var(--s1);border:1.5px solid var(--ln2);border-radius:14px;box-shadow:0 8px 26px rgba(0,0,0,.18);padding:4px}.lsug.hide{display:none}
+  .lsr{display:flex;align-items:center;gap:5px;border-bottom:1px solid var(--ln)}.lsr:last-child{border:0}
+  .lsr button{font:inherit;font-size:13px;color:var(--tx);background:none;border:0;cursor:pointer;min-height:42px;touch-action:manipulation}.lsr .m{flex:1;min-width:0;text-align:left;padding:5px 6px;line-height:1.35;overflow-wrap:anywhere}.lsr .m small{color:var(--mu);font-family:var(--num);white-space:nowrap}
+  .lsr .o{flex:none;min-height:32px;padding:3px 9px;font-size:12px;background:var(--s2);border:1px solid var(--ln);border-radius:9px;white-space:nowrap}.lsr button:active{background:var(--acbg)}.lsug .st{margin:4px 6px 6px;font-size:11.5px}
+  .lcs{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:12px}.lcs:empty{display:none}.lcs button{font:inherit;font-size:12px;line-height:1.35;color:var(--tx);cursor:pointer;min-height:32px}.lcs .c{background:var(--acbg);border:1px solid var(--ac);border-radius:999px;padding:4px 11px;max-width:100%;overflow-wrap:anywhere;text-align:left}.lcs .c i{font-style:normal;color:var(--mu);margin-left:5px}
+  .llist.lsm .lrow{grid-template-columns:auto 1fr auto}.lck{align-self:center;width:22px;height:22px;margin:0 4px 0 2px;border:2px solid var(--ln2);border-radius:50%;display:grid;place-items:center;font:700 13px/1 var(--num);color:transparent}.lrow.lpk .lck{background:var(--ac);border-color:var(--ac);color:var(--onac,#fff)}.lrow.lpk{background:var(--acbg)}
+  .lundo.lbar{z-index:15;left:8px;right:8px;gap:5px;padding:9px 8px 9px 12px}.lbar.hide{display:none}body:has(#p-lib.selm) #libUndo{bottom:calc(var(--tbh,0px) + 82px + env(safe-area-inset-bottom))}.lbar span{font-weight:700;white-space:nowrap}.lundo.lbar button{padding:8px 9px;font-size:13px;white-space:nowrap}.lbar button:disabled{opacity:.45}#p-lib.selm{padding-bottom:64px}
+  .lmv{display:flex;flex-direction:column;gap:8px;margin:10px 0}.lmv .btn{flex:none;width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;padding:8px 14px}.lmv .btn span{min-width:0;overflow-wrap:anywhere}.lmv .btn small{flex:none;color:var(--mu);font-weight:500}.lmv .btn:disabled{opacity:.55}
   .lundo{position:fixed;left:12px;right:12px;bottom:calc(var(--tbh,0px) + 16px + env(safe-area-inset-bottom));z-index:60;display:flex;align-items:center;gap:10px;padding:10px 12px 10px 16px;border-radius:16px;background:#24443a;color:#fff;font-size:14px;box-shadow:0 6px 24px rgba(0,0,0,.25)}
   .lundo span{flex:1;min-width:0;overflow-wrap:anywhere}.lundo button{flex:none;font:inherit;font-weight:700;border:0;border-radius:999px;padding:7px 16px;background:#fff;color:#24443a}
   .lfr{display:grid;grid-template-columns:3.6em minmax(0,1fr) 6.2em;gap:6px;align-items:center}.lfr.d{grid-template-columns:3.6em minmax(0,1.35fr) minmax(0,1fr)}.lfr.r{grid-template-columns:3.6em minmax(0,1.2fr) minmax(0,1.1fr) 4.4em}.lfr.o{grid-template-columns:3.6em minmax(0,1fr)}
@@ -9024,18 +9101,35 @@ function libInit(){
   .cmt textarea{margin:0;font-family:"Zen Kaku Gothic New";font-size:12.5px;min-height:38px}
   .cmt .lb{font-size:11px;color:var(--mu)}
   .cmtAdds{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0}.cmtAdds:empty,.cmtAdds.hide{display:none}
+  .pcV{font:500 13.5px/1.7 "Zen Kaku Gothic New",sans-serif;text-align:left;width:100%;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--tx);background:var(--s1);border:1px solid var(--ln2);border-radius:12px;padding:8px 12px;margin-top:3px;cursor:pointer}
+  .cmA{color:var(--ac);text-decoration:underline;text-underline-offset:2px;overflow-wrap:anywhere;word-break:break-all}.pcEB{font-size:12px;padding:4px 4px;float:right}#libCmtL{font-size:12.5px;line-height:1.7}
+  .pcm{color:inherit;background:color-mix(in srgb,var(--ac) 26%,transparent);border-radius:4px}.pcO:empty{display:none}.pcO .lk{font-size:12px;padding:4px 2px}
+  .pcEd{position:fixed;inset:0;z-index:70;overflow:auto;overscroll-behavior:contain;background:var(--bg);padding:calc(8px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left))}
+  .pcE{max-width:520px;margin:0 auto;display:flex;flex-direction:column;gap:8px}.pcH{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px}.pcH .lk{justify-self:start;font-size:14px;min-height:40px;padding:4px 6px 4px 2px;text-align:left}.pcH .btn{justify-self:end;flex:none;width:auto;min-width:72px;min-height:38px;padding:6px 16px}
+  .pcX{position:relative;background:var(--s1);border:1.5px solid var(--ac);border-radius:14px;overflow:hidden}.pcEd .pcX :is(textarea,.pcB){font:500 16px/1.6 "Zen Kaku Gothic New",sans-serif;font-family:inherit!important;letter-spacing:normal;padding:9px 12px;margin:0;border:0!important;white-space:pre-wrap;overflow-wrap:break-word;word-break:normal;text-align:left}
+  .pcX textarea{display:block;position:relative;width:100%;height:121px;background:transparent!important;color:var(--tx);resize:none;outline:none;box-shadow:none!important;border-radius:0!important;overflow-y:auto;scrollbar-width:none}.pcX textarea::-webkit-scrollbar{display:none}
+  .pcB{position:absolute;inset:0;overflow:hidden;color:transparent;pointer-events:none}@supports (-webkit-touch-callout:none){.pcEd .pcX .pcB{padding-left:15px;padding-right:15px}}
+  .pcB .cr{position:absolute;width:2px;height:1.3em;margin:.15em 0 0 -1px;background:var(--ac);animation:pcc 1.1s steps(2,jump-none) infinite}@keyframes pcc{to{opacity:0}}
+  .pcK{display:flex;gap:6px;align-items:stretch}.pcK .seg{flex:1;margin:0;min-width:0}.pcK .seg button{font-size:calc(13px / var(--z,1));padding:6px 1px;min-width:0;white-space:nowrap}.pk{flex:none;min-width:46px;border:1px solid var(--ln);border-radius:10px;background:var(--s2);color:var(--tx);font:600 13px "Zen Kaku Gothic New",sans-serif;cursor:pointer;touch-action:manipulation}#pcBs{font-size:18px}.pk:active{background:var(--ac);color:var(--onac,#fff)}
+  .pcN{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;color:var(--mu)}.pcN .lk{color:var(--bad);font-size:13px;flex:none}
+  .pcG .sq{background:color-mix(in srgb,var(--ac) 16%,var(--s1))}.pcG .sq.B{background:#121513;color:#fff;border-color:#7d8783}
+  @media (max-height:560px) and (min-width:600px){.pcE{max-width:none;display:grid;grid-template-columns:1fr minmax(0,430px);grid-template-rows:auto auto auto 1fr;column-gap:14px}.pcPal{grid-column:2;grid-row:1/5}.pcE>:not(.pcPal){grid-column:1}}
+  .pcPal{user-select:none;-webkit-user-select:none}.pcPal button{font:600 12px var(--num);color:var(--tx);background:var(--s2);border:1px solid var(--ln);border-radius:7px;padding:0;min-width:0;min-height:33px;cursor:pointer;touch-action:manipulation}.pcPal button:active{background:var(--ac);color:var(--onac,#fff)}
+  .pcG{display:grid;grid-template-columns:24px 30px repeat(8,minmax(0,1fr)) 24px;gap:3px}.pcG .ln{font-size:11px;color:var(--mu);background:transparent}
+  .pcG .sq.W{background:#fff;color:#1b1f1d;border-color:#8b9490}
+  .pcD{display:grid;grid-template-columns:repeat(8,1fr);gap:3px;margin-top:6px}
+  @media (max-height:720px){.pcPal button{min-height:28px}.pcX textarea{height:96px}}
   .cmtAdd{font:inherit;font-size:12px;padding:4px 10px;border-radius:999px;border:1px dashed var(--ln);background:transparent;color:var(--mu);cursor:pointer}`;
   document.head.appendChild(st);
   // comment box under the PV row
   const cm=document.createElement('div');cm.id='libCmt';cm.className='cmt hide';
   cm.innerHTML=`<div class="pv" id="libVars"></div><div class="cmtAdds" id="libCmtAdds"><button type="button" class="cmtAdd" id="libCmtAdd">✏️ この手にコメント</button><button type="button" class="cmtAdd" id="libPcAdd">📌 局面コメント</button></div>
-  <div id="libCmtW"><span class="lb" id="libCmtLb">この手のコメント</span><textarea id="libCmtTx" rows="2" placeholder="この局面についてのメモ"></textarea></div>
-  <div id="libPcW"><span class="lb">局面コメント（同じ局面を含むすべての棋譜で共有）</span><textarea id="libPcTx" rows="2" placeholder="この局面の定石メモなど"></textarea></div>`;
+  <div id="libCmtW"><span class="lb" id="libCmtLb">この手のコメント</span><textarea id="libCmtTx" rows="2" placeholder="この局面についてのメモ"></textarea><div class="pcO" id="libCmtL"></div></div>
+  <div id="libPcW"><span class="lb">📌 局面コメント（同じ局面なら、どの棋譜でも出ます）</span> <button type="button" class="lk pcEB" id="pcEB">✏️ 直す</button><div class="pcV" id="libPcV"></div><div class="pcO" id="pcO"></div></div>`;
   // 空のコメント欄はたたんでおき、ボタンで開く（書いてあるときだけ最初から表示）
   {const op=(w,t,k)=>{cm[k]=true;libCmtFold();const x=document.getElementById(t);x.focus();};
-    cm.querySelector('#libCmtAdd').onclick=()=>op('libCmtW','libCmtTx','_oc');cm.querySelector('#libPcAdd').onclick=()=>op('libPcW','libPcTx','_op');
-    cm.querySelector('#libCmtTx').addEventListener('blur',e=>{if(!e.target.value.trim()){cm._oc=false;setTimeout(libCmtFold,0);}});
-    cm.querySelector('#libPcTx').addEventListener('blur',e=>{if(!e.target.value.trim()){cm._op=false;setTimeout(libCmtFold,0);}});}
+    cm.querySelector('#libCmtAdd').onclick=()=>op('libCmtW','libCmtTx','_oc');cm.querySelector('#libPcAdd').onclick=cm.querySelector('#pcEB').onclick=pcEdit;cm.querySelector('#libPcV').onclick=e=>{if(!e.target.closest('a')&&!String(getSelection())) pcEdit();};
+    cm.querySelector('#libCmtTx').addEventListener('blur',e=>{if(!e.target.value.trim()){cm._oc=false;setTimeout(libCmtFold,0);}});}
   document.getElementById('msg').before(cm);
   // events
   const $=id=>document.getElementById(id);
@@ -9047,8 +9141,8 @@ function libInit(){
     if(e.target.dataset.c!=='1'){e.target.dataset.c='1';e.target.textContent='本当に削除';e.target.style.color='var(--bad)';setTimeout(()=>{e.target.dataset.c='';e.target.textContent='削除';e.target.style.color='';},3000);return;}
     LIB.games=LIB.games.filter(g=>g.folder!==f.id);LIB.folders=LIB.folders.filter(x=>x!==f);if(!LIB.folders.length) LIB.folders=[{id:'default',name:'棋譜'}];LIB.cur='all';libSave();libRender();render();};
   libFilterInit();
-  $('libQ').oninput=e=>{LIB.q=e.target.value.trim();LIB.shown=200;libRenderList();};
-  $('libPos').onclick=e=>{const b=e.target.closest('button');if(!b) return;LIB.posOnly=b.dataset.v==='1';[...$('libPos').children].forEach(x=>x.classList.toggle('on',x===b));LIB.shown=200;libRenderList();};
+  libSugInit();libSelInit();
+  $('libPos').onclick=e=>{const b=e.target.closest('button');if(!b) return;libSetPos(b.dataset.v==='1');LIB.shown=200;libRenderList();};
   $('lfCancel').onclick=()=>{$('libForm').classList.add('hide');closeSheet();};
   $('lfOk').onclick=libSubmitForm;
   $('libFile').onchange=e=>{const fs=[...e.target.files];e.target.value='';if(fs.length) libImportFiles(fs);};
@@ -9057,8 +9151,8 @@ function libInit(){
   cm.addEventListener('click',e=>{const c=e.target.closest('[data-line]');if(!c) return;const g=LIB.games.find(x=>x.id===S.libId);if(!g) return;
     const li=+c.dataset.line;libToBoard(g,li);settle();});
   let cmT=null;
-  $('libCmtTx').oninput=e=>{const g=LIB.games.find(x=>x.id===S.libId);const mc=libCurMC(g,true);if(!mc) return;const v=e.target.value;const k=libMoveNo();if(v) mc[k]=v;else delete mc[k];clearTimeout(cmT);cmT=setTimeout(libSave,500);};
-  $('libPcTx').oninput=e=>{const n=node();const [key]=libKey(n.b,n.me);const v=e.target.value;if(v) LIB.pc[key]=v;else delete LIB.pc[key];clearTimeout(cmT);cmT=setTimeout(libSave,500);};
+  $('libCmtTx').oninput=e=>{cmtLinks();const g=LIB.games.find(x=>x.id===S.libId);const mc=libCurMC(g,true);if(!mc) return;const v=e.target.value;const k=libMoveNo();if(v) mc[k]=v;else delete mc[k];clearTimeout(cmT);cmT=setTimeout(libSave,500);};
+  $('pcO').onclick=e=>{if(!e.target.closest('button')) return;const [k,s,raw]=pcFind(node());LIB.pc[k]=pcEnc(pcDec(raw,s).replace(/(^|[^左右上下])\u200C/g,'$1'),s);libSave('meta');render();toast('📌 いまの盤の向きでおぼえました',2500);};
   libLoad();
 }
 // inline prompt (window.prompt is blocked in the viewer)
@@ -9089,14 +9183,148 @@ function libRender(){
 function libFiltered(){
   let gs=LIB.games.map((g,i)=>[g,i]);
   if(LIB.cur!=='all') gs=gs.filter(([g])=>g.folder===LIB.cur);
-  if(LIB.q){const words=LIB.q.toLowerCase().split(/\s+/).filter(Boolean);
-    for(const w of words){if(w.startsWith('#')){const t=w.slice(1);gs=gs.filter(([g])=>(g.tags||[]).some(x=>x.toLowerCase()===t));}
-      else{const grp=typeof aliasMembers==='function'?aliasMembers(w).map(x=>String(x).toLowerCase()):[w];const multi=grp.length>1;
-        gs=gs.filter(([g])=>multi?[g.black,g.white].some(x=>grp.includes(String(x||'').trim().toLowerCase())):[g.black,g.white,g.event,g.date,cmShow(g),g.moves,(g.tags||[]).join(' ')].some(x=>String(x||'').toLowerCase().includes(w)));}}}
+  for(const w of libWords(LIB.q)) gs=gs.filter(libWordOk(w));
   if(LIB.posOnly){const set=libGamesAt(node());if(set) gs=gs.filter(([,i])=>set.has(i));else gs=[];}
   gs=libApplyF(gs);
   return gs;
 }
+// ---- 検索: 言葉のそろえ方（全角・半角、大文字・小文字、ひらがな・カタカナを同じに見る） ----
+const lnz=s=>{s=String(s??'');return /^[\x00-\x7f]*$/.test(s)?s.toLowerCase():s.normalize('NFKC').toLowerCase().replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96));};
+const libWords=q=>String(q||'').split(/\s+/).filter(Boolean);
+const LBLOB=new WeakMap();
+function libBlob(g){const k=[g.black,g.white,g.event,g.date,g.time,g.comment,g.moves,g.tags,g.cu];let c=LBLOB.get(g);if(c&&c.k.every((x,i)=>x===k[i])) return c.t;
+  const t=[g.black,g.white,g.event,g.date,cmShow(g),g.moves,(g.tags||[]).join(' ')].map(lnz).join('\n');LBLOB.set(g,{k,t});return t;}
+function libWordOk(w0){const w=lnz(w0);if(w[0]==='#'){const t=w.slice(1);return ([g])=>(g.tags||[]).some(x=>lnz(x)===t);}
+  const grp=aliasMembers(w0).map(x=>lnz(x).trim());return grp.length>1?([g])=>grp.includes(lnz(g.black).trim())||grp.includes(lnz(g.white).trim()):([g])=>libBlob(g).includes(w);}
+// ---- 検索の条件。LIB.f.c に並べて、全部に合う棋譜を出す（しぼりこみといっしょに保存される） ----
+// l 終盤石損(s: '' 自分, b 黒番, w 白番) / t 言葉 / n 名前(s: b 黒番, w 白番) / e 大会 / d 日付(a〜b) / o 定石(x: その定石で終わる) / r 段位(ge 以上, le 以下) / g タグ
+const LOP={by:null,ver:-1,sets:new Map()};
+function libOpSet(name){ // その定石の局面を通った棋譜の番号。索引ができていなければ null
+  if(!libIndexReady()){libBuildIndex();return null;}
+  if(!LOP.by){LOP.by=new Map();for(const e of OPN){let b=startBoard(),me=1,ok=true;for(const m of e[0].match(/../g)){const q=parseSq(m);if(!flipsOf(b,q,me).length) me=-me;if(!flipsOf(b,q,me).length){ok=false;break;}b=applyMove(b,q,me);me=-me;}
+    if(ok){if(!movesOf(b,me).length&&movesOf(b,-me).length) me=-me;const L=LOP.by.get(e[1])||[];L.push([b,me]);LOP.by.set(e[1],L);}}}
+  if(LOP.ver!==LIX.ver){LOP.ver=LIX.ver;LOP.sets.clear();}
+  let S1=LOP.sets.get(name);if(!S1){S1=new Set();for(const [b,me] of LOP.by.get(name)||[]) for(const i of libGamesAt({b,me})) S1.add(i);LOP.sets.set(name,S1);}
+  return S1;}
+function libRkOk(c){const v=rankNum(c.v),names=prMeNames(),ok=r=>{const n=rankNum(r);return n!==null&&(c.c==='le'?n<=v:n>=v);};
+  return ([g])=>{const s=names.length?prSideOf(g,names):0;return s===1?ok(g.whiteRank):s===2?ok(g.blackRank):ok(g.blackRank)||ok(g.whiteRank);};}
+// 終盤石損: 41手目からあと（ユーザーが決めた範囲。空き20からあと）に、黒・白が失った石の合計 [黒,白]。評価値がたりない・終盤を打っていないときは null
+// アプリの解析の結果があればそれを、なければ取り込んだ評価値を使う（解析タブの石損と同じ順）
+const LEG=new WeakMap();
+function libEndLoss(g){const c=LEG.get(g);if(c&&c.ev===g.ev&&c.ana===g.ana&&c.mv===g.moves) return c.r;
+  const an=g.ana&&g.ana.mv===g.moves?g.ana.n:null,sum=[0,0],cnt=[0,0],bad=[0,0];
+  if(an||g.ev){let k=0,j=0,to=g.root?g.root.me:1;
+    libPlay(g.moves,g.root,(b,me,sq)=>{if(sq<0) return;if(me!==to) j++; // 前にパスがある
+      let e=0;for(let i=0;i<64;i++) if(!b[i]) e++;
+      if(e<=20){const w=me===1?0:1;let l=null;const V=an&&an[j];
+        if(V&&V.length){let n=0,mx=-Infinity,v=null;for(let i=0;i<64;i++) if(!b[i]&&libFlip(b,i,me,false)) n++;for(const x of V){if(x[1]>mx) mx=x[1];if(x[0]===sq) v=x[1];}if(V.length>=n&&v!==null) l=(mx-v)/100;}
+        if(l===null&&g.ev){const x=evv(g,k),y=evv(g,k+1);if(x!==null&&y!==null&&!isNaN(x)&&!isNaN(y)) l=Math.max(0,me===1?x-y:y-x);}
+        cnt[w]++;if(l===null) bad[w]++;else sum[w]+=l;}
+      k++;j++;to=-me;});}
+  const r=[0,1].map(w=>cnt[w]&&!bad[w]?Math.round(sum[w]):null);LEG.set(g,{ev:g.ev,ana:g.ana,mv:g.moves,r});return r;}
+function libLossOf(g,s){const r=libEndLoss(g);if(s) return r[s==='b'?0:1];const m=prSideOf(g,prMeNames());return m===1?r[0]:m===2?r[1]:null;}
+const libLossQ=q=>{const m=/^(?:終盤)?石損(\d{0,3})(?:石|以下)?$/.exec(q.replace(/\s/g,''))||/^(\d{1,2})石?$/.exec(q);return m?m[1]:null;};
+function libCOk(c){
+  if(c.k==='l') return ([g])=>{const v=libLossOf(g,c.s);return v!==null&&(c.c==='ge'?v>=c.v:v<=c.v);};
+  if(c.k==='t') return libWordOk(c.v);
+  if(c.k==='g') return libWordOk('#'+c.v);
+  if(c.k==='n'){const grp=new Set(aliasMembers(c.v).map(x=>lnz(x).trim()));return ([g])=>(c.s!=='w'&&grp.has(lnz(g.black).trim()))||(c.s!=='b'&&grp.has(lnz(g.white).trim()));}
+  if(c.k==='e') return ([g])=>String(g.event||'').trim()===c.v;
+  if(c.k==='d') return ([g])=>{const d=libWhen(g).slice(0,10);return !!d&&(!c.a||d>=c.a)&&(!c.b||d<=c.b);};
+  if(c.k==='r') return libRkOk(c);
+  if(c.k==='o'){const S1=libOpSet(c.v);return ([g,i])=>!!S1&&S1.has(i)&&(!c.x||gameOpening(g)===c.v);}
+  return ()=>true;}
+const libNeedIdx=()=>(LIB.posOnly||((LIB.f||{}).c||[]).some(c=>c.k==='o'))&&!libIndexReady();
+function libCText(c){const s=c.s==='b'?'（黒番）':c.s==='w'?'（白番）':'';
+  return c.k==='l'?`🧮 ${c.s==='b'?'黒番の':c.s==='w'?'白番の':'自分の'}終盤石損が${c.v}${c.c==='ge'?'以上':'以下'}`:c.k==='t'?`🔎 「${c.v}」`:c.k==='g'?`🏷️ #${c.v}`:c.k==='n'?`👤 ${c.v}${s}`:c.k==='e'?`🏆 ${c.v}`:c.k==='d'?`📅 ${c.t}`:c.k==='o'?`📖 ${c.v}${c.x?'で終わる':''}`:c.k==='r'?`🎖️ ${prMeNames().length?'相手が':''}${rkShow(c.v)}${c.c==='le'?'以下':'以上'}`:'';}
+// いまの条件の一覧 [文字, 外すときの動き]
+function libChips(){const f=LIB.f||{},L=[],T={per:{today:'今日','7':'7日','30':'30日',year:'今年'},side:{b:'● 自分が黒',w:'○ 自分が白'},res:{mw:'自分の勝ち',ml:'自分の負け',bw:'黒勝ち',ww:'白勝ち',d:'引き分け'},mg:{close:'接戦（4石以内）',mid:'5〜19石',big:'大差（20石〜）',perf:'パーフェクト'},tod:{'0':'0〜5時','1':'6〜11時','2':'12〜17時','3':'18〜23時'},wd:{wk:'平日',we:'土日'},len:{short:'50手未満',full:'50手以上'}},
+    IC={per:'📅',side:'',res:'🏁',mg:'⚖️',tod:'🕐',wd:'🗓️',len:'📏'},G={mine:'👤 自分の対局',fav:'⭐ お気に入り',hasEv:'📈 評価値あり',ana:'🔍 解析済み',cm:'💬 コメントあり'},me=prMeNames().length;
+  if(LIB.q) L.push([`🔎 「${LIB.q}」`,()=>{LIB.q='';$id('libQ').value='';}]);
+  (f.c||[]).forEach(c=>L.push([libCText(c),()=>{f.c=f.c.filter(x=>x!==c);}]));
+  if(LIB.posOnly) L.push(['📍 いまの盤の局面',()=>libSetPos(false)]);
+  for(const k in T){const v=f[k];if(!v||v==='all'||(k==='side'&&!me)) continue;const t=k==='per'&&v==='custom'?(f.from||f.to?`${f.from||''}〜${f.to||''}`:''):T[k][v];if(t) L.push([(IC[k]+' '+t).trim(),()=>{f[k]='all';}]);}
+  for(const k in G) if(f[k]==='on'&&(k!=='mine'||me)) L.push([G[k],()=>{f[k]='';}]);
+  if(f.opp) L.push([`👤 ${f.opp}`,()=>{f.opp='';}]);if(f.ev2) L.push([`🏆 ${f.ev2}`,()=>{f.ev2='';}]);if(f.op) L.push([`📖 ${f.op}で終わる`,()=>{f.op='';}]);
+  return L;}
+function libChipRow(){const el=$id('libCs');if(!el) return;const L=libChips();const h=L.length?L.map(([t],i)=>`<button class="c" data-c="${i}" aria-label="${libEsc(t)} を外す">${libEsc(t)}<i>✕</i></button>`).join('')+`${L.length>1?'<button class="lk" data-c="all">ぜんぶ外す</button>':''}<button class="lk" data-c="save">💾 条件を保存</button>`:'';
+  if(el._h!==h){el.innerHTML=h;el._h=h;}
+  el.onclick=e=>{const b=e.target.closest('[data-c]');if(!b) return;const k=b.dataset.c;if(k==='save'){libPreSave();return;}const M=libChips();(k==='all'?M:[M[+k]]).forEach(x=>x&&x[1]());libFApply();};}
+// 条件を変えたあと: 保存して、一覧としぼりこみの画面を直す
+function libFApply(){try{localStorage.setItem(LF_KEY,JSON.stringify(LIB.f));}catch(e){}LIB.shown=200;libFBadge();libRenderList();const p=$id('libFP');if(p&&!p.classList.contains('hide')) libFPanel();}
+function libSetPos(v){LIB.posOnly=v;[...$id('libPos').children].forEach(x=>x.classList.toggle('on',(x.dataset.v==='1')===v));}
+// よく使う条件
+const libPreGet=()=>{try{return JSON.parse(localStorage.getItem('oa_libpre'))||[];}catch(e){return [];}};
+const libPrePut=L=>{try{if(L.length) localStorage.setItem('oa_libpre',JSON.stringify(L));else localStorage.removeItem('oa_libpre');}catch(e){}};
+async function libPreSave(){const L=libPreGet(),nm=await libPrompt('この条件の名前',libChips().map(x=>x[0].replace(/^[^\p{L}\p{N}「#●○]+/u,'')).join('・').slice(0,30)||'条件'+(L.length+1));if(!nm) return;
+  const f=JSON.parse(JSON.stringify(LIB.f||{})),w=String(LIB.q||'').split(/\s+/).filter(Boolean);if(w.length) f.c=[...(f.c||[]),...w.map(x=>x[0]==='#'?{k:'g',v:x.slice(1)}:{k:'t',v:x})]; // 打ちこんだ言葉も条件として残す
+  L.push({name:nm,f,ord:LIB.ord});libPrePut(L);const p=$id('libFP');if(!p.classList.contains('hide')) libFPanel();toast(`💾「${nm}」を保存しました。検索欄を押すと出ます`,3500);}
+function libPreUse(x){LIB.f=JSON.parse(JSON.stringify(x.f));LIB.ord=x.ord||LIB.ord;try{localStorage.setItem(LO_KEY,LIB.ord);}catch(z){}$id('libOrd').value=LIB.ord;LIB.q='';$id('libQ').value='';libFApply();toast(`💾「${x.name}」の条件にしました`,2500);}
+// 日付の読み: 2026 / 2026/12 / 2026-12-26 / 20261226 / 12/26 / 12月 / 今日・昨日・今月・先月・今年・去年 → {a,b,t}
+function libDateQ(q){q=q.replace(/\s/g,'');const p=n=>String(n).padStart(2,'0'),N=new Date(),Y=N.getFullYear(),M=N.getMonth()+1,td=ymdOff(0);
+  const year=y=>({a:`${y}-01-01`,b:`${y}-12-31`,t:`${y}年`}),mon=(y,m)=>({a:`${y}-${p(m)}-01`,b:`${y}-${p(m)}-31`,t:`${y}年${m}月`}),
+    day=(y,m,d)=>{const x=new Date(y,m-1,d);if(x.getMonth()!==m-1||x.getDate()!==d) return null;const k=`${y}-${p(m)}-${p(d)}`;return {a:k,b:k,t:`${k}（${WD[x.getDay()]}）`};},yo=y=>y>=1970&&y<=2100,mo=m=>m>=1&&m<=12;
+  if(q==='今日'||q==='昨日') return day(...ymdOff(q==='今日'?0:1).split('-').map(Number));
+  if(q==='今月') return mon(Y,M);if(q==='先月') return M===1?mon(Y-1,12):mon(Y,M-1);if(q==='今年') return year(Y);if(q==='去年'||q==='昨年') return year(Y-1);
+  let m;if((m=/^(\d{4})年?$/.exec(q))) return yo(+m[1])?year(+m[1]):null;
+  if((m=/^(\d{4})(\d\d)(\d\d)$/.exec(q))||(m=/^(\d{4})[-\/.年](\d{1,2})[-\/.月](\d{1,2})日?$/.exec(q))) return yo(+m[1])&&mo(+m[2])?day(+m[1],+m[2],+m[3]):null;
+  if((m=/^(\d{4})[-\/.年](\d{1,2})[-\/.月]?$/.exec(q))) return yo(+m[1])&&mo(+m[2])?mon(+m[1],+m[2]):null;
+  if((m=/^(\d{1,2})[-\/月](\d{1,2})日?$/.exec(q))){if(!mo(+m[1])) return null;const d=day(Y,+m[1],+m[2]);return d&&d.a<=td?d:day(Y-1,+m[1],+m[2]);}
+  if((m=/^(\d{1,2})月$/.exec(q))) return mo(+m[1])?mon(+m[1]<=M?Y:Y-1,+m[1]):null;
+  return null;}
+// ---- 検索欄の下に出す候補 ----
+const LSUG={L:[],del:-1,t:0};
+function libCands(base,q){const L=[],cnt=c=>{const ok=libCOk(c);let n=0;for(const x of base) if(ok(x)) n++;return n;},top=(m,k)=>m.sort((a,b)=>b.p-a.p||b.n-a.n).slice(0,k),row=(c,n,alt)=>({c,n,alt});
+  const nm=new Map(),ev=new Map(),tg=new Map();
+  for(const [g] of base){for(const [x,k] of [[g.black,'b'],[g.white,'w']]) if(x){let o=nm.get(x);if(!o) nm.set(x,o={b:0,w:0});o[k]++;}
+    const e=String(g.event||'').trim();if(e) ev.set(e,(ev.get(e)||0)+1);if(g.tags) for(const t of g.tags) tg.set(t,(tg.get(t)||0)+1);}
+  const hit=x=>{const z=lnz(x).trim();return z.startsWith(q)?2:z.includes(q)?1:0;};
+  {const D=libDateQ(q);if(D){const c={k:'d',...D};L.push(row(c,cnt(c),[['以前',{k:'d',a:'',b:D.b,t:D.t+' 以前'}],['以降',{k:'d',a:D.a,b:'',t:D.t+' 以降'}]]));}}
+  {const r=rkNorm(q);if(/^\d+[dk]$/.test(r)){const c={k:'r',v:r,c:'ge'};L.push(row(c,cnt(c),[['以下',{k:'r',v:r,c:'le'}]]));}}
+  {const v=libLossQ(q);if(v==='') L.push({wait:'🧮 数字もつけてね（例：石損6）'});
+    else if(v!==null) for(const s of prMeNames().length?['','b','w']:['b','w']){const c={k:'l',v:+v,c:'le',s},n=cnt(c),d={...c,c:'ge'};if(n||cnt(d)) L.push(row(c,n,[['以上',d]]));}}
+  if(q[0]!=='#'){const by=new Map();for(const [x,o] of nm){const h=hit(x);if(!h) continue;const v=canonName(x.trim());const y=by.get(v);if(y) y.p=Math.max(y.p,h);else by.set(v,{v,p:h,n:0});} // サブ垢は代表の名前にまとめる
+    const K=new Map();for(const [x,o] of nm){const z=lnz(x).trim(),t=K.get(z);if(t){t.b+=o.b;t.w+=o.w;}else K.set(z,{b:o.b,w:o.w});}
+    for(const y of by.values()){y.b=y.w=0;for(const z of new Set(aliasMembers(y.v).map(x=>lnz(x).trim()))){const o=K.get(z);if(o){y.b+=o.b;y.w+=o.w;}}y.n=y.b+y.w;}
+    for(const y of top([...by.values()],6)) L.push(row({k:'n',v:y.v,s:''},y.n,[['● 黒',{k:'n',v:y.v,s:'b'}],['○ 白',{k:'n',v:y.v,s:'w'}]]));
+    for(const y of top([...ev].map(([v,n])=>({v,n,p:hit(v)})).filter(x=>x.p),4)) L.push(row({k:'e',v:y.v},y.n));
+    if(q.length>1){const N=[...new Set(OPN.map(e=>e[1]))].filter(hit),rdy=N.length&&!!libOpSet(N[0]);
+      if(N.length&&!rdy) L.push({wait:'📖 定石をしらべています…'});
+      else for(const y of top(N.map(v=>{const S1=libOpSet(v);let n=0;if(S1.size) for(const x of base) if(S1.has(x[1])) n++;return {v,n,p:hit(v)};}).filter(x=>x.n),5)) L.push(row({k:'o',v:y.v},y.n,[['で終わる',{k:'o',v:y.v,x:1}]]));}}
+  {const z=q.replace(/^#/,'');if(z) for(const y of top([...tg].map(([v,n])=>({v,n,p:lnz(v).startsWith(z)?2:lnz(v).includes(z)?1:0})).filter(x=>x.p),4)) L.push(row({k:'g',v:y.v},y.n));}
+  return L;}
+function libSugRender(){const el=$id('libSug');if(!el||el.classList.contains('hide')) return;const raw=$id('libQ').value.trim(),keep=LIB.q;let L=[];
+  if(!raw){if(prMeNames().length) L.push({c:{me:'x'},t:'👤 自分の対局',alt:[['● 黒',{me:'b'}],['○ 白',{me:'w'}]]});
+    if(S.cur>0||!isStdRoot()) L.push({c:{pos:1},t:'📍 いまの盤の局面を含む棋譜'});
+    libPreGet().forEach((x,i)=>L.push({c:{pre:i},t:'💾 '+x.name,alt:[[LSUG.del===i?'本当に消す':'🗑️',{del:i}]]}));}
+  else{LIB.q='';let base;try{base=libFiltered();}finally{LIB.q=keep;}
+    let n=0;{const W=libWords(raw).map(libWordOk);for(const x of base) if(W.every(f=>f(x))) n++;}
+    L.push({c:{txt:1},t:`🔎 「${raw}」を含む棋譜`,n});
+    let C=libCands(base,lnz(raw)),pre='';const m=/^(.*?\s)((?:終盤)?石損\s*[\d０-９]*|\S+)$/.exec(raw);
+    if(!C.length&&m){pre=m[1].trim();const W=libWords(pre).map(libWordOk);C=libCands(base.filter(x=>W.every(f=>f(x))),lnz(m[2]));} // 「名前 2026」のように続けて打ったときは、最後の言葉で候補を出す
+    for(const x of C) L.push(x.wait?x:{...x,t:libCText(x.c),pre});
+    if(!n&&L.length>1&&!L[1].wait) L.push(L.shift());} // 言葉では見つからないとき（日付など）は、候補を先に
+  if(LIB.cur!=='all') L.push({c:{all:1},t:'📂 すべてのフォルダからさがす'});
+  LSUG.L=L;el.innerHTML=L.map((x,i)=>x.wait?`<p class="st">${x.wait}</p>`:`<div class="lsr"><button class="m" data-s="${i}">${libEsc(x.t)}${x.n===undefined?'':` <small>${x.n.toLocaleString()}局</small>`}</button>${(x.alt||[]).map((a,j)=>`<button class="o" data-s="${i}" data-j="${j}"${a[0]==='🗑️'?' aria-label="この条件を消す"':''}>${a[0]}</button>`).join('')}</div>`).join('')||'<p class="st">名前・大会・日付（2026/12 など）・定石・段位（6d、六段）・終盤石損（石損6）・コメントでさがせます</p>';}
+function libSugShow(on){const el=$id('libSug');if(!el) return;LSUG.del=-1;if(on===!el.classList.contains('hide')) return;el.classList.toggle('hide',!on);if(on) libSugRender();}
+function libToList(){const c=$id('libCs');(c&&c.innerHTML?c:$id('libHd')).scrollIntoView({block:'start'});}
+function libSugPick(x,c){const inp=$id('libQ'),f=LIB.f||(LIB.f={});
+  if(c.del!==undefined){if(LSUG.del!==c.del) LSUG.del=c.del;else{const L=libPreGet(),d=L.splice(c.del,1)[0];LSUG.del=-1;libPrePut(L);if(d) toast(`「${d.name}」を消しました`,2000);const p=$id('libFP');if(!p.classList.contains('hide')) libFPanel();}libSugRender();return;}
+  if(c.all){LIB.cur='all';LIB.shown=200;libRender();render();if(inp.value.trim()) libSugRender();else{libSugShow(false);inp.blur();}return;}
+  libSugShow(false);inp.blur();clearTimeout(LSUG.t);
+  if(c.pre!==undefined){const y=libPreGet()[c.pre];if(y) libPreUse(y);libToList();return;}
+  if(c.txt) LIB.q=inp.value.trim();
+  else if(c.me){if(c.me==='x'){f.mine='on';f.side='all';}else f.side=c.me;}
+  else if(c.pos) libSetPos(true);
+  else{LIB.q=x.pre||'';inp.value=LIB.q;const same=y=>y.k===c.k&&(c.k==='l'?y.s===c.s&&y.c===c.c:c.k==='d'?y.t===c.t:y.v===c.v);f.c=[...(f.c||[]).filter(y=>!same(y)),c];}
+  libFApply();libToList();}
+function libSugInit(){const inp=$id('libQ'),el=$id('libSug');
+  const go=()=>{LIB.q=inp.value.trim();LIB.shown=200;libRenderList();libSugShow(true);libSugRender();};
+  inp.oninput=()=>{clearTimeout(LSUG.t);if(LIB.games.length>3000) LSUG.t=setTimeout(go,140);else go();}; // 多いときは、打ち終わるのを少し待つ
+  inp.onfocus=()=>{libSugShow(true);setTimeout(()=>{const y=inp.getBoundingClientRect().top;if(y>innerHeight*.3||y<70) inp.scrollIntoView({block:'start'});},60);};
+  inp.onkeydown=e=>{if(e.isComposing) return;if(e.key==='Enter'){clearTimeout(LSUG.t);go();const x=LSUG.L[0];if(x&&x.c&&!x.c.txt&&inp.value.trim()&&x.n) libSugPick(x,x.c);else{libSugShow(false);inp.blur();libToList();}}else if(e.key==='Escape') libSugShow(false);};
+  el.onclick=e=>{const b=e.target.closest('[data-s]');if(!b) return;const x=LSUG.L[+b.dataset.s];if(x) libSugPick(x,b.dataset.j===undefined?x.c:x.alt[+b.dataset.j][1]);};
+  document.addEventListener('pointerdown',e=>{if(!e.target.closest('.lqw')) libSugShow(false);},true);}
 // ---- 並び順・しぼりこみ ----
 const LF_KEY='oa_libf',LO_KEY='oa_libord';
 LIB.f=(()=>{try{return JSON.parse(localStorage.getItem(LF_KEY))||{};}catch(e){return {};}})();
@@ -9133,6 +9361,7 @@ function libApplyF(gs){const f=LIB.f||{};const names=typeof prMeNames==='functio
   if(f.fav==='on') gs=gs.filter(([g])=>!!g.fav);
   if(f.opp){const grp=(typeof aliasMembers==='function'?aliasMembers(f.opp):[f.opp]).map(x=>String(x).toLowerCase());gs=gs.filter(([g])=>[g.black,g.white].some(x=>grp.includes(String(x||'').trim().toLowerCase())));}
   if(f.op) gs=gs.filter(([g])=>typeof gameOpening==='function'&&gameOpening(g)===f.op);
+  for(const c of f.c||[]) gs=gs.filter(libCOk(c));
   if(f.ana==='on') gs=gs.filter(([g])=>!!g.ana);
   if(f.cm==='on') gs=gs.filter(([g])=>!!(g.comment||(g.mc&&Object.keys(g.mc).length)||(g.vars||[]).some(v=>v.mc&&Object.keys(v.mc).length)));
   return gs;}
@@ -9184,38 +9413,39 @@ function libFPanel(){const f=LIB.f||(LIB.f={});const names=typeof prMeNames==='f
   const op=document.getElementById('lfOp');op.onchange=()=>{f.op=op.value;apply();};const oi=document.getElementById('lfOpp');oi.onchange=()=>{f.opp=oi.value.trim();apply();};
   document.getElementById('lfPre').onclick=async e=>{const b=e.target.closest('button');if(!b) return;e.stopPropagation();let L=[];try{L=JSON.parse(localStorage.getItem('oa_libpre'))||[];}catch(x){}
     if(b.dataset.predel){try{localStorage.removeItem('oa_libpre');}catch(x){}libFPanel();toast('保存した条件を消しました',2000);return;}
-    if(b.dataset.presave){const nm=await libPrompt('この条件の名前','条件'+(L.length+1));if(!nm) return;L.push({name:nm,f:JSON.parse(JSON.stringify(LIB.f)),ord:LIB.ord});try{localStorage.setItem('oa_libpre',JSON.stringify(L));}catch(x){}libFPanel();return;}
-    const x=L[+b.dataset.pre];if(!x) return;LIB.f=JSON.parse(JSON.stringify(x.f));LIB.ord=x.ord||LIB.ord;try{localStorage.setItem(LO_KEY,LIB.ord);}catch(z){}document.getElementById('libOrd').value=LIB.ord;apply();libFPanel();toast(`💾「${x.name}」の条件にしました`,2500);};
+    if(b.dataset.presave){libPreSave();return;}
+    const x=L[+b.dataset.pre];if(x) libPreUse(x);};
   const fr=document.getElementById('lfFrom'),to=document.getElementById('lfTo');if(fr) fr.onchange=()=>{f.from=fr.value;apply();};if(to) to.onchange=()=>{f.to=to.value;apply();};}
 function libAllTags(){const m=new Map();for(const g of LIB.games) for(const t of g.tags||[]) m.set(t,(m.get(t)||0)+1);return [...m.entries()].sort((a,b)=>b[1]-a[1]);}
 function libRenderList(){
   const el=document.getElementById('libList');if(!el) return;
   {const tb=document.getElementById('libTags');if(tb){const T=libAllTags().slice(0,10);const h=T.map(([t,c])=>`<button class="tg${(LIB.q||'').split(/\s+/).includes('#'+t)?' on':''}" data-t="${libEsc(t)}">#${libEsc(t)} <small>${c}</small></button>`).join('');if(tb._h!==h){tb.innerHTML=h;tb._h=h;}
     tb.onclick=e=>{const b=e.target.closest('[data-t]');if(!b) return;const tag='#'+b.dataset.t;let w=(LIB.q||'').split(/\s+/).filter(Boolean);w=w.includes(tag)?w.filter(x=>x!==tag):[...w,tag];LIB.q=w.join(' ');document.getElementById('libQ').value=LIB.q;LIB.shown=200;libRenderList();};}}
-  const gs=libFiltered();document.getElementById('libCnt').textContent=gs.length.toLocaleString();
+  const gs=libFiltered(),wait=libNeedIdx();document.getElementById('libCnt').textContent=gs.length.toLocaleString();libChipRow();
+  if(LSEL.on){const ids=new Set(gs.map(x=>x[0].id));for(const i of LSEL.set) if(!ids.has(i)) LSEL.set.delete(i);LSEL.all=ids;}el.classList.toggle('lsm',LSEL.on);libSelBar();
   const names=typeof prMeNames==='function'?prMeNames():[];
-  let sub=LIB.posOnly?(libIndexReady()?'この局面を含む棋譜':'索引を作成中…'):'';
+  let sub=wait?'索引を作成中…':LIB.posOnly?'この局面を含む棋譜':'';
   if(names.length&&gs.length&&gs.length<=50000){let w=0,l=0,d=0;for(const [g] of gs){const s=prSideOf(g,names);if(s!==1&&s!==2) continue;const v=libMargin(g);if(v===null) continue;const my=s===1?v:-v;if(my>0) w++;else if(my<0) l++;else d++;}
     if(w+l+d) sub=(sub?sub+' · ':'')+`自分 ${w}勝${l}敗${d?d+'分':''}（勝率 ${Math.round((w+d/2)/(w+l+d)*100)}%）`;}
   document.getElementById('libSub').textContent=sub;libFBadge();
   const sorted=libSorted(gs);const byDay=LIB.ord==='new'||LIB.ord==='old';const dayN=new Map();if(byDay) for(const [g] of sorted){const d=libWhen(g).slice(0,10);const o=dayN.get(d)||{n:0,w:0,l:0};o.n++;if(names.length){const s=prSideOf(g,names),v=libMargin(g);if((s===1||s===2)&&v!==null){const my=s===1?v:-v;if(my>0) o.w++;else if(my<0) o.l++;}}dayN.set(d,o);}
-  let lastDay=null;
+  let lastDay=null;const LS=[...new Set(((LIB.f||{}).c||[]).filter(c=>c.k==='l').map(c=>c.s))];
   const rows=sorted.slice(0,LIB.shown).map(([g])=>{let hd='';
     if(byDay){const d=libWhen(g).slice(0,10);if(d!==lastDay){lastDay=d;const dt=d?new Date(+d.slice(0,4),+d.slice(5,7)-1,+d.slice(8,10)):null;hd=`<div class="lday">${d?`${d}（${WD[dt.getDay()]}）`:'日付なし'}<small>${(o=>`${o.n}局${o.w+o.l?` · ${o.w}勝${o.l}敗`:''}`)(dayN.get(d))}</small></div>`;}}
     const my=names.length?prSideOf(g,names):0;const mv=libMargin(g);const mres=(my===1||my===2)&&mv!==null?(my===1?mv:-mv):null;
     const rk=x=>x?`<span style="color:var(--dim);font-size:11px">(${libEsc(rkShow(x))})</span>`:'';const title=(g.black||g.white)?`<span class="p">${libEsc(g.black||'?')}${rk(g.blackRank)}</span> <span class="p">vs ${libEsc(g.white||'?')}${rk(g.whiteRank)}</span>`:libEsc(g.event||g.moves.slice(0,24)+'…');
-    const when=libWhenText(g);const sub=[byDay&&when.length>14?when.slice(14).trim():when,g.black||g.white?g.event:'',`${g.moves.length/2}手`,...(g.tags||[]).map(t=>'#'+t),g.vars&&g.vars.length?`分岐${g.vars.length}`:'',g.comment||(g.mc&&Object.keys(g.mc).length)?'💬':''].filter(Boolean).map(x=>`<span>${libEsc(x)}</span>`).join(' · ');
-    return hd+`<div class="lsw"><div class="lrow${g.id===S.libId?' on':''}${mres===null?'':mres>0?' resW':mres<0?' resL':' resD'}" data-id="${g.id}"><div style="min-width:0"><div class="t">${title}</div><div class="s">${sub}</div></div><div style="display:flex;align-items:center;gap:6px"><span class="r">${mres!==null?`<b class="mr">${mres>0?'勝':mres<0?'負':'分'}</b>`:''}${libEsc(libResultText(g,mres!==null))}</span><button class="x fav${g.fav?' on':''}" data-fav="${g.id}" aria-label="お気に入り">${g.fav?'★':'☆'}</button></div></div></div>`;}).join('');
-  LSW.w=null;el.innerHTML=rows+(gs.length>LIB.shown?`<div class="empty"><button class="btn" data-more="1">さらに表示（残り${gs.length-LIB.shown}局）</button></div>`:'')+(gs.length?'':(typeof emptyBox==='function'?emptyBox(LIB.games.length?'条件に合う棋譜がありません':'まだ棋譜がありません',LIB.games.length?'絞りこみを変えてみてね':'棋譜Boxの .kbz や WTHOR、テキストの棋譜を取り込めます',LIB.games.length?'':'<button class="btn" data-mv="1">📦 Safari などから引っこす</button>'):'<div class="empty">棋譜がありません</div>'));
+    const when=libWhenText(g);const sub=[...LS.map(s=>{const v=libLossOf(g,s);return v===null?'':`${s==='b'?'黒の':s==='w'?'白の':''}終盤石損 ${v}`;}),byDay&&when.length>14?when.slice(14).trim():when,g.black||g.white?g.event:'',`${g.moves.length/2}手`,...(g.tags||[]).map(t=>'#'+t),g.vars&&g.vars.length?`分岐${g.vars.length}`:'',g.comment||(g.mc&&Object.keys(g.mc).length)?'💬':''].filter(Boolean).map(x=>`<span>${libEsc(x)}</span>`).join(' · ');
+    return hd+`<div class="lsw"><div class="lrow${g.id===S.libId?' on':''}${mres===null?'':mres>0?' resW':mres<0?' resL':' resD'}${LSEL.on&&LSEL.set.has(g.id)?' lpk':''}" data-id="${g.id}">${LSEL.on?'<i class="lck">✓</i>':''}<div style="min-width:0"><div class="t">${title}</div><div class="s">${sub}</div></div><div style="display:flex;align-items:center;gap:6px"><span class="r">${mres!==null?`<b class="mr">${mres>0?'勝':mres<0?'負':'分'}</b>`:''}${libEsc(libResultText(g,mres!==null))}</span><button class="x fav${g.fav?' on':''}" data-fav="${g.id}" aria-label="お気に入り">${g.fav?'★':'☆'}</button></div></div></div>`;}).join('');
+  LSW.w=null;el.innerHTML=rows+(gs.length>LIB.shown?`<div class="empty"><button class="btn" data-more="1">さらに表示（残り${gs.length-LIB.shown}局）</button></div>`:'')+(gs.length?'':wait?'<div class="empty">しらべています…</div>':(typeof emptyBox==='function'?emptyBox(LIB.games.length?'条件に合う棋譜がありません':'まだ棋譜がありません',LIB.games.length?'絞りこみを変えてみてね':'棋譜Boxの .kbz や WTHOR、テキストの棋譜を取り込めます',LIB.games.length?'':'<button class="btn" data-mv="1">📦 Safari などから引っこす</button>'):'<div class="empty">棋譜がありません</div>'));
 }
-// 棋譜の行を左にスライドすると「編集」「削除」が出る（パソコンでは右クリック）。ボタンは出すときに作る
-const LSW={w:null,pos:0,W:136};
+// 棋譜の行を左にスライドすると「移動」「編集」「削除」が出る（パソコンでは右クリック）。ボタンは出すときに作る
+const LSW={w:null,pos:0,W:186};
 function libSwPut(w,p){LSW.w=w;LSW.pos=p;const r=w.querySelector('.lrow');r.style.transform=p?`translateX(${p}px)`:'';
-  if(p&&!w.classList.contains('sw')){w.classList.add('sw');if(!w.querySelector('.lsa')) w.insertAdjacentHTML('afterbegin','<div class="lsa"><button data-lact="ed"><i>✏️</i>編集</button><button data-lact="del"><i>🗑️</i>削除</button></div>');}}
+  if(p&&!w.classList.contains('sw')){w.classList.add('sw');if(!w.querySelector('.lsa')) w.insertAdjacentHTML('afterbegin','<div class="lsa"><button data-lact="mv"><i>📁</i>移動</button><button data-lact="ed"><i>✏️</i>編集</button><button data-lact="del"><i>🗑️</i>削除</button></div>');}}
 function libSwRest(w,p){w.classList.remove('drag');libSwPut(w,p);if(!p){LSW.w=null;setTimeout(()=>{if(LSW.w!==w) w.classList.remove('sw');},220);}}
 function libSwClose(){if(LSW.w) libSwRest(LSW.w,0);}
 function libSwInit(el){let x0=0,y0=0,from=0,lock=2,w=null,moved=false;
-  el.addEventListener('touchstart',e=>{moved=false;const r=e.target.closest('.lrow');w=r&&r.parentNode;lock=w&&e.touches.length===1?0:2;x0=e.touches[0].clientX;y0=e.touches[0].clientY;
+  el.addEventListener('touchstart',e=>{moved=false;const r=e.target.closest('.lrow');w=r&&!LSEL.on&&r.parentNode;lock=w&&e.touches.length===1?0:2;x0=e.touches[0].clientX;y0=e.touches[0].clientY;
     if(LSW.w&&LSW.w!==w&&!e.target.closest('.lsa')) libSwClose();from=LSW.w===w?LSW.pos:0;},{passive:true});
   el.addEventListener('touchmove',e=>{if(lock===2) return;const dx=e.touches[0].clientX-x0,dy=e.touches[0].clientY-y0;
     if(!lock){if(Math.max(Math.abs(dx),Math.abs(dy))<8) return;if(Math.abs(dx)<=Math.abs(dy)||(dx>0&&!from)){lock=2;return;}lock=1;moved=true;w.classList.add('drag');}
@@ -9223,22 +9453,55 @@ function libSwInit(el){let x0=0,y0=0,from=0,lock=2,w=null,moved=false;
   const end=ok=>{if(lock!==1) return;lock=2;const p=LSW.pos;libSwRest(w,ok&&(from?p<-LSW.W*.7:p<-LSW.W*.35)?-LSW.W:0);};
   el.addEventListener('touchend',()=>end(true),{passive:true});el.addEventListener('touchcancel',()=>end(false),{passive:true});
   el.addEventListener('click',e=>{if(e.target.closest('.lsa')) return;if(moved||LSW.w){moved=false;libSwClose();e.stopPropagation();}},true); // 開いているときのタップは、閉じるだけ
-  el.addEventListener('contextmenu',e=>{const r=e.target.closest('.lrow');if(!r) return;e.preventDefault();if(LSW.w!==r.parentNode){libSwClose();libSwRest(r.parentNode,-LSW.W);}});}
-// 削除。8秒のあいだは「元に戻す」で、もとの場所に戻せる
-const LDEL={list:[],t:0};
-function libDelete(g){const i=LIB.games.indexOf(g);if(i<0) return;const open=S.libId===g.id;LIB.games=LIB.games.filter(x=>x!==g);if(open) S.libId=null;LDEL.list.push([g,i,open]);LSW.w=null;libSave();libRender();render();
+  el.addEventListener('contextmenu',e=>{const r=e.target.closest('.lrow');if(!r||LSEL.on) return;e.preventDefault();if(LSW.w!==r.parentNode){libSwClose();libSwRest(r.parentNode,-LSW.W);}});}
+// 「元に戻す」の帯。8秒で消える。end は、帯が消えるとき（ほかの帯に変わるときも）の後片づけ
+const LUN={t:0,end:null};
+function libUndoBar(msg,undo,end=null){if(LUN.end&&LUN.end!==end) LUN.end();LUN.end=end;clearTimeout(LUN.t);
   let b=document.getElementById('libUndo');if(!b){b=document.createElement('div');b.id='libUndo';b.className='lundo';b.innerHTML='<span></span><button>元に戻す</button>';document.body.appendChild(b);}
-  const n=LDEL.list.length;b.firstChild.textContent=n>1?`${n}局を削除しました`:`${g.black||g.white?`${g.black||'?'} vs ${g.white||'?'}`:'棋譜'} を削除しました`;
-  const end=()=>{clearTimeout(LDEL.t);LDEL.list=[];b.remove();};
-  b.lastChild.onclick=()=>{const L=LDEL.list.reverse();end();const a=LIB.games.slice();
-    for(const [x,k,op] of L){if(!LIB.folders.some(f=>f.id===x.folder)) x.folder=LIB.folders[0].id;a.splice(Math.min(k,a.length),0,x);if(op&&!S.libId&&kifuStr()===x.moves) S.libId=x.id;}
-    LIB.games=a;libSave();libRender();render();toast('元に戻しました',2000);};
-  clearTimeout(LDEL.t);LDEL.t=setTimeout(end,8000);}
+  const fin=()=>{clearTimeout(LUN.t);const f=LUN.end;LUN.end=null;b.remove();if(f) f();};
+  b.firstChild.textContent=msg;b.lastChild.onclick=()=>{undo();fin();toast('元に戻しました',2000);};LUN.t=setTimeout(fin,8000);}
+const libVs=g=>g.black||g.white?`${g.black||'?'} vs ${g.white||'?'}`:'棋譜';
+// 削除（1局でも、何局でも）。「元に戻す」で、もとの順番に戻る。続けて消した分はまとめて戻す
+const LDEL={snap:null,del:new Set(),open:null};const libDelEnd=()=>{LDEL.snap=null;LDEL.del.clear();LDEL.open=null;};
+function libDelete(x){const D=new Set([].concat(x).filter(g=>LIB.games.includes(g)));if(!D.size) return;
+  if(!LDEL.snap) LDEL.snap=LIB.games;for(const g of D){LDEL.del.add(g);if(S.libId===g.id){LDEL.open=g;S.libId=null;}}
+  LIB.games=LIB.games.filter(g=>!D.has(g));LSW.w=null;libSave();libRender();render();
+  const n=LDEL.del.size;libUndoBar(n>1?`${n.toLocaleString()}局を削除しました`:`${libVs([...D][0])} を削除しました`,()=>{
+    const old=new Set(LDEL.snap),now=new Set(LIB.games),a=LDEL.snap.filter(g=>now.has(g)||LDEL.del.has(g)).concat(LIB.games.filter(g=>!old.has(g))),g0=LDEL.open;
+    for(const g of LDEL.del) if(!LIB.folders.some(f=>f.id===g.folder)) g.folder=LIB.folders[0].id;
+    if(g0&&!S.libId&&kifuStr()===g0.moves) S.libId=g0.id;LIB.games=a;libSave();libRender();render();},libDelEnd);}
+// 手順の変わらない保存。局面の索引をそのまま使えるので、作り直さない
+function libSaveKeep(x){const r=libIndexReady();libSave(x);if(r) LIX.ver=LIB.ver;}
+// フォルダを移す
+function libMoveGames(gs,fid,made){const L=gs.filter(g=>LIB.games.includes(g)&&g.folder!==fid).map(g=>[g,g.folder]),fo=LIB.folders.find(f=>f.id===fid);if(!fo||!L.length) return;
+  const put=()=>{LSW.w=null;libSaveKeep(L.map(x=>x[0]));libRender();render();};for(const x of L) x[0].folder=fid;put();
+  libUndoBar(`${L.length>1?L.length.toLocaleString()+'局':libVs(L[0][0])} を「${fo.name}」へ移しました`,()=>{
+    for(const [g,o] of L) if(g.folder===fid) g.folder=LIB.folders.some(f=>f.id===o)?o:LIB.folders[0].id;
+    if(made&&!LIB.games.some(g=>g.folder===fid)){LIB.folders=LIB.folders.filter(f=>f.id!==fid);if(LIB.cur===fid) LIB.cur='all';}put();});}
+function libMoveAsk(gs){if(!gs.length) return;const here=new Set(gs.map(g=>g.folder)),n=new Map();for(const g of LIB.games) n.set(g.folder,(n.get(g.folder)||0)+1);
+  openSheet(`<h2>📁 どこへ移す？</h2><p class="st">${gs.length>1?`えらんだ ${gs.length.toLocaleString()}局`:libEsc(libVs(gs[0]))}</p><div class="lmv">${LIB.folders.map((f,i)=>{const h=here.size===1&&here.has(f.id);return `<button class="btn" data-i="${i}"${h?' disabled':''}><span>${libEsc(f.name)}</span><small>${h?'いまここ':(n.get(f.id)||0).toLocaleString()+'局'}</small></button>`;}).join('')}<button class="btn pri" data-i="new"><span>＋ 新しいフォルダ</span></button></div>${CLOSE_ROW}`);
+  $id('sb').querySelector('.lmv').onclick=async e=>{const b=e.target.closest('[data-i]');if(!b) return;closeSheet();let f=LIB.folders[+b.dataset.i],made=false;
+    if(b.dataset.i==='new'){const nm=await libPrompt('新しいフォルダ名','フォルダ'+(LIB.folders.length+1));if(!nm) return;f=LIB.folders.find(x=>x.name===nm);if(!f){f={id:libUid(),name:nm};LIB.folders.push(f);made=true;}}
+    libSelSet(false);libMoveGames(gs,f.id,made);};}
+// ---- ☑️ えらぶ: 何局かまとめて移動・削除。一覧に出ていない（条件に合わない）棋譜は、えらばれない ----
+const LSEL={on:false,set:new Set(),all:new Set()};
+function libSelBar(){const b=$id('libBar');b.classList.toggle('hide',!LSEL.on);$id('p-lib').classList.toggle('selm',LSEL.on);$id('libSelB').textContent=LSEL.on?'やめる':'☑️ えらぶ';if(!LSEL.on) return;
+  const n=LSEL.set.size;b.firstChild.textContent=n.toLocaleString()+'局';b.querySelector('[data-b=all]').textContent=n&&n===LSEL.all.size?'外す':'ぜんぶ';for(const k of ['mv','del']) b.querySelector(`[data-b=${k}]`).disabled=!n;}
+function libSelSet(on){if(LSEL.on===on) return;LSEL.on=on;LSEL.set.clear();libRenderList();}
+function libSelInit(){$id('libSelB').onclick=()=>{libSwClose();libSelSet(!LSEL.on);if(LSEL.on) libToList();};
+  $id('libBar').onclick=e=>{const b=e.target.closest('[data-b]');if(!b) return;const k=b.dataset.b,gs=LIB.games.filter(g=>LSEL.set.has(g.id));
+    if(k==='end') libSelSet(false);
+    else if(k==='all'){if(LSEL.set.size===LSEL.all.size) LSEL.set.clear();else LSEL.set=new Set(LSEL.all);libRenderList();}
+    else if(k==='mv') libMoveAsk(gs);
+    else if(k==='del'&&gs.length){if(gs.length===1){libSelSet(false);libDelete(gs);return;}
+      openSheet(`<h2>🗑️ ${gs.length.toLocaleString()}局を<wbr>削除しますか？</h2><p class="st">消したあと8秒のあいだは「元に戻す」で戻せます</p><div class="row"><button class="btn" data-x>やめる</button><button class="btn pri" id="lsDel" style="background:#c2413d;border-color:#c2413d;color:#fff">削除する</button></div>`);
+      $id('lsDel').onclick=()=>{closeSheet();libSelSet(false);libDelete(gs);};}};}
 function libListClick(e){
   const more=e.target.closest('[data-more]');if(more){LIB.shown+=200;libRenderList();return;}
-  const fv=e.target.closest('[data-fav]');if(fv){const g=LIB.games.find(x=>x.id===fv.dataset.fav);if(g){g.fav=!g.fav;if(!g.fav) delete g.fav;libSave(g);libRenderList();}return;}
+  if(LSEL.on){const r=e.target.closest('.lrow');if(r){const i=r.dataset.id,on=!LSEL.set.has(i);if(on) LSEL.set.add(i);else LSEL.set.delete(i);r.classList.toggle('lpk',on);libSelBar();}return;}
+  const fv=e.target.closest('[data-fav]');if(fv){const g=LIB.games.find(x=>x.id===fv.dataset.fav);if(g){g.fav=!g.fav;if(!g.fav) delete g.fav;libSaveKeep(g);libRenderList();}return;}
   const ab=e.target.closest('[data-lact]');
-  if(ab){const g=LIB.games.find(x=>x.id===ab.closest('.lsw').querySelector('.lrow').dataset.id);if(g){if(ab.dataset.lact==='del') libDelete(g);else{libSwClose();openSave(g);}}return;}
+  if(ab){const g=LIB.games.find(x=>x.id===ab.closest('.lsw').querySelector('.lrow').dataset.id);if(g){const k=ab.dataset.lact;if(k==='del') libDelete(g);else{libSwClose();if(k==='mv') libMoveAsk([g]);else openSave(g);}}return;}
   const row=e.target.closest('.lrow');if(!row) return;
   const g=LIB.games.find(x=>x.id===row.dataset.id);if(!g) return;
   if(cfg.mode!=='study'){cfg.mode='study';saveCfg();}
@@ -9328,23 +9591,56 @@ function libOnRender(n){
     sl.innerHTML=Object.entries(st).sort((a,b)=>b[1].n-a[1].n).map(([sq,o])=>`<span><b>${sqName(+sq)}</b> ${o.n}局${o.sc?` · 勝率${Math.round((o.w+o.d/2)/o.sc*100)}%`:''}${o.nd?` · 平均${(o.sum/o.nd>0?'+':'')+(o.sum/o.nd).toFixed(1)}`:''}</span>`).join('');
   }else sl.innerHTML='';
   const g=LIB.games.find(x=>x.id===S.libId);
-  const pcKey=libKey(n.b,n.me)[0];
-  const show=cfg.mode!=='edit'&&(g||LIB.pc[pcKey]);
+  const pcF=pcFind(n);
+  const show=cfg.mode!=='edit'&&(g||pcF[2]||cfg.mode!=='play');
   box.classList.toggle('hide',!show);if(!show) return;
-  const tx=document.getElementById('libCmtTx'),pc=document.getElementById('libPcTx');
+  const tx=document.getElementById('libCmtTx');
   const onVar=g&&S.libLine>0;
-  const nk=(g?g.id:'')+'|'+libMoveNo()+'|'+libKey(n.b,n.me)[0];if(box._k!==nk){box._k=nk;if(document.activeElement!==tx) box._oc=false;if(document.activeElement!==pc) box._op=false;}
+  const nk=(g?g.id:'')+'|'+libMoveNo()+'|'+libKey(n.b,n.me)[0];if(box._k!==nk){box._k=nk;if(document.activeElement!==tx) box._oc=false;}
+
   const vEl=document.getElementById('libVars');
   if(g&&g.vars&&g.vars.length){const h='<span class="lb">分岐</span>'+['本譜',...g.vars.map((_,i)=>'分岐'+(i+1))].map((t,i)=>`<span class="m${(S.libLine||0)===i?' on':''}" data-line="${i}" style="cursor:pointer">${t}</span>`).join('');if(vEl._h!==h){vEl.innerHTML=h;vEl._h=h;}vEl.style.display='';}else{vEl.style.display='none';vEl._h='';}
   document.getElementById('libCmtLb').textContent=g?`この手のコメント（${onVar?'分岐'+S.libLine+' · ':''}${libEsc(g.black||'?')} vs ${libEsc(g.white||'?')} · ${libMoveNo()}手目）`:'';
-  if(document.activeElement!==tx){const mc=libCurMC(g);tx.value=mc?mc[libMoveNo()]||'':'';}
-  if(document.activeElement!==pc){const [key]=libKey(n.b,n.me);pc.value=LIB.pc[key]||'';}
+  if(document.activeElement!==tx){const mc=libCurMC(g);tx.value=mc?mc[libMoveNo()]||'':'';}cmtLinks();
+  {const [,ps,raw]=pcF;box._pc=!!raw;if(raw){const v=pcDec(raw,ps),el=document.getElementById('libPcV'),ow=pcLits(raw,v);
+    const h=/[\u200B\u200C]/.test(raw)?pcHtml(v,-1,true):linkEsc(v);if(el._h!==h){el.innerHTML=h;el._h=h;} // 書いたときのままの言葉は、ボタンを押すか書き直すまで変わらない
+    const o=document.getElementById('pcO'),oh=ow.length?`<span class="lb">「${ow.map(libEsc).join('・')}」は書いたときのまま</span> <button type="button" class="lk">いまの向きでおぼえる</button>`:'';if(o._h!==oh){o.innerHTML=oh;o._h=oh;}}}
   box._cOK=!!(g&&!S.main);libCmtFold();
   if(LIB.posOnly) libRenderList();
 }
+// ---- 📌 局面コメントを書く画面（入力パレットつき） ----
+// 文字の欄 #pcTx の後ろに同じ文字の #pcB を重ね、向きに合わせて変わる言葉の印と、キーボードを閉じている間の入力位置を見せる
+function pcEdit(){if(document.getElementById('pcEd')) return;const n=node(),[key,sy,raw0]=pcFind(n),old=pcDec(raw0,sy);
+  const fl=cfg.flip==='on',nb=n.b,ix=[0,1,2,3,4,5,6,7].map(i=>fl?7-i:i),bt=(w,a,c='',t=w)=>`<button type="button" data-w="${w}" class="${c}"${a?` style="grid-area:${a}"`:''}>${t}</button>`;
+  const el=document.createElement('div');el.id='pcEd';el.className='pcEd';el.setAttribute('role','dialog');el.setAttribute('aria-label','局面コメント');
+  el.innerHTML=`<div class="pcE"><div class="pcH"><button type="button" class="lk" id="pcNo">やめる</button><b>📌 局面コメント</b><button type="button" class="btn pri" id="pcOk">完了</button></div>
+  <div class="pcX"><div class="pcB" id="pcB" aria-hidden="true"></div><textarea id="pcTx" rows="4" placeholder="例: f4 と e3 でまよう。左辺はあとで"></textarea></div>
+  <div class="pcK"><div class="seg" id="pcSeg"><button type="button" class="jp on" data-v="pal">🧭 入力パレット</button><button type="button" class="jp" data-v="kb">⌨️ キーボード</button></div><button type="button" class="pk" id="pcNl" aria-label="改行">改行</button><button type="button" class="pk" id="pcBs" aria-label="1つ消す">⌫</button></div>
+  <div class="pcPal" id="pcPal"><div class="pcG">${bt('上辺','1/3/2/11')}${ix.map((c,x)=>bt('abcdefgh'[c]+'列',`2/${x+3}`,'ln')).join('')}${bt('左辺','3/1/11/2','','左<br>辺')}${ix.map((r,y)=>bt(r+1+'行',`${y+3}/2`,'ln')+ix.map((c,x)=>bt(sqName(r*8+c),`${y+3}/${x+3}`,'sq '+(nb[r*8+c]===1?'B':nb[r*8+c]===-1?'W':''))).join('')).join('')}${bt('右辺','3/11/11/12','','右<br>辺')}${bt('下辺','11/3/12/11')}</div>
+  <div class="pcD">${['左','右','上','下','左上','右上','左下','右下'].map(w=>bt(w)).join('')}</div></div>
+  <div class="pcN"><span class="lb"><mark class="pcm">色のついた言葉</mark>は、盤の向きに合わせて変わります</span>${raw0?'<button type="button" class="lk" id="pcDel">🗑️ 消す</button>':''}</div></div>`;
+  document.body.appendChild(el);const $=id=>document.getElementById(id),tx=$('pcTx'),bk=$('pcB');tx.value=old;tx.setSelectionRange(old.length,old.length);tx.scrollTop=tx.scrollHeight;
+  const kb=()=>document.activeElement===tx;
+  const show=()=>{bk.innerHTML=pcHtml(tx.value,kb()?-1:tx.selectionStart)+'\n';bk.scrollTop=tx.scrollTop;$('pcSeg').querySelectorAll('button').forEach(b=>b.classList.toggle('on',(b.dataset.v==='kb')===kb()));};
+  // 言葉を消したあとに残った、見えない印を片づける
+  const tidy=()=>{const t=tx.value;if(!t.includes(PC_M)) return;const ok=new Set(pcToks(t).map(x=>x[0]));let o='',c=tx.selectionStart,d=0;for(let i=0;i<t.length;i++){if(t[i]===PC_M&&!ok.has(i)){if(i<c) d++;continue;}o+=t[i];}if(o!==t){tx.value=o;tx.setSelectionRange(c-d,c-d);}};
+  const ins=w=>{const p=tx.selectionStart;tx.setRangeText(w,p,tx.selectionEnd,'end');const c=tx.selectionStart;if(c>=tx.value.length) tx.scrollTop=tx.scrollHeight;show();};
+  const back=()=>{let a=tx.selectionStart,b=tx.selectionEnd;const t=tx.value;if(a===b){while(a&&t[a-1]===PC_X) a--;if(!a) return;const k=pcToks(t).find(x=>x[1]===a);if(k) a=k[2]&&a-k[0]>3?a-2:k[0];else{a-=/[\uDC00-\uDFFF]/.test(t[a-1])&&a>1?2:1;}}tx.setRangeText('',a,b,'end');tidy();show();};
+  const end=()=>{document.removeEventListener('keydown',esc,true);tx.blur();el.remove();render();};
+  const ask=(b,t)=>{if(b.dataset.c==='1') return true;const o=b.textContent;b.dataset.c='1';b.textContent=t;b.style.color='var(--bad)';setTimeout(()=>{b.dataset.c='';b.textContent=o;b.style.color='';},3000);return false;};
+  const no=()=>{if(tx.value===old||ask($('pcNo'),'書いた分をすてる')) end();};
+  const esc=e=>{if(e.key==='Escape'&&!e.isComposing){e.stopPropagation();no();}};document.addEventListener('keydown',esc,true);
+  const put=v=>{if(v) LIB.pc[key]=v;else delete LIB.pc[key];libSave('meta');end();};
+  $('pcNo').onclick=no;$('pcOk').onclick=()=>{const v=tx.value.trim();put(pcStrip(v).trim()?pcEnc(v,sy):'');};
+  const dl=$('pcDel');if(dl) dl.onclick=()=>{if(ask(dl,'本当に消す')) put('');};
+  tx.oninput=e=>{if(!e.isComposing) tidy();show();};tx.oncompositionend=()=>{tidy();show();};tx.onfocus=tx.onblur=()=>show();tx.onscroll=()=>{bk.scrollTop=tx.scrollTop;};
+  $('pcSeg').onclick=e=>{const b=e.target.closest('button');if(!b) return;if(b.dataset.v==='kb') tx.focus();else tx.blur();show();};
+  // キーボードを出したままパレットを押しても、キーボードは閉じない
+  el.addEventListener('mousedown',e=>{if(e.target.closest('.pcPal,.pk')) e.preventDefault();});
+  $('pcPal').onclick=e=>{const b=e.target.closest('[data-w]');if(b) ins(PC_M+b.dataset.w);};$('pcNl').onclick=()=>ins('\n');$('pcBs').onclick=back;show();}
 function libCmtFold(){const box=document.getElementById('libCmt');if(!box) return;const $=id=>document.getElementById(id);
-  const tx=$('libCmtTx'),pc=$('libPcTx');
-  const sc=box._cOK&&(!!tx.value.trim()||document.activeElement===tx||box._oc),sp=!!pc.value.trim()||document.activeElement===pc||box._op;
+  const tx=$('libCmtTx');
+  const sc=box._cOK&&(!!tx.value.trim()||document.activeElement===tx||box._oc),sp=!!box._pc;
   $('libCmtW').style.display=sc?'':'none';$('libPcW').style.display=sp?'':'none';
   $('libCmtAdd').style.display=box._cOK&&!sc?'':'none';$('libPcAdd').style.display=sp?'none':'';
   $('libCmtAdds').style.display=(box._cOK&&!sc)||!sp?'':'none';}
@@ -9388,5 +9684,5 @@ if(!restored) newGame(); else settle();
 libInit();
 loadEval();
 </script>
-<style>.knupd{position:fixed;left:12px;right:12px;bottom:calc(var(--tbh,0px) + 16px + env(safe-area-inset-bottom));z-index:60;display:flex;align-items:center;gap:10px;padding:10px 12px 10px 16px;border-radius:16px;background:#24443a;color:#fff;font-size:14px;box-shadow:0 6px 24px rgba(0,0,0,.25)}.knupd span{flex:1}.knupd button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:7px 14px;background:#27a77c;color:#fff}.knupd i{font-style:normal;padding:4px 6px;opacity:.7}</style><script>(function(){const KN_BUILD="bd5479438c00";let shown=false,busy=false;async function chk(){if(shown||busy||!navigator.onLine)return;busy=true;try{const r=await fetch("./?u="+Date.now(),{cache:"no-store"});if(r.ok){const t=await r.text();const m=/KN_BUILD="([0-9a-f]{12})"/.exec(t);if(m&&m[1]!==KN_BUILD)show();else if(m)offSave(t,KN_BUILD);}}catch(e){}busy=false;}function show(){shown=true;const d=document.createElement("div");d.className="knupd";d.innerHTML="<span>✨ 新しいバージョンがあります</span><button>更新する</button><i>✕</i>";d.querySelector("button").onclick=()=>{location.replace("./?v="+Date.now());};d.querySelector("i").onclick=()=>d.remove();document.body.appendChild(d);}swNow().then(offShow);setTimeout(chk,8000);setInterval(chk,30*60*1000);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")setTimeout(chk,1500);});})();</script></body>
+<style>.knupd{position:fixed;left:12px;right:12px;bottom:calc(var(--tbh,0px) + 16px + env(safe-area-inset-bottom));z-index:60;display:flex;align-items:center;gap:10px;padding:10px 12px 10px 16px;border-radius:16px;background:#24443a;color:#fff;font-size:14px;box-shadow:0 6px 24px rgba(0,0,0,.25)}.knupd span{flex:1}.knupd button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:7px 14px;background:#27a77c;color:#fff}.knupd i{font-style:normal;padding:4px 6px;opacity:.7}</style><script>(function(){const KN_BUILD="05f406b9fe3d";let shown=false,busy=false;async function chk(){if(shown||busy||!navigator.onLine)return;busy=true;try{const r=await fetch("./?u="+Date.now(),{cache:"no-store"});if(r.ok){const t=await r.text();const m=/KN_BUILD="([0-9a-f]{12})"/.exec(t);if(m&&m[1]!==KN_BUILD)show();else if(m)offSave(t,KN_BUILD);}}catch(e){}busy=false;}function show(){shown=true;const d=document.createElement("div");d.className="knupd";d.innerHTML="<span>✨ 新しいバージョンがあります</span><button>更新する</button><i>✕</i>";d.querySelector("button").onclick=()=>{location.replace("./?v="+Date.now());};d.querySelector("i").onclick=()=>d.remove();document.body.appendChild(d);}swNow().then(offShow);setTimeout(chk,8000);setInterval(chk,30*60*1000);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")setTimeout(chk,1500);});})();</script></body>
 </html>
