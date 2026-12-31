@@ -305,6 +305,7 @@ html[data-th^=hw] .kb i{background:repeating-linear-gradient(-45deg,#1c2722 0 5p
 .h2{font:500 clamp(7px,2vw,10px)/1.1 var(--num);color:rgba(255,255,255,.5);letter-spacing:.01em;margin-top:2px}
 .h3{font:500 clamp(6.5px,1.8vw,8.5px)/1 var(--num);color:rgba(255,255,255,.34)}
 .h2 .ok{color:#93f2d2;font-weight:700}
+.h2 .s2{display:inline-flex;justify-content:center;gap:.45em;white-space:nowrap;font-size:.9em;letter-spacing:-.05em}.h2 .s2.w{gap:.3em;font-size:.8em}.h2 .s2 i{font-style:normal;min-width:.8em;text-align:center}.lps{font-size:12px;line-height:1.55;color:var(--mu);margin:4px 0 2px}.lps b{color:var(--tx)}.lps:empty{display:none}.bfoot:has(#gop:not(:empty)) .rlx{display:none}
 .h2 .sl{color:#c4b5fd;font-weight:600}
 .h2 svg{width:clamp(8px,2.3vw,11px);height:clamp(8px,2.3vw,11px);vertical-align:-1px}
 .cell.best{background:var(--bestbg);box-shadow:inset 0 0 0 2px rgba(92,207,255,.55)}
@@ -1609,6 +1610,8 @@ html[data-key=A] #kSide{display:inline-flex;flex:none}#kSide button{white-space:
     <div class="set" data-s="勝率 局面数"><label>定石名<small>盤の下に出る定石の名前</small></label><div class="seg wrap" data-k="opn"><button class="jp" data-v="on">名前＋勝率</button><button class="jp" data-v="name">名前だけ</button><button class="jp" data-v="off">かくす</button></div></div>
     <div class="set" data-s="深さ 進捗"><label>book の完全・不完全の場所<small>カード：評価値のカード<br>Lvの段：盤の下</small></label><div class="seg wrap" data-k="bkPos"><button class="jp" data-v="panel">カードの中</button><button class="jp" data-v="lv">Lvの段の下</button><button class="jp" data-v="off">かくす</button></div></div>
     <div class="set" data-s="マス 整数か小数"><label>評価値の表し方<small>評価値の数字のけた数</small></label><div class="seg" data-k="evDec"><button class="jp" data-v="0">整数</button><button class="jp" data-v="1">小数1けた</button><button class="jp" data-v="2">小数2けた</button></div></div>
+    <div class="set" data-s="進捗 2行目 深さ 確率 局面数 読み 確定 前の表示"><label>読みの進み具合<small>マスの2行目と盤の下<br>前の表示：深さや％だけ</small></label><div class="seg" data-k="rdp"><button class="jp" data-v="on">確率と残り</button><button class="jp" data-v="off">前の表示</button></div></div>
+    <div class="set" data-s="万 億 K M G T P キロ メガ ギガ テラ ペタ 3行目 読んだ数"><label>局面数の単位<small>K・M・G なら<br>1億2千万は 120M</small></label><div class="seg" data-k="unit"><button class="jp" data-v="jp">万・億</button><button class="jp" data-v="si">K・M・G</button></div></div>
     <div class="set" data-s="手を進める・戻すバー"><label>◀ ▶ のバーの動き<small>スクロールしたときの動き<br>スマホの縦向きだけ</small></label><div class="seg wrap" data-k="navPin"><button class="jp" data-v="top">上にくっつく</button><button class="jp" data-v="bottom">画面の下に固定</button><button class="jp" data-v="off">動かない</button></div></div>
     <div class="set"><label>評価値を出す手</label><div class="seg" data-k="topn"><button class="jp" data-v="0">すべて</button><button class="jp" data-v="3">上位3手</button><button class="jp" data-v="1">最善のみ</button></div></div>
     <div class="set"><label>確定石に印を付ける</label><div class="seg" data-k="stab"><button class="jp" data-v="on">付ける</button><button class="jp" data-v="off">付けない</button></div></div>
@@ -1620,8 +1623,10 @@ html[data-key=A] #kSide{display:inline-flex;flex:none}#kSide button{white-space:
     </details>
     <details class="adv"><summary>盤面の見方</summary>
       <p class="note"><b>大きい数字</b><br>そこに打ったときの最終石差の予想です<br>（手番側から見た値）<br>・枠つきのマス：最善手<br>・黄色の印：book の値<br>・薄い色：読み途中</p>
-      <p class="note"><b>2行目：読みの種類</b><br>・✓：完全読みの確定値<br>・≤✓：最善手を上回らないことだけ確定<br>・74%・88%など：終局まで読んだ確率つきの値<br>　（数字が大きいほど確か）<br>・dN：中盤でN手先まで読んだ値</p>
+      <p class="note"><b>2行目：どこまで確かか</b><br>左：本当の値がこれより悪い<br>右：本当の値がこれより良い<br>・35% など：その確率（目安）<br>・3億・300M など：確定まであと何局面か（目安）<br>・- ：確定（左右とも - なら完全読み）</p>
+      <p class="note"><b>2行目（前の表示のとき）</b><br>・✓：完全読みの確定値<br>・≤✓：最善手を上回らないことだけ確定<br>・74%・88%など：終局まで読んだ確率つきの値<br>　（数字が大きいほど確か）<br>・dN：中盤でN手先まで読んだ値</p>
       <p class="note"><b>3行目</b><br>探索した局面数です</p>
+      <p class="note"><b>K・M・G・T・P</b><br>K（キロ）：千<br>M（メガ）：百万<br>G（ギガ）：10億<br>T（テラ）：1兆<br>P（ペタ）：千兆</p>
       <p class="note"><b>そのほかの印</b><br>・点線の丸：棋譜の次の手<br>・黄色い点：確定石</p>
       <p class="note">中盤の評価には <b>棋譜 Note</b> の評価関数を使っています<br>（このアプリ用に学習した重み）</p>
       <p class="note">評価のしくみ（パターン評価）と探索のプログラムは Egaroucid（© Takuto Yamana, GPL-3.0）を移植したものです<br>参考: <a href="https://github.com/Nyanyan/Egaroucid">Egaroucid</a> / <a href="https://github.com/borassi/othello-sensei">Othello Sensei</a></p>
@@ -1702,7 +1707,8 @@ const chan = typeof MessageChannel === 'function' ? new MessageChannel() : null;
 const yieldNow = () => { lastY = performance.now(); return new Promise(r => { if (chan) { wake = r; chan.port2.postMessage(0); } else setTimeout(r, 0); }); };
 async function run(f) { for (let k = SLICE; ; k = Math.min(k * 1.2, 120)) { EN.rst(); const v = f(Math.min(deadline, performance.now() + k)); nodes += EN.nodes();
   if (v !== BAD) return v; await yieldNow(); if (abortFlag || performance.now() >= deadline) throw ABORT; if (onSlice) onSlice(); } }
-let onSlice = null;
+let onSlice = null, cur = null; // cur: いま読んでいる手 {m, w, n0}
+const used = w => w.n + (cur && cur.w === w ? nodes - cur.n0 : 0); // いまの段で使った局面数
 const runMid = (q, d, a, b, t) => run(l => EN.mid(...q, d, a, b, t, selOf(t), l));
 const runEnd = (q, a, t) => run(l => EN.end(...q, a, t, selOf(t), l));
 // 中盤: 前の値のまわりのせまい窓から
@@ -1716,12 +1722,12 @@ async function aspMid(q, d, g, t) {
     return v; }
 }
 // 終盤: 石の差は必ず偶数なので、奇数のところで「以上か未満か」を調べて挟みうちにする
-async function aspEnd(q, g, t, w) { // w: 途中でやめたときに、しぼれた範囲を覚えておく入れ物
+async function aspEnd(q, g, t, w) { // w: 途中でやめたときに、しぼれた範囲を覚えておく入れ物（画面の「どこまで確かめたか」にも使う。sd = いま調べている側 0:この値以下 1:この値以上、h = 前の答えが出たときの局面数）
   let lo = -64, hi = 64; g = Math.max(-64, Math.min(64, 2 * Math.round(g / 2)));
   if (w && w.t === t) { lo = w.lo; hi = w.hi; g = w.g; }
-  while (lo < hi) { const a = g <= lo ? lo + 1 : g - 1, r = await runEnd(q, a, t);
+  while (lo < hi) { const a = g <= lo ? lo + 1 : g - 1; if (w) w.sd = g <= lo ? 1 : 0; const r = await runEnd(q, a, t);
     if (r > a) { lo = Math.min(64, r + (r & 1)); g = lo; } else { hi = Math.max(-64, r - (r & 1)); g = hi; }
-    if (w) { w.t = t; w.lo = lo; w.hi = hi; w.g = g; } }
+    if (w) { w.t = t; w.lo = lo; w.hi = hi; w.g = g; w.h = used(w); } }
   return Math.max(Math.min(lo, 64), -64);
 }
 // 読み筋: 置換表の最善手をたどる。完全読みのときは、表に残らない最後の数手も解いて終局までつなぐ
@@ -1742,14 +1748,14 @@ async function analyze(msg) {
   { const want = !!(msg.kl && KLN); if (want !== klOn) { klOn = want; useW(want); } } // 評価関数がまだ届いていないときは簡易評価
   const me = msg.me, B = Array.from(msg.board), empties = emptyOf(B);
   let moves = movesAt(B, me); if (msg.moves) moves = moves.filter(m => msg.moves.includes(m));
-  const out = { type: 'progress', id: msg.id, vals: {}, depths: {}, exact: {}, pv: {}, sel: {}, bound: {}, mnodes: {}, nodes: 0, ms: 0, prog: 0, stage: '', rest: 1 }; // rest: 連続の読みを最後まで読み終えたら 0
+  const out = { type: 'progress', id: msg.id, vals: {}, depths: {}, exact: {}, pv: {}, sel: {}, bound: {}, mnodes: {}, wk: {}, now: -1, nodes: 0, ms: 0, prog: 0, stage: '', rest: 1 }; // rest: 連続の読みを最後まで読み終えたら 0
   const t0 = performance.now(); let lastPost = 0;
   let stageIdx = -1, stageN = 1, stageDone = 0;
-  const post = type => { updProg(); out.type = type; out.nodes = nodes; out.ms = performance.now() - t0; lastPost = performance.now(); self.postMessage(out); };
+  const post = type => { updProg(); out.wk = {}; for (const m of moves) { const s = st[m]; if (s) out.wk[m] = s.w ? Object.assign({}, s.w, { n: used(s.w) }) : { k: null, p: s.ln }; } out.type = type; out.nodes = nodes; out.ms = performance.now() - t0; lastPost = performance.now(); self.postMessage(out); };
   const st = {}, LVS = msg.endStages || (empties <= 20 ? [[0, 5, '100%']] : empties <= 24 ? [[1.55, 1, '88%'], [0, 5, '100%']] : [[1.13, 1, '74%'], [1.81, 2, '93%'], [2.58, 4, '99%'], [0, 5, '100%']]);
   // seed: 前に読んだところ（値・深さ・確率）。連続の読みは、その続きから読む。lv = 終局までの読みで、次に読む段
-  const addMove = (m, o) => { const c = put(B, m, me), s = st[m] = { c, q: bitsOf(c, -me), v: null, est: null, d: 0, ex: false, bound: false, spent: 0, nodes: 0, lv: 0, end: false, win: {} };
-    if (o) { s.v = s.est = o.v; s.d = o.d; s.ex = o.x; s.bound = o.b; s.nodes = o.n; s.end = o.x || o.s > 0 || o.b;
+  const addMove = (m, o) => { const c = put(B, m, me), s = st[m] = { c, q: bitsOf(c, -me), v: null, est: null, d: 0, ex: false, bound: false, spent: 0, nodes: 0, lv: 0, end: false, w: null, ln: 0 }; // w: いま読んでいる段の途中経過、ln: 前の段で使った局面数
+    if (o) { s.v = s.est = o.v; s.d = o.d; s.ex = o.x; s.bound = o.b; s.nodes = o.n; s.end = o.x || o.s > 0 || o.b; if (o.w) { s.ln = o.w.p || 0; if (o.w.k) s.w = o.w; }
       if (o.x) s.lv = LVS.length; else if (s.end) { const p = o.s || 100, k = LVS.findIndex(l => o.b ? parseInt(l[2]) >= p : parseInt(l[2]) > p); s.lv = k < 0 ? LVS.length - 1 : k; } } };
   for (const m of moves) addMove(m, msg.focus && msg.seed && msg.seed[m]);
   const hardEnd = t0 + msg.timeMs, exactOK = empties <= msg.exactLimit, exactEnd = t0 + Math.max(msg.exactTimeMs || 30000, msg.timeMs);
@@ -1766,9 +1772,11 @@ async function analyze(msg) {
   if (!moves.length) { post('done'); running = false; return; }
   const setOut = async (m, name, pvEx) => { const s = st[m]; out.vals[m] = s.v; out.depths[m] = s.d; out.exact[m] = s.ex; out.sel[m] = name; out.bound[m] = s.bound;
     out.pv[m] = [m].concat(await pvLine(s.c, -me, 24, pvEx)); };
-  const stepMid = async (m, nd, t) => { const s = st[m], t1 = performance.now(), n0 = nodes;
-    try { s.v = -await aspMid(s.q, nd - 1, s.v === null ? null : -s.v, t); s.est = s.v; s.d = nd; await setOut(m, null, false); }
-    finally { s.spent += performance.now() - t1; s.nodes += nodes - n0; out.mnodes[m] = s.nodes; } };
+  const begin = (m, k) => { const s = st[m]; if (!s.w || s.w.k !== k) s.w = { k, n: 0, p: s.ln, h: 0 }; cur = { m, w: s.w, n0: nodes }; out.now = m; return s.w; };
+  const finish = (s, ok) => { s.w.n = used(s.w); cur = null; if (ok) { s.ln = s.w.n; s.w = null; } };
+  const stepMid = async (m, nd, t) => { const s = st[m], t1 = performance.now(), n0 = nodes; let ok = false; begin(m, 'd' + nd);
+    try { s.v = -await aspMid(s.q, nd - 1, s.v === null ? null : -s.v, t); s.est = s.v; s.d = nd; await setOut(m, null, false); ok = true; }
+    finally { finish(s, ok); s.spent += performance.now() - t1; s.nodes += nodes - n0; out.mnodes[m] = s.nodes; } };
   const nextD = (d, tgt) => { let n = d + 1; if (d >= 2 || (n ^ tgt) & 1) n++; return Math.min(tgt, d < 1 ? ((tgt & 1) ? 1 : 2) : n); };
   const breathe = async () => { if (performance.now() - lastPost > 120) post('progress'); if (performance.now() - lastY > 15) await yieldNow(); if (abortFlag) throw ABORT; };
   onSlice = () => { if (performance.now() - lastPost > 400) post('progress'); }; // 1手に長くかかっているときも、局面数を知らせる
@@ -1778,12 +1786,12 @@ async function analyze(msg) {
     const tgt = exactOK ? warm : toEnd, fT = exactOK ? 1.13 : T, all = msg.allExact !== false;
     const topV = () => { let b = -1e9; for (const m of moves) if (st[m].v !== null && !st[m].bound && st[m].v > b) b = st[m].v; return b; };
     const cost = (m, n, b) => (n + 2e4) * (X >= 64 ? 1 : Math.pow(2, Math.max(0, b - st[m].v) / (X * (st[m].end || st[m].d >= tgt ? 50 : 100)))) * (1 + st[m].d * 0.001); // 終局までの読みでは、差がつくのを2倍はやくする
-    const endStep = async m => { const s = st[m], [t, , name] = LVS[s.lv], full = t <= 0, t1 = performance.now(), n0 = nodes, b = topV();
+    const endStep = async m => { const s = st[m], [t, , name] = LVS[s.lv], full = t <= 0, t1 = performance.now(), n0 = nodes, b = topV(), w = begin(m, name); let ok = false;
       try { let v = null, bd = false;
         if (!all && b > -1e9 && (s.bound || s.v < b)) { const k = 2 * Math.round(b / 200); v = -await runEnd(s.q, -k - 1, t); bd = v <= k; if (bd) s.v = Math.min(s.est ?? v * 100, k * 100); } // 「最善手だけ正確に」の設定: ほかの手は、最善を超えないことだけ確かめる
-        if (!bd) { v = -await aspEnd(s.q, s.v === null ? 0 : -s.v / 100, t, s.win); s.v = s.est = v * 100; s.win = {}; }
-        s.bound = bd; s.ex = full && !bd; s.d = empties; s.end = true; s.lv++; await setOut(m, full ? null : name, s.ex); }
-      finally { s.spent += performance.now() - t1; s.nodes += nodes - n0; out.mnodes[m] = s.nodes; } };
+        if (!bd) { v = -await aspEnd(s.q, s.v === null ? 0 : -s.v / 100, t, w); s.v = s.est = v * 100; }
+        s.bound = bd; s.ex = full && !bd; s.d = empties; s.end = true; s.lv++; await setOut(m, full ? null : name, s.ex); ok = true; }
+      finally { finish(s, ok); s.spent += performance.now() - t1; s.nodes += nodes - n0; out.mnodes[m] = s.nodes; } };
     for (;;) {
       if (assign) { const a = assign; assign = null; for (const m of a.moves) if (!st[m]) addMove(m, a.seed[m]); for (const m of Object.keys(st)) if (!a.moves.includes(+m)) delete st[m]; moves = a.moves.slice(); }
       const pend = moves.filter(m => st[m].lv < LVS.length); if (!pend.length) return;
@@ -1801,17 +1809,17 @@ async function analyze(msg) {
   // 終局までの読み（1段ぶん。t=0 で完全読み）。まず最善手を決め、ほかの手は「最善を超えない」ことだけ確かめ、余裕があればその手の値も出す
   const solveLevel = async (t, name) => {
     const full = t <= 0, all = msg.allExact !== false; stageDone = 0; out.stage = name; let best = -99; const rest = [];
-    const doMove = async (m, fn) => { const s = st[m], n0 = nodes, t1 = performance.now(); try { await fn(s); } finally { s.nodes += nodes - n0; out.mnodes[m] = s.nodes; s.spent += performance.now() - t1; } };
+    const doMove = async (m, fn) => { const s = st[m], n0 = nodes, t1 = performance.now(); begin(m, name); let ok = false; try { await fn(s); ok = true; } finally { finish(s, ok); s.nodes += nodes - n0; out.mnodes[m] = s.nodes; s.spent += performance.now() - t1; } };
     const settle = async (m, v) => { const s = st[m]; s.v = s.est = v * 100; s.bound = false; s.ex = full; s.d = empties; await setOut(m, full ? null : name, full); };
     for (const m of moves.slice().sort((a, b) => (st[b].v ?? -1e9) - (st[a].v ?? -1e9))) {
       if (st[m].ex) { best = Math.max(best, st[m].v / 100); stageDone++; continue; }
       await doMove(m, async s => {
         if (best > -99) { const v = -await runEnd(s.q, -best - 1, t);
           if (v <= best) { s.v = Math.min(s.est ?? v * 100, best * 100); s.bound = true; s.ex = false; s.d = empties; await setOut(m, full ? null : name, false); rest.push(m); return; } }
-        const v = -await aspEnd(s.q, s.v === null ? 0 : -s.v / 100, t); await settle(m, v); if (v > best) best = v; });
+        const v = -await aspEnd(s.q, s.v === null ? 0 : -s.v / 100, t, s.w); await settle(m, v); if (v > best) best = v; });
       stageDone += (all || m === msg.must) && st[m].bound ? 0.3 : 1; await breathe();
     }
-    for (const m of rest.filter(m => all || m === msg.must).sort((a, b) => st[b].v - st[a].v)) { await doMove(m, async s => settle(m, -await aspEnd(s.q, -s.v / 100, t))); stageDone += 0.7; await breathe(); }
+    for (const m of rest.filter(m => all || m === msg.must).sort((a, b) => st[b].v - st[a].v)) { await doMove(m, async s => settle(m, -await aspEnd(s.q, -s.v / 100, t, s.w))); stageDone += 0.7; await breathe(); }
   };
   try {
     deadline = 1e300;
@@ -2741,7 +2749,7 @@ const count=b=>{let x=0,o=0;for(const v of b){if(v===1)x++;else if(v===-1)o++;}r
 // ================= config / state =================
 // HTML に入れる文字を安全にする（共通）
 function escH(x){return String(x||'').replace(/[<&>"]/g,c=>'&#'+c.charCodeAt(0)+';');}
-const cfg={cfgv:6,tabs:'lib,pr,bk,aPlay,qTools,qMore',pln:'on',cdEv:'on',cdOp:'on',cdSm:'on',cdMv:'on',bdsz:'fit',qbPos:'low',skin:'new',illust:'on',rivSort:'my',bkPos:'panel',rkj:'en',mvc:'on',opn:'on',eng:'kl',senMax:'1e8',navPin:'top',evDec:'2',evc:'std',evw:'500',pal:'mint',bookDeep:'on',prswap:'off',lvOp:'same',lvMid:'same',lvEnd:'same',pclockAI:'off',conf:'on',anim:'normal',coords:'on',sound:'off',fz:'1',openv:'off',reply:'off',thermo:'off',opwarn:'on',pchar:'normal',teach:'off',begin:'off',promo:'off',pclock:'0',parity:'off',bskin:'def',sskin:'def',lvNum:'21',mode:'play',black:'human',white:'ai',level:'max',aiTime:'1000',hintTime:'inf',exact:'24',anaTime:'1000',hints:'on',detail:'on',round:'2',flip:'off',bookUse:'on',bookAI:'on',bookDepth:'auto',umigame:'on',bookFmt:'dat',bkExact:'24',umiB:'best',umiW:'best',stage:'on',exactAll:'all',lvMode:'21',threads:'auto',prune:'2',halfGap:'4',myTime:'auto',lrnD:'30',lrnE1:'2',lrnEs:'4',topn:'0',stab:'off',bmode:'ev',pcolor:'1',pstart:'init',pguard:'3',phide:'on',gmode:'ev',prk:'mis',prth:'4',pre:'12',prmid:'28',propen:'40',prpre:'20',prbal:'on',prrs:'all',prrg:'4',pthm:'pass',me:'',prsrc:'me',premis:'on',theme:'hwl',pauto:'on',phand:'0',popen:'',evalSrc:'kl',eco:'off',idleStop:'90000',bestRing:'on',nextm:'dash',pstyle:'normal',popp:''};
+const cfg={cfgv:6,tabs:'lib,pr,bk,aPlay,qTools,qMore',pln:'on',cdEv:'on',cdOp:'on',cdSm:'on',cdMv:'on',bdsz:'fit',qbPos:'low',skin:'new',illust:'on',rivSort:'my',bkPos:'panel',rkj:'en',mvc:'on',opn:'on',eng:'kl',senMax:'1e8',navPin:'top',evDec:'2',rdp:'on',unit:'jp',evc:'std',evw:'500',pal:'mint',bookDeep:'on',prswap:'off',lvOp:'same',lvMid:'same',lvEnd:'same',pclockAI:'off',conf:'on',anim:'normal',coords:'on',sound:'off',fz:'1',openv:'off',reply:'off',thermo:'off',opwarn:'on',pchar:'normal',teach:'off',begin:'off',promo:'off',pclock:'0',parity:'off',bskin:'def',sskin:'def',lvNum:'21',mode:'play',black:'human',white:'ai',level:'max',aiTime:'1000',hintTime:'inf',exact:'24',anaTime:'1000',hints:'on',detail:'on',round:'2',flip:'off',bookUse:'on',bookAI:'on',bookDepth:'auto',umigame:'on',bookFmt:'dat',bkExact:'24',umiB:'best',umiW:'best',stage:'on',exactAll:'all',lvMode:'21',threads:'auto',prune:'2',halfGap:'4',myTime:'auto',lrnD:'30',lrnE1:'2',lrnEs:'4',topn:'0',stab:'off',bmode:'ev',pcolor:'1',pstart:'init',pguard:'3',phide:'on',gmode:'ev',prk:'mis',prth:'4',pre:'12',prmid:'28',propen:'40',prpre:'20',prbal:'on',prrs:'all',prrg:'4',pthm:'pass',me:'',prsrc:'me',premis:'on',theme:'hwl',pauto:'on',phand:'0',popen:'',evalSrc:'kl',eco:'off',idleStop:'90000',bestRing:'on',nextm:'dash',pstyle:'normal',popp:''};
 try{Object.assign(cfg,JSON.parse(localStorage.getItem('oa_cfg')||'{}'));}catch(e){}
 cfg.mode='study'; // v3: always open in analysis (AI対局 is started from its sheet)
 if((cfg.cfgv||1)<2){cfg.hintTime='inf';cfg.exact='24';cfg.cfgv=2;}
@@ -2785,7 +2793,58 @@ const LVNAME={max:'最強',d7:'七段',d5:'五段',d3:'三段',d1:'初段',k3:'3
 const S={root:{b:startBoard(),me:1},hist:[],cur:0,libId:null,libLine:0,main:null,title:'',endShown:false,imp:null,impValid:-1};
 const evD=()=>{const d=+(cfg.evDec??2);return d>=0&&d<=2?d:2;};
 const fmt=(v)=>{const d=evD();const a=Math.abs(v/100);const s=a.toFixed(d);return (+s===0?'±':v>0?'+':'−')+s;};
-const nodeFmt=x=>x>=1e8?(x/1e8).toFixed(x>=1e9?0:1)+'億':x>=1e5?Math.round(x/1e4)+'万':x>=1e4?(x/1e4).toFixed(1)+'万':String(x); // 局面数を日本語の数え方で（4530万・1.2億）
+// ---- 読みの進みぐあい（マスの2行目・盤の下・長押しのカード） ----
+// 手ごとに、いま読んでいる段（n.wk）で使った局面数を、前の段の局面数から見積もった量とくらべる。
+// 倍率は、空き23〜37の局面で測った中央値（ばらつきは2倍くらいあるので、あくまで目安）。見せ方は Othello Sensei の「この値以上・以下」の2つの数字を参考にした
+const rdOn=()=>cfg.rdp!=='off'; // 設定「読みの進み具合」。off = 前の表示（深さ・％だけ）
+// 本当の値（完全読み）が、いまの値より良い（up）／悪い確率。標準エンジンで空き22〜31の316局面を読んで、段ごとの外れ具合を測ったもの（ほとんどが空き22〜27。それより空きが多いときも同じとみなす）
+const RDE={'74%':[.26,.12],'88%':[.16,.07],'93%':[.11,.05],'98%':[.05,.01],'99%':[.03,.01]}; // [悪い, 良い]
+const phi=x=>{const t=1/(1+.2316419*Math.abs(x)),q=Math.exp(-x*x/2)*.3989423*t*(.3193815+t*(-.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return x>0?1-q:q;};
+function rdErr(lv,v,up){if(lv[0]!=='d') return (RDE[lv]||RDE['99%'])[up?1:0];const d=+lv.slice(1),s=d<=2?6:d<=5?4.2:2.1,c=2*Math.round(v/2);return up?1-phi((c+1-v)/s):phi((c-1-v)/s);} // 石差は偶数なので、いちばん近い偶数より上か下か
+const RDX={'74%':25,'88%':300,'93%':3,'98%':4,'99%':2};
+function rdStep(n,m){let w=n.wk&&n.wk[m];if(w&&!w.k&&w.p>0&&parseInt(n.sel&&n.sel[m])===99) w={k:'100%',n:0,p:w.p}; // 99% まで読めたら、次は確定までの読み（順番待ち）
+  if(!w||!w.k||(n.exact&&n.exact[m])) return null;
+  const end=w.k[0]!=='d',sl=parseInt(n.sel&&n.sel[m])||0,used=w.n||0;
+  const p=w.p>0?w.p:Math.max(0,((n.mn&&n.mn[m])||0)-used)*.55; // 前の段の局面数がわからないとき（開き直したあとなど）は、合計から見当をつける
+  const M=Math.max(p*(!end?2.6:w.k==='100%'?(sl>=98?3.7*Math.pow(1.09,Math.max(0,emptiesOf(n.b)-22)):sl?6:300):RDX[w.k]||3),2e4);
+  const left=(M,u)=>M/(1+u/M); // 残り: 見積もりを過ぎても、ゼロにも逆もどりにもしない
+  const fr=x=>x<=1?.8*x:1-.2/x; // 見積もりを過ぎても、満タンにはしない
+  const hit=w.t!==undefined,L=hit?-w.hi:-64,U=hit?-w.lo:64,v=n.vals[m]/100; // 手番側から見て、この段で確かめられた範囲（L以上・U以下）
+  const o={to:w.k,end,L,U,now:!!(n.now&&n.now.includes(+m)),dir:L>v+1?1:U<v-1?-1:0};
+  o.p=fr(used/M);o.rest=left(M,used);
+  if(end&&(L>-64)!==(U<64)&&!o.dir){const h=w.h||0,u=used-h,M2=M*(L>-64?.25:.75);o.half=L>-64?'L':'U';o.rest=left(M2,u);o.p=1-(1-fr(h/M))*(1-fr(u/M2));} // 片側（この値以上／以下）だけ確かめられた: 残りはもう片側
+  o.kL=o.kR=o.rest;if(!o.half){const a=w.sd?.75:.25,x=left(M*a,used);o[w.sd?'kL':'kR']=x;o[w.sd?'kR':'kL']=M*(1-a);} // 確定までの残りを、「この値以上」「この値以下」に分ける
+  return o;}
+// 局面数を1けたで短く（3億・4千万・20万）
+const siOn=()=>cfg.unit==='si',SI=['','K','M','G','T','P','E'];
+const siFmt=(x,keep)=>{if(!(x>=1e3)) return String(Math.round(x||0));let e=Math.min(6,Math.floor(Math.log10(x)/3+1e-12)),v=+(x/10**(3*e)).toPrecision(keep);if(v>=1e3&&e<6){v/=1e3;e++;}return (v<100&&keep>2?v.toFixed(v<10?keep-1:keep-2):String(v))+SI[e];}; // 1.25G・34.5M・120K
+const siShort=x=>{if(!(x>=1e3)) return '少し';const e=Math.floor(Math.log10(x)/3+1e-12);return siFmt(x,x/10**(3*e)<10?1:2);};
+const nodeShort=x=>{if(siOn()) return siShort(x);const f=(u,t)=>{const v=x/u;return (v<10?+v.toPrecision(1):Math.round(v))+t;};return x>=9.5e11?f(1e12,'兆'):x>=9.5e7?f(1e8,'億'):x>=9.5e6?f(1e7,'千万'):x>=9.5e5?f(1e6,'百万'):x>=9.5e3?Math.round(+x.toPrecision(1)/1e4)+'万':x>=1e3?'1万':'少し';};
+// 2行目の2つの数字（Othello Sensei と同じ並び）: 左 = 本当の値がこれより悪い、右 = これより良い。
+// 確かめる前は確率、確定までの読みに入ったら「確定まであと何局面」、確かめ終わったら「-」
+const senSide=(p,k)=>p>.01?Math.round(p*100)+'%':k>0?nodeShort(k):'-';
+function rdPair(n,m,r){ // → [左,右]。それぞれ {p:確率} か {k:残り局面数} か {ok:1}
+  if(n.exact[m]) return [{ok:1},{ok:1}];const sp=n.sp&&n.sp[m];
+  if(sp&&senOn()) return [0,2].map(i=>sp[i]>.01?{p:sp[i]}:sp[i+1]>0?{k:sp[i+1]}:{ok:1});
+  const lv=n.sel&&n.sel[m]||'d'+(n.depths[m]||0),v=n.vals[m]/100,L=rdErr(lv,v),R=rdErr(lv,v,1);
+  if(!r||!r.end) return [{p:L},{p:R}];
+  const last=r.to==='100%',cL=rdErr(r.to,v),cR=rdErr(r.to,v,1); // cL・cR: いまの段で確かめた側が、それでもまちがっている確率
+  if(r.dir) return r.dir>0?[{p:last?.01:cL},{p:last?.99:1-cL}]:[{p:last?.99:1-cR},{p:last?.01:cR}]; // いまの段で、値が変わることがわかった
+  if(!last) return [{p:r.half==='L'?Math.min(L,cL):L},{p:r.half==='U'?Math.min(R,cR):R}];
+  return [r.half==='L'?{ok:1}:{k:r.kL},r.half==='U'?{ok:1}:{k:r.kR}];}
+const rdTxt=x=>x.ok?'-':x.k?nodeShort(x.k):Math.max(1,Math.min(99,Math.round(x.p*100)))+'%';
+function rd2(n,sq,sl,r,ex){if(!rdOn()) return ex?'<span class="ok">✓</span>':sl?`<span class="sl">${sl}</span>`:'d'+n.depths[sq];
+  const t=rdPair(n,sq,r).map(rdTxt);return `<span class="s2${siOn()&&(t[0]+t[1]).length>6?' w':''}">${t.map(x=>`<i>${x}</i>`).join('')}</span>`;}
+const rdName=k=>k==='100%'?'完全読み':k[0]==='d'?'深さ '+k.slice(1):'終盤 '+k;
+const rdLab=(n,m)=>n.exact[m]?'100%':n.sel&&n.sel[m]||'d'+(n.depths[m]||0);
+function rdLine(n,m){if(!rdOn()) return null;const r=rdStep(n,m),lab=rdLab(n,m),nm=k=>rdName(k).replace(/ (.+)$/,' <b>$1</b>').replace(/^完全読み$/,'<b>完全読み</b>');
+  if(n.exact[m]){const ms=legalOf(n),k=ms.filter(x=>n.exact[x]).length;return `最善 <b>完全読み</b> · 確定 <b>${k}</b>/${ms.length}手<span class="bar"><i style="width:${Math.round(k*100/ms.length)}%"></i></span>`;}
+  if(!r) return n.wk&&n.wk[m]?`最善 ${nm(lab)} · ほかの手を読み中`:null;
+  return `最善 ${nm(lab)} → <b>${r.to==='100%'?'完全読み':r.to.replace('d','')}</b><span class="bar"><i style="width:${Math.round(r.p*100)}%"></i></span><span class="rlx"> あと約<b>${nodeShort(r.rest)}</b>局面</span>`;}
+function rdWords(n,m){if(!rdOn()||n.vals[m]===undefined) return '';const r=rdStep(n,m),x=rdPair(n,m,r);if(x[0].ok&&x[1].ok) return '';
+  const f=(x,a,b)=>x.ok?`「${b}」は <b>確定</b>`:x.k?`「${b}」の確定まで あと約<b>${nodeShort(x.k)}</b>局面`:`${a}確率 <b>${rdTxt(x)}</b>`;
+  return f(x[0],'これより悪い','この値以上')+'<br>'+f(x[1],'これより良い','この値以下')+(r&&!senOn()&&curGroup&&curGroup.node===n&&!paused?`<br>次は <b>${rdName(r.to)}</b>${r.now?'（いま読んでいます）':'（順番待ち）'}`:'');}
+const nodeFmt=x=>siOn()?siFmt(x,3):x>=1e8?(x/1e8).toFixed(x>=1e9?0:1)+'億':x>=1e5?Math.round(x/1e4)+'万':x>=1e4?(x/1e4).toFixed(1)+'万':String(x); // 局面数を日本語の数え方で（4530万・1.2億）
 const CORN=[0,7,56,63],XSQ={9:0,14:7,49:56,54:63},CSQ={1:0,8:0,6:7,15:7,48:56,57:56,55:63,62:63};
 const isEdge=s=>{const r=s>>3,c=s&7;return r===0||r===7||c===0||c===7;};
 const fmt2=v=>{const s=Math.abs(v/100).toFixed(evD());return (+s===0?'±':v>0?'+':'−')+s;};
@@ -2906,7 +2965,7 @@ function setMoveVal(p,mv,c){ // c: {v,d,ex,sel,q}; true if p changed
   const qold=p.vals[mv]===undefined?-2:qOf(p.depths[mv],p.exact[mv],p.sel?p.sel[mv]:null,p.bound&&p.bound[mv]);
   if(c.q<qold||(c.q===qold&&p.vals[mv]===c.v)) return false;
   if(c.q===qold&&c.q<5000) return false; // same midgame depth: keep the position's own search
-  p.vals[mv]=c.v;p.depths[mv]=c.d;p.exact[mv]=c.ex;(p.sel||(p.sel={}))[mv]=c.sel;(p.bound||(p.bound={}))[mv]=false;
+  p.vals[mv]=c.v;p.depths[mv]=c.d;p.exact[mv]=c.ex;(p.sel||(p.sel={}))[mv]=c.sel;(p.bound||(p.bound={}))[mv]=false;if(p.wk) delete p.wk[mv];if(p.sp) delete p.sp[mv];
   // ⬆ 子から上がってきた値: この手の局面より浅い読みでは上書きしない（onEngineMsg・rsApply）
   (p.pq||(p.pq={}))[mv]=c.q;if(c.n>0){(p.pn||(p.pn={}))[mv]=c.n;(p.mn||(p.mn={}))[mv]=Math.max(p.mn[mv]||0,c.n);}
   if(c.pv&&p.pv) p.pv[mv]=[mv].concat(c.pv);
@@ -2936,7 +2995,7 @@ function rsApply(n){const x=rsMap().get(senBoardStr(n.b,n.me));if(!x||!(x.n>(Obj
   for(const k in x.v){if(n.exact&&n.exact[k]&&!x.x[k]) continue;
     const xq=x.pq&&x.pq[k]!=null?x.pq[k]:qOf(x.d[k],x.x[k],x.s[k],x.o[k]);if(n.pq[k]!=null&&n.vals[k]!==undefined&&xq<n.pq[k]) continue; // 子から上がってきた、より深い値を残す
     if(x.pq&&x.pq[k]!=null){n.pq[k]=x.pq[k];if(x.pn&&x.pn[k]) n.pn[k]=x.pn[k];}else{delete n.pq[k];delete n.pn[k];}
-    n.vals[k]=x.v[k];n.depths[k]=x.d[k];n.exact[k]=x.x[k];n.pv[k]=cp(x.p[k]);n.sel[k]=x.s[k]??null;n.bound[k]=!!x.o[k];n.mn[k]=Math.max(n.mn[k]||0,x.mn[k]||0);}
+    n.vals[k]=x.v[k];n.depths[k]=x.d[k];n.exact[k]=x.x[k];n.pv[k]=cp(x.p[k]);n.sel[k]=x.s[k]??null;n.bound[k]=!!x.o[k];n.mn[k]=Math.max(n.mn[k]||0,x.mn[k]||0);if(n.wk) delete n.wk[k];if(n.sp) delete n.sp[k];}
   n.nodes=x.n;if(x.f) n.senFin=x.f;return true;}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden') rsSave();});addEventListener('pagehide',rsSave);
 // push the best value of hist[i] up the game line
@@ -2970,7 +3029,7 @@ const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='Mac
 const pool=[];let reqId=0,curGroup=null,evalReady=false,evalLoadedOnce=false;
 // いま待っている読み（curGroup）を「結果なし」で終わらせる / すべてのスレッドに中断を送る
 function dropGroup(){if(curGroup){const g=curGroup;curGroup=null;g.resolve(null);}}
-const clearVals=n=>{n.at=0;n.vals={};n.depths={};n.exact={};n.pv={};n.nodes=0;n.pq={};n.pn={};};
+const clearVals=n=>{n.at=0;n.vals={};n.depths={};n.exact={};n.pv={};n.nodes=0;n.pq={};n.pn={};n.wk={};n.now=[];n.sp={};};
 function abortPool(){for(const e of pool) e.w.postMessage({type:'abort'});}
 const maxThreads=Math.max(1,Math.min(8,navigator.hardwareConcurrency||4));
 function mkEngine(small){
@@ -3031,7 +3090,8 @@ function senKids(ch,b,me,legal){
   for(let i=0;i<src.length;i++){const c=src[i];const same=!!c.black_turn===(me===1);
     const ex=Number(c.lower)===Number(c.upper);const dn=Number(c.descendants)||0;if(!seen.has(c)){seen.add(c);nodes+=dn;}
     const v=(ex?Number(c.lower):Number(c.eval))*(same?1:-1); // 子の局面の手番から見た値 → 打つ側から見た値
-    r[got[i]]={v,ex,dn};}
+    const hi=[Number(c.prob_upper_eval),Number(c.disproof_number_upper)],lo=[Number(c.prob_lower_eval),Number(c.proof_number_lower)]; // 子の手番から見て、値より上・下の確率と、証明までの局面数
+    r[got[i]]={v,ex,dn,sp:same?[...lo,...hi]:[...hi,...lo]};} // sp: 打つ側から見て [もっと悪い確率, 「この値以上」の証明までの局面数, もっと良い確率, 「この値以下」の〃]
   r._nodes=nodes;return r;}
 // 🧠 Sensei が止まったとき（知らせが来ないまま）: 「0局面 · 完了」のように見えてしまうので、知らせて、読み込み直せるようにする
 document.addEventListener('visibilitychange',()=>{if(!document.hidden) SEN.wake=performance.now();});
@@ -3120,7 +3180,7 @@ function mkSensei(){
       const o=j.out;let allEx=true,bv=-1e9;
       for(const mv of j.ms){const x=K[mv];if(!x){allEx=false;continue;}
         const d=x.ex?j.emp-1:Math.max(1,Math.min(j.emp-1,Math.round(Math.log(Math.max(2,x.dn))/Math.log(2.3))));
-        o.vals[mv]=Math.round(x.v*100);o.depths[mv]=d;o.exact[mv]=x.ex;o.sel[mv]=null;o.bound[mv]=false;o.mnodes[mv]=x.dn;
+        o.vals[mv]=Math.round(x.v*100);o.depths[mv]=d;o.exact[mv]=x.ex;o.sel[mv]=null;o.bound[mv]=false;o.mnodes[mv]=x.dn;(o.sp||(o.sp={}))[mv]=x.sp;
         if(!o.pv[mv]||o.pv[mv][0]!==mv) o.pv[mv]=[mv];
         if(!x.ex) allEx=false;if(x.v>bv){bv=x.v;j.best=mv;}}
       o.nodes=K._nodes;o.stage=allEx?'100%':'sensei';
@@ -3289,9 +3349,10 @@ function onEngineMsg(e,m){
     // ⬆ 子から上がってきた値は、この局面の読みがそれより深くなるまで残す（Sensei は手ごとの局面数、ほかは深さで比べる）
     const up=!ne&&n.pq&&n.pq[k]!=null&&n.vals[k]!==undefined&&(m.raw&&n.pn&&n.pn[k]?((m.mnodes&&m.mnodes[k])||0)<n.pn[k]:qOf(nd,ne,m.sel?m.sel[k]:null,m.bound&&m.bound[k])<n.pq[k]);
     if(!hold&&!up&&(ne||m.raw||(!oe&&nd>=od))){n.vals[k]=m.vals[k];n.depths[k]=nd;n.exact[k]=ne;n.pv[k]=m.pv[k];if(n.pq) delete n.pq[k];if(n.pn) delete n.pn[k];
-      (n.sel||(n.sel={}))[k]=m.sel?m.sel[k]:null;(n.bound||(n.bound={}))[k]=m.bound?!!m.bound[k]:false;}
+      (n.sel||(n.sel={}))[k]=m.sel?m.sel[k]:null;(n.bound||(n.bound={}))[k]=m.bound?!!m.bound[k]:false;(n.sp||(n.sp={}))[k]=m.sp?m.sp[k]:null;}
     if(m.mnodes&&m.mnodes[k]!==undefined) (n.mn||(n.mn={}))[k]=Math.max((n.mn&&n.mn[k])||0,m.mnodes[k]);
   }
+  if(m.wk) Object.assign(n.wk||(n.wk={}),m.wk);(g.now||(g.now={}))[e.cur.id]=m.type==='done'||m.now==null?-1:m.now;n.now=Object.values(g.now).filter(x=>x>=0); // マスの2行目の進みぐあい（rdStep）に使う
   g.nodes[e.cur.id]=m.nodes;{const sum=Object.values(g.nodes).reduce((a,b)=>a+b,0);n.nodes=g.focus?g.base+sum:m.raw&&!held&&Object.keys(m.vals).length?sum:Math.max(g.base||0,sum);n.catchN=m.raw&&m.type!=='done'&&n.nodes>sum?Math.max(1,sum):0;} // 全部の手が前回に追いついたら、いまの局面数に切りかえる // catchN: 前回の読みに追いつくまでの、いまの読みの局面数
   (g.prog||(g.prog={}))[e.cur.id]=m.type==='done'?1:m.prog||0;(g.stage||(g.stage={}))[e.cur.id]=m.stage||'';
   if(n.stage!=='book'){const ps=Object.values(g.prog);n.prog=ps.reduce((a,b)=>a+b,0)/Math.max(1,g.k||ps.length);const sts=Object.values(g.stage).filter(Boolean);n.stage=sts.sort()[0]||'';} // 📖 book 表示のあとに届いた古い読みでは上書きしない
@@ -3344,7 +3405,7 @@ let BK_SLEEP=false; // 大きいbookの取り込み中は、読み（エンジ�
 // 手の重み: 最善との差が「時間配分」の石数の半分ひらくごとに半分。スレッドには、この重みが同じくらいになるように手を分ける
 // （前は並び順で分けていたので、良い手が片方に集まり、もう片方は悪い手ばかり読むことがあった）
 const fcTop=n=>{let b=null;for(const k in n.vals) if(!(n.bound&&n.bound[k])&&(b===null||n.vals[k]>n.vals[b])) b=k;return b;};
-const fcSeed=(n,ms)=>{const o={};for(const m of ms) if(n.vals[m]!==undefined) o[m]={v:n.vals[m],d:n.depths[m]||0,x:!!n.exact[m],s:parseInt(n.sel&&n.sel[m])||0,b:!!(n.bound&&n.bound[m]),n:n.mn&&n.mn[m]||0};return o;};
+const fcSeed=(n,ms)=>{const o={};for(const m of ms) if(n.vals[m]!==undefined) o[m]={v:n.vals[m],d:n.depths[m]||0,x:!!n.exact[m],s:parseInt(n.sel&&n.sel[m])||0,b:!!(n.bound&&n.bound[m]),n:n.mn&&n.mn[m]||0,w:n.wk&&n.wk[m]};return o;};
 function fcParts(n,k,cur){
   const ms=movesOf(n.b,n.me),b=fcTop(n),X=+cfg.halfGap||4;
   const W=m=>n.exact[m]&&!(n.bound&&n.bound[m])?0:X>=64||b===null||n.vals[m]===undefined?1:Math.max(.005,Math.pow(2,-Math.max(0,n.vals[b]-n.vals[m])/(X*50)));
@@ -3354,7 +3415,7 @@ function fcParts(n,k,cur){
     P[i].push(m);L[i]+=W(m);}
   return {P,mx:Math.max(...L),cmx:cur?Math.max(...load(cur)):0};}
 function fcSend(g,i,moves){const n=g.node,e=g.eng[i];g.part[i]=moves;const seed=fcSeed(n,moves);
-  if(e.fin){const id=++reqId;if(g.prog) delete g.prog[e.cur.id];e.fin=false;e.cur={id,group:g};e.w.postMessage({...g.msg,id,moves,seed});}
+  if(e.fin){const id=++reqId;if(g.prog) delete g.prog[e.cur.id];if(g.now) delete g.now[e.cur.id];e.fin=false;e.cur={id,group:g};e.w.postMessage({...g.msg,id,moves,seed});}
   else e.w.postMessage({type:'assign',id:e.cur.id,moves,seed});}
 function fcBalance(g,done){ // done: 受けもちを読み終えたスレッド。手を分け直して、そのスレッドがまた読み始めたら true
   const n=g.node,now=performance.now();if(done) done.fin=true;
@@ -3634,7 +3695,7 @@ async function bookCount(n){
   else if(a&&a.err&&!tok.cancel){if(a.err===UMI_TIMEOUT||a.err.message==='CT_CANCEL') tok.cancel=true;else{st.trunc=true;if(a.err!==LINE_TO&&!/CT_/.test(a.err.message)) console.error(a.err);}}
   if(!tok.cancel||n===node()) scheduleRender();
 }
-const jpNum=x=>x>=1e8?(x/1e8).toFixed(x>=1e10?0:1).replace(/\.0$/,'')+'億':x>=1e4?Math.round(x/1e4).toLocaleString()+'万':String(Math.round(x));
+const jpNum=x=>siOn()?siFmt(x,3):x>=1e8?(x/1e8).toFixed(x>=1e10?0:1).replace(/\.0$/,'')+'億':x>=1e4?Math.round(x/1e4).toLocaleString()+'万':String(Math.round(x));
 // 数えている途中の1行。左＝数えた局面、右＝bookの読み出し。文字数が変わっても改行しないように幅いっぱいの1行に固定
 const waitRow=(label,tok)=>`<span class="waitr"><span class="wl"><span class="pulse"></span>${label}…${tok.seen?` ${jpNum(tok.seen)}局面`:''}</span>${tok.rdN>8?`<span class="wr"><span class="wt">読み出し </span>${tok.rdI}/${tok.rdN}</span>`:''}</span>`;
 const bigFmt=x=>x>=1e12?x.toExponential(2).replace('e+','e'):Math.round(x).toLocaleString();
@@ -4160,7 +4221,7 @@ function render(){
           const ex=!isBk&&n.exact[sq];const prov=!isBk&&!ex&&thinking;
           if(prov) cls+=' prov';if(cfg.conf==='on'&&!isBk&&!prov){if(ex) cls+=' cex';else{const dd=n.depths[sq]||0;if(dd<12) cls+=' clo';else if(dd>=20) cls+=' chi';}}
           const bd=!isBk&&n.bound&&n.bound[sq],sl=!isBk&&!ex&&n.sel&&n.sel[sq];
-          const l2=isBk?'<svg class="bkm" viewBox="0 0 24 24" aria-label="book"><path d="M3 6.2c3.3-.8 6.3-.3 8.4 1.3v12c-2.1-1.6-5.1-2.1-8.4-1.3z M21 6.2c-3.3-.8-6.3-.3-8.4 1.3v12c2.1-1.6 5.1-2.1 8.4-1.3z" fill="currentColor"/></svg>':bd?`<span class="sl">≤${sl||'✓'}</span>`:ex?'<span class="ok">✓</span>':sl?`<span class="sl">${sl}</span>`:`d${n.depths[sq]}`;
+          const l2=isBk?'<svg class="bkm" viewBox="0 0 24 24" aria-label="book"><path d="M3 6.2c3.3-.8 6.3-.3 8.4 1.3v12c-2.1-1.6-5.1-2.1-8.4-1.3z M21 6.2c-3.3-.8-6.3-.3-8.4 1.3v12c2.1-1.6 5.1-2.1 8.4-1.3z" fill="currentColor"/></svg>':bd?`<span class="sl">≤${sl||'✓'}</span>`:rd2(n,sq,sl,ex?null:rdStep(n,sq),ex);
           const mnv=n.mn&&n.mn[sq];
           const l3=!isBk&&mnv?`<div class="h3">${nodeFmt(mnv)}</div>`:'';
           const ub=u?`<span class="ub l ${n.me===1?'B':'W'}">${umiFmt(n.me===1?u[0]:u[1])}</span><span class="ub r ${n.me===1?'W':'B'}">${umiFmt(n.me===1?u[1]:u[0])}</span>`:'';
@@ -4219,7 +4280,8 @@ function render(){
      const goOn=cfg.lvMode==='inf'&&!fin&&thinking; // 連続：終わりがないので％ではなく「読み続け中」と動くバー
      const cu=goOn&&st==='sensei'&&n.catchN&&n.nodes?Math.min(99,Math.floor(n.catchN*100/n.nodes)):-1; // 前回の読みに追いつくまでの進み具合
      const pz=paused&&curGroup&&curGroup.node===n; // Sensei を一時停止中（タップで続きから）
-     li.innerHTML=sd===null?'📖 <b>book</b>':pz?`${lvTxt} · ${sd}${sd?' · ':''}⏸ 一時停止中`:cu>=0?`${lvTxt} · ${sd} · 追いつき <b>${cu}%</b><span class="bar"><i style="width:${cu}%"></i></span>`:goOn?`${lvTxt} · ${sd}${sd?' · ':''}読み続け中<span class="bar inf"><i></i></span>`:`${lvTxt} · ${sd}${sd?' · ':''}${fin?'完了':'進捗 <b>'+p+'%</b>'}<span class="bar"><i style="width:${fin?100:p}%"></i></span>`;}}
+     const rl=goOn&&st!=='sensei'&&st!=='cache'&&!pz&&b&&!b.book?rdLine(n,b.sq):null; // 最善の手が、いま何を確かめていて、あとどれくらいか
+     li.innerHTML=rl&&sd!==null?`${lvTxt} · ${rl}`:sd===null?'📖 <b>book</b>':pz?`${lvTxt} · ${sd}${sd?' · ':''}⏸ 一時停止中`:cu>=0?`${lvTxt} · ${sd} · 追いつき <b>${cu}%</b><span class="bar"><i style="width:${cu}%"></i></span>`:goOn?`${lvTxt} · ${sd}${sd?' · ':''}読み続け中<span class="bar inf"><i></i></span>`:`${lvTxt} · ${sd}${sd?' · ':''}${fin?'完了':'進捗 <b>'+p+'%</b>'}<span class="bar"><i style="width:${fin?100:p}%"></i></span>`;}}
   // best line (tap to play it)
   const pvEl=$id('pv');
   if(!editing&&!hid&&b&&!b.book&&n.pv[b.sq]&&n.pv[b.sq].length>1&&hOn()){
@@ -4798,7 +4860,7 @@ document.querySelectorAll('.seg[data-k]').forEach(seg=>{
     if(k==='idleStop') return;
     if(k==='rkj'){libRenderList();return;}
     if(k==='pstyle'){aiStyleUI();return;}
-    if(k==='navPin'){applyNav();return;}if(k==='fz'){applyFz();return;}if(k==='anim'||k==='coords'){applyAnim();return;}if(k==='graph'){applyAnim();try{lsPlace();}catch(_){}try{drawGraph();}catch(_){}return;}if(CARDS.includes(k)){applyAnim();try{lsPlace();}catch(_){}render();mlScroll();return;}if(k==='mvc'||k==='opn'||k==='bkPos'||k==='pln'||k==='bdsz'||k==='qbPos'){applyAnim();gDockPlace();render();return;}if(k==='evDec'){applyAnim();render();try{drawGraph();}catch(_){}if(typeof PR!=='undefined'&&PR.q) try{prDraw();}catch(_){}return;}
+    if(k==='navPin'){applyNav();return;}if(k==='fz'){applyFz();return;}if(k==='anim'||k==='coords'){applyAnim();return;}if(k==='graph'){applyAnim();try{lsPlace();}catch(_){}try{drawGraph();}catch(_){}return;}if(CARDS.includes(k)){applyAnim();try{lsPlace();}catch(_){}render();mlScroll();return;}if(k==='mvc'||k==='opn'||k==='bkPos'||k==='pln'||k==='bdsz'||k==='qbPos'){applyAnim();gDockPlace();render();return;}if(k==='unit'){applyUnit();render();return;}if(k==='evDec'){applyAnim();render();try{drawGraph();}catch(_){}if(typeof PR!=='undefined'&&PR.q) try{prDraw();}catch(_){}return;}
     if(k==='sound'&&cfg.sound==='on'){snd('ok');return;}
     if(k==='promo'){if(cfg.promo==='on'){const P=prLoad('oa_promo',{lv:'k10',lose:0});cfg.level=P.lv;saveCfg();if(typeof syncLevelUI==='function') syncLevelUI();toast(`🥋 昇段モード: いまのAIは${LVNAME[P.lv]}`,3000);}return;}
     if(k==='pclock') return;
@@ -4806,7 +4868,7 @@ document.querySelectorAll('.seg[data-k]').forEach(seg=>{
     if(k==='eng'){engSwitch(false);return;}
     if(k==='threads'){evalReady=false;setThreads();think();return;}
     if(k==='umiB'||k==='umiW'){const b=cfg.umiB==='best'?null:+cfg.umiB,w=cfg.umiW==='best'?null:+cfg.umiW;if(b!==null&&w!==null&&b>-w) toast('黒番と白番の条件に共通する範囲がありません（黒の下限 ≤ −白の下限 にしてください）。最善進行で計算します',5000);render();return;}
-    if(['bookUse','umigame','bkExact','hints','topn','stab'].includes(k)){render();return;}
+    if(['bookUse','umigame','bkExact','hints','topn','stab','rdp'].includes(k)){render();return;}
     if(!ana.running){render();think();}};
   sync();
 });
@@ -5056,13 +5118,13 @@ function lpShow(sq,refresh){lpClose();const n=node();if(cfg.mode==='edit') retur
   const u=cfg.umigame==='on'&&n.umi&&n.umi[sq];if(u) tags.push(`うみがめ ●${u[0]} ○${u[1]}`);
   const pv=(n.pv&&n.pv[sq]||[]).slice(0,12);let me=n.me;const pvs=pv.map((m,i)=>{const t=(me===1?'●':'○')+sqName(m);me=-me;return t;}).join(' ');
   const c=document.createElement('div');c.className='lpc';c.id='lpCard';
-  c.innerHTML=`<h4>${sqName(sq)} <small>${n.me===1?'● 黒':'○ 白'}の手</small></h4><div class="lv">${v!==undefined?fmt(v):'—'}</div><div class="lt">${tags.map(t=>`<span>${t}</span>`).join('')||'<span><span class="pulse"></span>読んでいます…</span>'}</div>${pvs?`<div class="lpv">読み筋：${pvs}</div>`:''}<div class="row"><button class="btn pri" data-lp="play">この手を打つ</button><button class="btn" data-lp="x">閉じる</button></div>`;
+  c.innerHTML=`<h4>${sqName(sq)} <small>${n.me===1?'● 黒':'○ 白'}の手</small></h4><div class="lv">${v!==undefined?fmt(v):'—'}</div><div class="lt">${tags.map(t=>`<span>${t}</span>`).join('')||'<span><span class="pulse"></span>読んでいます…</span>'}</div><div class="lps">${rdWords(n,sq)}</div>${pvs?`<div class="lpv">読み筋：${pvs}</div>`:''}<div class="row"><button class="btn pri" data-lp="play">この手を打つ</button><button class="btn" data-lp="x">閉じる</button></div>`;
   document.body.appendChild(c);
   // 読みが進んだらカードを新しくする。まだ読んでいなければ読みを始める
   const lpKey=()=>{const m=node();return [m===n,valsOf(m)[sq],m.depths&&m.depths[sq],m.exact&&m.exact[sq],m.sel&&m.sel[sq],(m.pv&&m.pv[sq]||[]).length].join('|');};
   senPvFor(n,sq);
   LP.key=lpKey();if(!refresh&&v===undefined&&!Object.keys(n.vals||{}).length&&!ana.running&&cfg.mode!=='edit') think();
-  LP.iv=setInterval(()=>{if(!$id('lpCard')||node()!==n){lpClose();return;}senPvFor(n,sq);const k=lpKey();if(k!==LP.key) lpShow(sq,true);},500);
+  LP.iv=setInterval(()=>{if(!$id('lpCard')||node()!==n){lpClose();return;}senPvFor(n,sq);const k=lpKey();if(k!==LP.key){lpShow(sq,true);return;}const e=c.querySelector('.lps'),h=rdWords(n,sq);if(e&&e._h!==h){e.innerHTML=h;e._h=h;}},500);
   const r=cells[sq].getBoundingClientRect(),W=c.offsetWidth,H=c.offsetHeight,z=+cfg.fz||1,k=zoomK();
   let x=(r.left+r.width/2)/k-W/2,y=r.top/k-H-10;if(y<8) y=r.bottom/k+10;x=Math.max(8,Math.min(innerWidth/z-W-8,x));y=Math.min(innerHeight/z-H-8,y);c.style.left=x+'px';c.style.top=y+'px';
   cells[sq].classList.add('lpon');
@@ -5107,6 +5169,8 @@ function openQuick(){const seg=(k,opts,cur)=>`<div class="seg" data-q="${k}">${o
     <div class="qr"><span>📐 盤の大きさ</span>${seg('bdsz',[['fit','グラフも見える'],['big','大きく']],cfg.bdsz==='big'?'big':'fit')}</div>
     <div class="qr"><span>🔘 ボタンの段</span>${seg('qbPos',[['low','グラフの下'],['top','上'],['off','かくす']],['top','off'].includes(cfg.qbPos)?cfg.qbPos:'low')}</div>
     <div class="qr"><span>📱 下のタブ</span><button class="btn" id="qsTabs" style="flex:0 0 auto">えらぶ</button></div>
+    <div class="qr"><span>⏳ 読みの進み具合</span>${seg('rdp',[['on','確率と残り'],['off','前の表示']],cfg.rdp==='off'?'off':'on')}</div>
+    <div class="qr"><span>🔤 局面数の単位</span>${seg('unit',[['jp','万・億'],['si','K・M・G']],cfg.unit==='si'?'si':'jp')}</div>
     <div class="qr"><span>🔢 評価値</span>${seg('evDec',[['0','整数'],['1','小数1'],['2','小数2']],String(evD()))}</div>
     <div class="qr"><span>🔢 マスの表示</span>${seg('cellm',[['all','ぜんぶ'],['val','評価値だけ'],['off','かくす']],cellm)}</div>
     <div class="qr"><span>🔜 次の手のマス</span>${seg('nextm',[['dash','はっきり点線'],['ghost','うすい石']],cfg.nextm)}</div>
@@ -5645,7 +5709,8 @@ function snd(t,n){try{
 function sndPlay(t,n){try{const now=AC.currentTime;const tone=(f,st,d,v,type)=>{const o=AC.createOscillator(),g=AC.createGain();o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(v,now+st);g.gain.exponentialRampToValueAtTime(.001,now+st+d);o.connect(g).connect(AC.destination);o.start(now+st);o.stop(now+st+d+.02);};
   if(t==='put'){const k=Math.min(8,n||1);try{const len=.045,buf=AC.createBuffer(1,Math.floor(AC.sampleRate*len),AC.sampleRate),d=buf.getChannelData(0);for(let i=0;i<d.length;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,3);const src=AC.createBufferSource();src.buffer=buf;const bp=AC.createBiquadFilter();bp.type='bandpass';bp.frequency.value=1700;bp.Q.value=1.4;const g=AC.createGain();g.gain.value=.55;src.connect(bp).connect(g).connect(AC.destination);src.start(now);}catch(_){}tone(150,0,.09,.32,'sine');tone(310,0,.04,.12,'triangle');for(let i=1;i<=k;i++) tone(880+i*70,.06+i*.05,.05,.05+(k>=5?.03:0),'triangle');if(k>=5) tone(1320,.06+k*.05+.04,.16,.09,'sine');}else if(t==='ok'){tone(660,0,.12,.2);tone(990,.1,.18,.2);}else{tone(300,0,.18,.2,'sawtooth');tone(220,.12,.22,.15,'sawtooth');}}catch(e){}}
 function applyNav(){document.body.dataset.nav=cfg.navPin||'top';try{dispatchEvent(new Event('scroll'));}catch(_){}}
-function applyAnim(){const R=document.documentElement;R.dataset.anim=cfg.anim||'normal';R.dataset.coords=cfg.coords||'on';R.dataset.cellv=cfg.cellv||'all';R.dataset.evdec=String(evD());R.dataset.graph=cfg.graph==='off'?'off':'on';R.dataset.mvc=cfg.mvc==='off'?'off':'on';R.dataset.pln=cfg.pln==='off'?'off':'on';for(const k of CARDS) R.dataset[k.toLowerCase()]=cardSt(k);R.dataset.bdsz=cfg.bdsz==='big'?'big':'fit';R.dataset.qb=['top','off'].includes(cfg.qbPos)?cfg.qbPos:'low';R.dataset.opn=cfg.opn==='off'?'off':'on';try{const g=$id('gop');if(g) g._h=null;}catch(e){}try{placeBk();}catch(e){}}setTimeout(applyAnim,0);
+function applyAnim(){const R=document.documentElement;R.dataset.anim=cfg.anim||'normal';R.dataset.coords=cfg.coords||'on';R.dataset.cellv=cfg.cellv||'all';R.dataset.evdec=String(evD());R.dataset.graph=cfg.graph==='off'?'off':'on';R.dataset.mvc=cfg.mvc==='off'?'off':'on';R.dataset.pln=cfg.pln==='off'?'off':'on';for(const k of CARDS) R.dataset[k.toLowerCase()]=cardSt(k);R.dataset.bdsz=cfg.bdsz==='big'?'big':'fit';R.dataset.qb=['top','off'].includes(cfg.qbPos)?cfg.qbPos:'low';R.dataset.opn=cfg.opn==='off'?'off':'on';try{const g=$id('gop');if(g) g._h=null;}catch(e){}try{placeBk();}catch(e){}applyUnit();}setTimeout(applyAnim,0);
+function applyUnit(){try{window.lvSync&&lvSync();}catch(e){}const T={'1e8':['1億','100M'],'5e8':['5億','500M'],'2e9':['20億','2G']};document.querySelectorAll('#setBox [data-k=senMax] [data-v]').forEach(b=>{const t=T[b.dataset.v];if(t) b.textContent=t[siOn()?1:0];});}
 // 📖 完全・不完全の置き場所: パネルの中（いつもの）か、Lv・深さ・進捗の段のすぐ下
 function placeBk(){const el=$id('bkCount'),li=$id('lvInfo'),lc=$id('lastCard');if(!el||!li||!lc) return;
   if(cfg.bkPos==='lv'){if(el.previousElementSibling!==li) li.after(el);}else if(el.nextElementSibling!==lc) lc.before(el);}
@@ -9873,5 +9938,5 @@ if(!restored) newGame(); else settle();
 libInit();
 loadEval();
 </script>
-<style>.knupd{position:fixed;left:12px;right:12px;bottom:calc(var(--tbh,0px) + 16px + env(safe-area-inset-bottom));z-index:60;display:flex;align-items:center;gap:10px;padding:10px 12px 10px 16px;border-radius:16px;background:#24443a;color:#fff;font-size:14px;box-shadow:0 6px 24px rgba(0,0,0,.25)}.knupd span{flex:1}.knupd button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:7px 14px;background:#27a77c;color:#fff}.knupd i{font-style:normal;padding:4px 6px;opacity:.7}</style><script>(function(){const KN_BUILD="021320ab5782";let shown=false,busy=false;async function chk(){if(shown||busy||!navigator.onLine)return;busy=true;try{const r=await fetch("./?u="+Date.now(),{cache:"no-store"});if(r.ok){const t=await r.text();const m=/KN_BUILD="([0-9a-f]{12})"/.exec(t);if(m&&m[1]!==KN_BUILD)show();else if(m)offSave(t,KN_BUILD);}}catch(e){}busy=false;}function show(){shown=true;const d=document.createElement("div");d.className="knupd";d.innerHTML="<span>✨ 新しいバージョンがあります</span><button>更新する</button><i>✕</i>";d.querySelector("button").onclick=()=>{location.replace("./?v="+Date.now());};d.querySelector("i").onclick=()=>d.remove();document.body.appendChild(d);}swNow().then(offShow);setTimeout(chk,8000);setInterval(chk,30*60*1000);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")setTimeout(chk,1500);});})();</script></body>
+<style>.knupd{position:fixed;left:12px;right:12px;bottom:calc(var(--tbh,0px) + 16px + env(safe-area-inset-bottom));z-index:60;display:flex;align-items:center;gap:10px;padding:10px 12px 10px 16px;border-radius:16px;background:#24443a;color:#fff;font-size:14px;box-shadow:0 6px 24px rgba(0,0,0,.25)}.knupd span{flex:1}.knupd button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:7px 14px;background:#27a77c;color:#fff}.knupd i{font-style:normal;padding:4px 6px;opacity:.7}</style><script>(function(){const KN_BUILD="e030c319b874";let shown=false,busy=false;async function chk(){if(shown||busy||!navigator.onLine)return;busy=true;try{const r=await fetch("./?u="+Date.now(),{cache:"no-store"});if(r.ok){const t=await r.text();const m=/KN_BUILD="([0-9a-f]{12})"/.exec(t);if(m&&m[1]!==KN_BUILD)show();else if(m)offSave(t,KN_BUILD);}}catch(e){}busy=false;}function show(){shown=true;const d=document.createElement("div");d.className="knupd";d.innerHTML="<span>✨ 新しいバージョンがあります</span><button>更新する</button><i>✕</i>";d.querySelector("button").onclick=()=>{location.replace("./?v="+Date.now());};d.querySelector("i").onclick=()=>d.remove();document.body.appendChild(d);}swNow().then(offShow);setTimeout(chk,8000);setInterval(chk,30*60*1000);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")setTimeout(chk,1500);});})();</script></body>
 </html>
