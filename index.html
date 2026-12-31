@@ -305,7 +305,7 @@ html[data-th^=hw] .kb i{background:repeating-linear-gradient(-45deg,#1c2722 0 5p
 .h2{font:500 clamp(7px,2vw,10px)/1.1 var(--num);color:rgba(255,255,255,.5);letter-spacing:.01em;margin-top:2px}
 .h3{font:500 clamp(6.5px,1.8vw,8.5px)/1 var(--num);color:rgba(255,255,255,.34)}
 .h2 .ok{color:#93f2d2;font-weight:700}
-.h2 .s2{display:inline-flex;justify-content:center;gap:.45em;white-space:nowrap;font-size:.9em;letter-spacing:-.05em}.updr{flex:1 1 150px;max-width:210px;display:flex;align-items:center;gap:8px;margin-left:auto}.updr input{flex:1;min-width:0;height:30px;accent-color:var(--ac)}.updr b{min-width:3em;text-align:right;color:var(--ac);font-size:14px;white-space:nowrap}.h2 .s2.w{gap:.3em;font-size:.8em}.h2 .s2 i{font-style:normal;min-width:.8em;text-align:center}.lps{font-size:12px;line-height:1.55;color:var(--mu);margin:4px 0 2px}.lps b{color:var(--tx)}.lps:empty{display:none}.bfoot:has(#gop:not(:empty)) .rlx{display:none}
+.h2 .s2{display:inline-flex;justify-content:center;gap:.45em;white-space:nowrap;font-size:.9em;letter-spacing:-.05em}.updr{flex:1 1 150px;max-width:210px;display:flex;align-items:center;gap:8px;margin-left:auto}.updr input{flex:1;min-width:0;height:30px;accent-color:var(--ac)}.updr b{min-width:3em;text-align:right;color:var(--ac);font-size:14px;white-space:nowrap}.h2 .s2.w{gap:.3em;font-size:.8em}.h2 .s2 i{font-style:normal;min-width:.8em;text-align:center}.lps{font-size:12px;line-height:1.55;color:var(--mu);margin:4px 0 2px}.lps b{color:var(--tx)}.lps:empty{display:none}
 .h2 .sl{color:#c4b5fd;font-weight:600}
 .h2 svg{width:clamp(8px,2.3vw,11px);height:clamp(8px,2.3vw,11px);vertical-align:-1px}
 .cell.best{background:var(--bestbg);box-shadow:inset 0 0 0 2px rgba(92,207,255,.55)}
@@ -1375,6 +1375,17 @@ html[data-key=A] #kSide{display:inline-flex;flex:none}#kSide button{white-space:
 #gKey{white-space:nowrap;padding:3px 9px;border-radius:999px;font-weight:700}#gKey.on{background:var(--ac);color:var(--onac,#fff)}html body:is(.ed-on,.pl-on) #gKey{display:none!important}
 #plyLbl .kyl{font-size:13px}@media (max-width:399px){#plyLbl .kyl{display:none}.grbtns .lk{padding-inline:3px}#gtt{display:none}.gdock .grbtns{margin-left:auto}}
 .cell .mq{position:absolute;right:1px;top:1px;z-index:3;min-width:18px;height:18px;padding:0 2px;box-sizing:border-box;border-radius:9px;font:800 12px/18px var(--num,inherit);text-align:center;color:#fff;background:#d8940f;box-shadow:0 0 0 1.5px #fff,0 1px 3px rgba(0,0,0,.4);font-style:normal;letter-spacing:-.04em}.cell .mq.bad{background:#d9443e}.cell:has(>.h1) .mq{right:0;top:0;min-width:15px;height:14px;font-size:10px;line-height:14px;box-shadow:0 0 0 1px #fff}.cell:has(>.mq):has(>.h1) :is(.h1,.h2){transform:translateY(4px)}.cell:has(>.mq) .h3{display:none}
+/* 盤の下の「連続 · 最善 …」: ゲージは、あいている横幅いっぱいまでのばす。右に満タンまでの時間の目安 */
+.lvinfo .eta{margin-left:6px;font-variant-numeric:tabular-nums}.lvinfo .eta:empty{display:none}
+html:not([data-opn=off]) .bfoot:has(#gop:not(:empty)) .lvinfo:has(.bar) :is(.lz,.ex){display:none}
+@media not all and (orientation:landscape) and (max-height:560px){
+  .bfoot .lvinfo:has(.bar){display:flex;align-items:center;gap:8px;flex:1 1 auto;min-width:0}
+  .bfoot .lvinfo .lt,.bfoot .lvinfo .eta{flex:none}.bfoot .lvinfo .eta{margin:0;min-width:5.6em;text-align:right}html:not([data-opn=off]) .bfoot:has(#gop:not(:empty)) .lvinfo .eta{min-width:4.2em}
+  .bfoot .lvinfo .bar{flex:1 1 40px;width:auto;min-width:40px;max-width:360px;height:10px;border-radius:5px;margin:0}
+  .bfoot .lvinfo .bar i{border-radius:5px;transition:width .3s}
+  html:not([data-opn=off]) .bfoot:has(#gop:not(:empty)) .lvinfo:has(.bar){flex:1 0 auto;gap:6px}
+  html:not([data-opn=off]) .bfoot:has(#gop:not(:empty)) .lvinfo .bar.inf{flex-basis:20px;min-width:20px}
+}
 </style>
 </head>
 <body>
@@ -2811,18 +2822,18 @@ const rdOn=()=>cfg.rdp!=='off'; // 設定「読みの進み具合」。off = 前
 const RDE={'74%':[.26,.12],'88%':[.16,.07],'93%':[.11,.05],'98%':[.05,.01],'99%':[.03,.01]}; // [悪い, 良い]
 const phi=x=>{const t=1/(1+.2316419*Math.abs(x)),q=Math.exp(-x*x/2)*.3989423*t*(.3193815+t*(-.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return x>0?1-q:q;};
 function rdErr(lv,v,up){if(lv[0]!=='d') return (RDE[lv]||RDE['99%'])[up?1:0];const d=+lv.slice(1),s=d<=2?6:d<=5?4.2:2.1,c=2*Math.round(v/2);return up?1-phi((c+1-v)/s):phi((c-1-v)/s);} // 石差は偶数なので、いちばん近い偶数より上か下か
-const RDX={'74%':25,'88%':300,'93%':3,'98%':4,'99%':2};
+const RDX={'74%':7,'88%':300,'93%':4,'98%':4,'99%':4};
 function rdStep(n,m){let w=n.wk&&n.wk[m];if(w&&!w.k&&w.p>0&&parseInt(n.sel&&n.sel[m])===99) w={k:'100%',n:0,p:w.p}; // 99% まで読めたら、次は確定までの読み（順番待ち）
   if(!w||!w.k||(n.exact&&n.exact[m])) return null;
   const end=w.k[0]!=='d',sl=parseInt(n.sel&&n.sel[m])||0,used=w.n||0;
   const p=w.p>0?w.p:Math.max(0,((n.mn&&n.mn[m])||0)-used)*.55; // 前の段の局面数がわからないとき（開き直したあとなど）は、合計から見当をつける
-  const M=Math.max(p*(!end?2.6:w.k==='100%'?(sl>=98?3.7*Math.pow(1.09,Math.max(0,emptiesOf(n.b)-22)):sl?6:300):RDX[w.k]||3),2e4);
-  const left=(M,u)=>M/(1+u/M); // 残り: 見積もりを過ぎても、ゼロにも逆もどりにもしない
+  const M=Math.max(p*(!end?2.1:w.k==='100%'?(sl>=98||emptiesOf(n.b)>24?5.5*Math.pow(1.09,Math.max(0,emptiesOf(n.b)-22)):sl?6:300):RDX[w.k]||3),2e4);
+  const left=(M,u)=>u>M?Math.max(M/(1+u/M),.3*u):M/(1+u/M); // 残り: 見積もりを過ぎた段は、長くかかっているものほど、まだかかる
   const fr=x=>x<=1?.8*x:1-.2/x; // 見積もりを過ぎても、満タンにはしない
   const hit=w.t!==undefined,L=hit?-w.hi:-64,U=hit?-w.lo:64,v=n.vals[m]/100; // 手番側から見て、この段で確かめられた範囲（L以上・U以下）
   const o={to:w.k,end,L,U,now:!!(n.now&&n.now.includes(+m)),dir:L>v+1?1:U<v-1?-1:0};
   o.p=fr(used/M);o.rest=left(M,used);
-  if(end&&(L>-64)!==(U<64)&&!o.dir){const h=w.h||0,u=used-h,M2=M*(L>-64?.25:.75);o.half=L>-64?'L':'U';o.rest=left(M2,u);o.p=1-(1-fr(h/M))*(1-fr(u/M2));} // 片側（この値以上／以下）だけ確かめられた: 残りはもう片側
+  o.over=used>M;if(end&&(L>-64)!==(U<64)&&!o.dir) o.half=L>-64?'L':'U'; // 片側（この値以上／以下）だけ確かめられた。残りはそのまま（もう片側のほうが長くかかることが多い）
   o.kL=o.kR=o.rest;if(!o.half){const a=w.sd?.75:.25,x=left(M*a,used);o[w.sd?'kL':'kR']=x;o[w.sd?'kR':'kL']=M*(1-a);} // 確定までの残りを、「この値以上」「この値以下」に分ける
   return o;}
 // 局面数を1けたで短く（3億・4千万・20万）
@@ -2850,10 +2861,16 @@ function rd2(n,sq,sl,r,ex){if(!rdOn()) return ex?'<span class="ok">✓</span>':s
   const t=rdPair(n,sq,r).map(rdTxt);return `<span class="s2${siOn()&&(t[0]+t[1]).length>6?' w':''}">${t.map(x=>`<i>${x}</i>`).join('')}</span>`;}
 const rdName=k=>k==='100%'?'完全読み':k[0]==='d'?'深さ '+k.slice(1):'終盤 '+k;
 const rdLab=(n,m)=>n.exact[m]?'100%':n.sel&&n.sel[m]||'d'+(n.depths[m]||0);
+// 盤の下のゲージが満タンになる（いまの段を読み終わる）までの秒数の目安。1スレッドの速さ（この6秒の平均）で、残りの局面数をわる
+function etaNote(g){const t=performance.now(),A=g.et||(g.et=[]);if(A.length&&t-A[A.length-1][0]<350) return;A.push([t,Object.values(g.nodes).reduce((a,b)=>a+b,0),Object.values(g.now||{}).filter(x=>x>=0).length]);while(A.length>2&&t-A[1][0]>6000) A.shift();}
+function etaSec(n,m,r){const g=curGroup,A=g&&g.node===n&&g.et;if(!r||!A||A.length<3) return null;const a=A[0],z=A[A.length-1],dt=(z[0]-a[0])/1000;if(dt<.7) return null;
+  const v=(z[1]-a[1])/dt/Math.max(1,A.reduce((s,x)=>s+x[2],0)/A.length);return v>0?r.rest/v:null;}
+const etaTxt=s=>s<10?Math.max(1,Math.round(s))+'秒':s<57?Math.round(s/5)*5+'秒':s<90?'1分':s<3570?Math.round(s/60)+'分':Math.round(s/3600)+'時間';
+const etaLab=(n,m,r)=>{if(!r.now) return '順番待ち';const s=etaSec(n,m,r);return s==null?'計算中':s>86400?'あと<b>1日</b>以上':'<span class="ex">あと</span>'+(r.over?'':'約')+'<b>'+etaTxt(s)+'</b>'+(r.over?'以上':'');};
 function rdLine(n,m){if(!rdOn()) return null;const r=rdStep(n,m),lab=rdLab(n,m),nm=k=>rdName(k).replace(/ (.+)$/,' <b>$1</b>').replace(/^完全読み$/,'<b>完全読み</b>');
   if(n.exact[m]){const ms=legalOf(n),k=ms.filter(x=>n.exact[x]).length;return `最善 <b>完全読み</b> · 確定 <b>${k}</b>/${ms.length}手<span class="bar"><i style="width:${Math.round(k*100/ms.length)}%"></i></span>`;}
   if(!r) return n.wk&&n.wk[m]?`最善 ${nm(lab)} · ほかの手を読み中`:null;
-  return `最善 ${nm(lab)} → <b>${r.to==='100%'?'完全読み':r.to.replace('d','')}</b><span class="bar"><i style="width:${Math.round(r.p*100)}%"></i></span><span class="rlx"> あと約<b>${nodeShort(r.rest)}</b>局面</span>`;}
+  return `最善 ${nm(lab)} → <b>${r.to==='100%'?'完全読み':r.to.replace('d','')}</b><span class="bar"><i style="width:${Math.round(r.p*100)}%"></i></span><span class="eta">${etaLab(n,m,r)}</span>`;}
 function rdWords(n,m){if(!rdOn()||n.vals[m]===undefined) return '';const r=rdStep(n,m),x=rdPair(n,m,r);if(x[0].ok&&x[1].ok) return '';
   const f=(x,a,b)=>x.ok?`「${b}」は <b>確定</b>`:x.k?`「${b}」の確定まで あと約<b>${nodeShort(x.k)}</b>局面`:`${a}確率 <b>${rdTxt(x)}</b>`;
   return f(x[0],'これより悪い','この値以上')+'<br>'+f(x[1],'これより良い','この値以下')+(r&&!senOn()&&curGroup&&curGroup.node===n&&!paused?`<br>次は <b>${rdName(r.to)}</b>${r.now?'（いま読んでいます）':'（順番待ち）'}`:'');}
@@ -3367,7 +3384,7 @@ function onEngineMsg(e,m){
       (n.sel||(n.sel={}))[k]=m.sel?m.sel[k]:null;(n.bound||(n.bound={}))[k]=m.bound?!!m.bound[k]:false;(n.sp||(n.sp={}))[k]=m.sp?m.sp[k]:null;}
     if(m.mnodes&&m.mnodes[k]!==undefined) (n.mn||(n.mn={}))[k]=Math.max((n.mn&&n.mn[k])||0,m.mnodes[k]);
   }
-  if(m.wk) Object.assign(n.wk||(n.wk={}),m.wk);(g.now||(g.now={}))[e.cur.id]=m.type==='done'||m.now==null?-1:m.now;n.now=Object.values(g.now).filter(x=>x>=0); // マスの2行目の進みぐあい（rdStep）に使う
+  if(m.wk) Object.assign(n.wk||(n.wk={}),m.wk);(g.now||(g.now={}))[e.cur.id]=m.type==='done'||m.now==null?-1:m.now;n.now=Object.values(g.now).filter(x=>x>=0);etaNote(g); // マスの2行目の進みぐあい（rdStep）に使う
   g.nodes[e.cur.id]=m.nodes;{const sum=Object.values(g.nodes).reduce((a,b)=>a+b,0);n.nodes=g.focus?g.base+sum:m.raw&&!held&&Object.keys(m.vals).length?sum:Math.max(g.base||0,sum);n.catchN=m.raw&&m.type!=='done'&&n.nodes>sum?Math.max(1,sum):0;} // 全部の手が前回に追いついたら、いまの局面数に切りかえる // catchN: 前回の読みに追いつくまでの、いまの読みの局面数
   (g.prog||(g.prog={}))[e.cur.id]=m.type==='done'?1:m.prog||0;(g.stage||(g.stage={}))[e.cur.id]=m.stage||'';
   if(n.stage!=='book'){const ps=Object.values(g.prog);n.prog=ps.reduce((a,b)=>a+b,0)/Math.max(1,g.k||ps.length);const sts=Object.values(g.stage).filter(Boolean);n.stage=sts.sort()[0]||'';} // 📖 book 表示のあとに届いた古い読みでは上書きしない
@@ -4300,7 +4317,7 @@ function render(){
      const cu=goOn&&st==='sensei'&&n.catchN&&n.nodes?Math.min(99,Math.floor(n.catchN*100/n.nodes)):-1; // 前回の読みに追いつくまでの進み具合
      const pz=paused&&curGroup&&curGroup.node===n; // Sensei を一時停止中（タップで続きから）
      const rl=goOn&&st!=='sensei'&&st!=='cache'&&!pz&&b&&!b.book?rdLine(n,b.sq):null; // 最善の手が、いま何を確かめていて、あとどれくらいか
-     li.innerHTML=rl&&sd!==null?`${lvTxt} · ${rl}`:sd===null?'📖 <b>book</b>':pz?`${lvTxt} · ${sd}${sd?' · ':''}⏸ 一時停止中`:cu>=0?`${lvTxt} · ${sd} · 追いつき <b>${cu}%</b><span class="bar"><i style="width:${cu}%"></i></span>`:goOn?`${lvTxt} · ${sd}${sd?' · ':''}読み続け中<span class="bar inf"><i></i></span>`:`${lvTxt} · ${sd}${sd?' · ':''}${fin?'完了':'進捗 <b>'+p+'%</b>'}<span class="bar"><i style="width:${fin?100:p}%"></i></span>`;}}
+     const h=rl&&sd!==null?`<span class="lz">${lvTxt} · </span>${rl}`:sd===null?'📖 <b>book</b>':pz?`${lvTxt} · ${sd}${sd?' · ':''}⏸ 一時停止中`:cu>=0?`${lvTxt} · ${sd} · 追いつき <b>${cu}%</b><span class="bar"><i style="width:${cu}%"></i></span>`:goOn?`${lvTxt} · ${sd}${sd?' · ':''}読み続け中<span class="bar inf"><i></i></span>`:`${lvTxt} · ${sd}${sd?' · ':''}${fin?'完了':'進捗 <b>'+p+'%</b>'}<span class="bar"><i style="width:${fin?100:p}%"></i></span>`;const q=h.indexOf('<span class="bar');li.innerHTML=q<0?h:`<span class="lt">${h.slice(0,q)}</span>${h.slice(q)}`;}}
   // best line (tap to play it)
   const pvEl=$id('pv');
   if(!editing&&!hid&&b&&!b.book&&n.pv[b.sq]&&n.pv[b.sq].length>1&&hOn()){
@@ -10007,5 +10024,5 @@ if(!restored) newGame(); else settle();
 libInit();
 loadEval();
 </script>
-<style>.knupd{position:fixed;left:12px;right:12px;bottom:calc(var(--tbh,0px) + 16px + env(safe-area-inset-bottom));z-index:60;display:flex;align-items:center;gap:10px;padding:10px 12px 10px 16px;border-radius:16px;background:#24443a;color:#fff;font-size:14px;box-shadow:0 6px 24px rgba(0,0,0,.25)}.knupd span{flex:1}.knupd button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:7px 14px;background:#27a77c;color:#fff}.knupd i{font-style:normal;padding:4px 6px;opacity:.7}</style><script>(function(){const KN_BUILD="408f75ae88f1";let shown=false,busy=false;async function chk(){if(shown||busy||!navigator.onLine)return;busy=true;try{const r=await fetch("./?u="+Date.now(),{cache:"no-store"});if(r.ok){const t=await r.text();const m=/KN_BUILD="([0-9a-f]{12})"/.exec(t);if(m&&m[1]!==KN_BUILD)show();else if(m)offSave(t,KN_BUILD);}}catch(e){}busy=false;}function show(){shown=true;const d=document.createElement("div");d.className="knupd";d.innerHTML="<span>✨ 新しいバージョンがあります</span><button>更新する</button><i>✕</i>";d.querySelector("button").onclick=()=>{location.replace("./?v="+Date.now());};d.querySelector("i").onclick=()=>d.remove();document.body.appendChild(d);}swNow().then(offShow);setTimeout(chk,8000);setInterval(chk,30*60*1000);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")setTimeout(chk,1500);});})();</script></body>
+<style>.knupd{position:fixed;left:12px;right:12px;bottom:calc(var(--tbh,0px) + 16px + env(safe-area-inset-bottom));z-index:60;display:flex;align-items:center;gap:10px;padding:10px 12px 10px 16px;border-radius:16px;background:#24443a;color:#fff;font-size:14px;box-shadow:0 6px 24px rgba(0,0,0,.25)}.knupd span{flex:1}.knupd button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:7px 14px;background:#27a77c;color:#fff}.knupd i{font-style:normal;padding:4px 6px;opacity:.7}</style><script>(function(){const KN_BUILD="854d027ceb5d";let shown=false,busy=false;async function chk(){if(shown||busy||!navigator.onLine)return;busy=true;try{const r=await fetch("./?u="+Date.now(),{cache:"no-store"});if(r.ok){const t=await r.text();const m=/KN_BUILD="([0-9a-f]{12})"/.exec(t);if(m&&m[1]!==KN_BUILD)show();else if(m)offSave(t,KN_BUILD);}}catch(e){}busy=false;}function show(){shown=true;const d=document.createElement("div");d.className="knupd";d.innerHTML="<span>✨ 新しいバージョンがあります</span><button>更新する</button><i>✕</i>";d.querySelector("button").onclick=()=>{location.replace("./?v="+Date.now());};d.querySelector("i").onclick=()=>d.remove();document.body.appendChild(d);}swNow().then(offShow);setTimeout(chk,8000);setInterval(chk,30*60*1000);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")setTimeout(chk,1500);});})();</script></body>
 </html>
