@@ -1797,13 +1797,15 @@ async function analyze(msg) {
   const out = { type: 'progress', id: msg.id, vals: {}, depths: {}, exact: {}, pv: {}, sel: {}, bound: {}, mnodes: {}, wk: {}, now: -1, nodes: 0, ms: 0, prog: 0, stage: '', rest: 1 }; // rest: 連続の読みを最後まで読み終えたら 0
   const t0 = performance.now(); let lastPost = 0;
   let stageIdx = -1, stageN = 1, stageDone = 0;
-  const post = type => { updProg(); out.wk = {}; for (const m of moves) { const s = st[m]; if (s) out.wk[m] = s.w ? Object.assign({}, s.w, { n: used(s.w) }) : { k: null, p: s.ln }; } out.type = type; out.nodes = nodes; out.ms = performance.now() - t0; lastPost = performance.now(); self.postMessage(out); };
+  const post = type => { updProg(); out.wk = {}; for (const m of moves) { const s = st[m]; if (s && !s.fix) out.wk[m] = s.w ? Object.assign({}, s.w, { n: used(s.w) }) : { k: null, p: s.ln }; } out.type = type; out.nodes = nodes; out.ms = performance.now() - t0; lastPost = performance.now(); self.postMessage(out); };
   const st = {}, LVS = msg.endStages || (empties <= 20 ? [[0, 5, '100%']] : empties <= 24 ? [[1.55, 1, '88%'], [0, 5, '100%']] : empties <= 26 ? [[1.13, 1, '74%'], [1.81, 2, '93%'], [0, 5, '100%']] : [[1.13, 1, '74%'], [1.81, 2, '93%'], [2.58, 4, '99%'], [0, 5, '100%']]);
   // seed: 前に読んだところ（値・深さ・確率）。連続の読みは、その続きから読む。lv = 終局までの読みで、次に読む段
   const addMove = (m, o) => { const c = put(B, m, me), s = st[m] = { c, q: bitsOf(c, -me), v: null, est: null, d: 0, ex: false, bound: false, spent: 0, nodes: 0, hn: 0, lv: 0, end: false, w: null, ln: 0 }; // w: いま読んでいる段の途中経過、ln: 前の段で使った局面数
     if (o) { s.v = s.est = o.v; s.d = o.d; s.ex = o.x; s.bound = o.b; s.nodes = o.n; s.end = o.x || o.s > 0 || o.b; if (o.w) { s.ln = o.w.p || 0; if (o.w.k) s.w = o.w; }
       if (o.x) s.lv = LVS.length; else if (s.end) { const p = o.s || 100, k = LVS.findIndex(l => o.b ? parseInt(l[2]) >= p : parseInt(l[2]) > p); s.lv = k < 0 ? LVS.length - 1 : k; } } };
   for (const m of moves) addMove(m, msg.focus && msg.seed && msg.seed[m]);
+  // known: 1手先の局面を先に読んであるので、値がわかっている手（グラフの解析）。読まずに、ほかの手とくらべるのに使う
+  if (msg.known) for (const m of moves) { const o = msg.known[m]; if (o) Object.assign(st[m], { v: o.v, est: o.v, d: 99, ex: o.x, end: true, fix: true }); }
   const hardEnd = t0 + msg.timeMs, exactOK = empties <= msg.exactLimit, exactEnd = t0 + Math.max(msg.exactTimeMs || 30000, msg.timeMs);
   const T = msg.mpcT || 0, X = msg.halfGap || 6; // X: 最善よりこの石数だけ悪い手は、読む時間を半分に
   const deep = (msg.maxDepth || 60) >= 60;       // 連続・時間で止める読み: 中盤を十分読んだら、そのまま終局までの読みに進む
@@ -1861,7 +1863,7 @@ async function analyze(msg) {
     const doMove = async (m, fn) => { const s = st[m], n0 = nodes, t1 = performance.now(); begin(m, name); let ok = false; try { await fn(s); ok = true; } finally { finish(s, ok); s.nodes += nodes - n0; out.mnodes[m] = s.nodes; s.spent += performance.now() - t1; } };
     const settle = async (m, v) => { const s = st[m]; s.v = s.est = v * 100; s.bound = false; s.ex = full; s.d = empties; await setOut(m, full ? null : name, full); };
     for (const m of moves.slice().sort((a, b) => (st[b].v ?? -1e9) - (st[a].v ?? -1e9))) {
-      if (st[m].ex) { best = Math.max(best, st[m].v / 100); stageDone++; continue; }
+      if (st[m].ex || st[m].fix) { best = Math.max(best, 2 * Math.round(st[m].v / 200)); stageDone++; continue; }
       await doMove(m, async s => {
         if (best > -99) { const v = -await runEnd(s.q, -best - 1, t, 1);
           if (v <= best) { s.v = Math.min(s.est ?? v * 100, best * 100); s.bound = true; s.ex = false; s.d = empties; await setOut(m, full ? null : name, false); rest.push(m); return; } }
@@ -3398,28 +3400,31 @@ function aiQuick(n){const ms=movesOf(n.b,n.me);let best=ms[0],bs=-1e9;for(const 
 // ---- 手分け（1つの手を、手のあいたスレッドも手伝う） ----
 // 読んでいるスレッド（持ち主）が、重い読みを小さな読みの一覧（split）にして知らせる。手のあいたスレッドに少しずつ渡し、答え（hres）を持ち主に返す（inj）。
 // まだ確定していないうちのいちばん良い手は、ずっと悪い手を受けもつスレッドも手伝う（良い手から順に確定する）
-let hpSeq=0;const hpNew=()=>({id:++hpSeq,own:new Map(),by:new Map(),q:new Map(),aff:new Map(),done:new Set(),sz:1e6});
-function hpStop(g){const H=g&&g.hp;if(!H) return;g.hp=null;for(const h of H.q.keys()) h.w.postMessage({type:'help',gid:0,list:[],hold:false});}
+const hpLive=new Map();let hpSeq=0;const hpNew=g=>{const H={id:++hpSeq,own:new Map(),by:new Map(),q:new Map(),aff:new Map(),done:new Set(),sz:1e6};hpLive.set(H.id,g);return H;};
+// この読みを手伝えるスレッド。グラフの解析（keep）では、配る局面がなくなってから（ana.tail）、手のあいたスレッドが手伝う
+const hpCrew=g=>g.keep&&!ana.tail?g.eng0:pool;
+function hpDrop(e){for(const g of hpLive.values()){const H=g.hp,w=H&&H.q.get(e);if(e.hg===g) e.hg=null;if(w){for(const x of w.list) H.by.delete(x.k);H.q.delete(e);}}}
+function hpStop(g){const H=g&&g.hp;if(!H) return;g.hp=null;hpLive.delete(H.id);for(const h of H.q.keys()) h.w.postMessage({type:'help',gid:0,list:[],hold:false});}
 function hpSplit(e,m){const g=e.cur.group,H=g.hp;if(!H) return;if(m.list.length) H.own.set(e,{id:m.id,m:m.m,list:m.list.filter(x=>!H.done.has(x.k))});else H.own.delete(e);hpRun(g);}
-function hpRes(h,m){const g=curGroup,H=g&&g.hp;if(!H||m.gid!==H.id) return;const w=H.q.get(h);if(w) w.list=w.list.filter(x=>x.k!==m.k);H.by.delete(m.k);
+function hpRes(h,m){const g=hpLive.get(m.gid),H=g&&g.hp;if(!H) return;const w=H.q.get(h);if(w) w.list=w.list.filter(x=>x.k!==m.k);H.by.delete(m.k);
   if(m.r!==null){H.sz=H.sz*.8+m.n*.2;H.done.add(m.k);for(const [e,o] of H.own) if(o.list.some(x=>x.k===m.k)){o.list=o.list.filter(x=>x.k!==m.k);e.w.postMessage({type:'inj',id:o.id,q:m.q,a:m.a,r:m.r,s:m.s,n:m.n});}}
   hpRun(g);}
 function hpPick(H,o,h){const L=o.list.filter((x,i)=>i&&!H.by.has(x.k));if(!L.length) return null; // 先頭は、持ち主がいま読んでいるところ
   const mine=L.find(x=>H.aff.get(x.q.join())===h);if(mine) return mine; // 前に読んだところは、同じスレッドに（置換表が使える）
   const busy=new Set(o.list.filter(x=>H.by.has(x.k)&&H.by.get(x.k)!==h).map(x=>x.g)),F=L.filter(x=>!busy.has(x.g)),A=F.length?F:L,last=A[A.length-1].g;return A.find(x=>x.g===last);} // 持ち主は前から読むので、うしろの組から
-function hpRun(g){const H=g.hp,n=g.node;if(!H||curGroup!==g) return;const X=+cfg.halfGap||4;let top=null;for(const m of legalOf(n)) if(n.vals[m]!==undefined&&!n.exact[m]&&!(n.bound&&n.bound[m])&&(top===null||n.vals[m]>n.vals[top])) top=m; // まだ確定していない手のうち、いちばん良い手
+function hpRun(g){const H=g.hp,n=g.node;if(!H||!g.keep&&curGroup!==g) return;const X=+cfg.halfGap||4;let top=null;for(const m of legalOf(n)) if(n.vals[m]!==undefined&&!n.exact[m]&&!(n.bound&&n.bound[m])&&(top===null||n.vals[m]>n.vals[top])) top=m; // まだ確定していない手のうち、いちばん良い手
   const live=new Set();for(const o of H.own.values()) for(const x of o.list) live.add(x.k);
   const ready=g.focus&&X<64&&top!=null&&legalOf(n).every(m=>n.exact[m]||n.bound&&n.bound[m]||parseInt(n.sel&&n.sel[m])>=74||n.vals[top]-n.vals[m]>=X*200); // 良さそうな手は、ぜんぶ終局まで一度は読めている
-  for(const h of pool){const idle=!h.cur;if(!idle&&h.cur.group!==g) continue;let o=null;
+  for(const h of hpCrew(g)){const idle=!h.cur;if(!idle&&h.cur.group!==g||idle&&h.hg&&h.hg!==g&&h.hg.hp) continue;let o=null; // 1つのスレッドが手伝うのは、1つの読みだけ
     for(const [e,x] of H.own) if(e!==h&&(!o||x.m==top&&o.m!=top||x.m!=top===(o.m!=top)&&x.list.length>o.list.length)) o=x;
     if(!idle&&o){const i=g.eng?g.eng.indexOf(h):-1,P=ready&&i>=0&&o.m==top?g.part[i].filter(m=>!n.exact[m]):[];if(!P.length||P.some(m=>n.vals[top]-n.vals[m]<X*100)) o=null;} // 自分の手が残っているときは、それより「時間配分」の石数以上悪い手しかないときだけ手伝う
     const was=H.q.get(h)||{list:[],hold:false},L=!idle&&!o?[]:was.list.filter(x=>live.has(x.k));for(const x of was.list) if(!L.includes(x)) H.by.delete(x.k);
     while(o&&L.length<(H.sz<1e6?10:H.sz<4e6?5:3)){const x=hpPick(H,o,h);if(!x) break;L.push(x);H.by.set(x.k,h);H.aff.set(x.q.join(),h);}
     const hold=!idle&&L.length>0;if(hold===was.hold&&L.length===was.list.length&&L.every((x,i)=>x===was.list[i])) continue;
-    H.q.set(h,{list:L,hold});h.w.postMessage({type:'help',gid:H.id,list:L,hold});}}
+    h.hg=L.length||hold?g:null;H.q.set(h,{list:L,hold});h.w.postMessage({type:'help',gid:H.id,list:L,hold});}}
 function onEngineMsg(e,m){
   if(m.type==='hres'){hpRes(e,m);return;}
-  if(m.type==='split'){if(e.cur&&m.id===e.cur.id&&!e.cur.group.dead&&curGroup===e.cur.group) hpSplit(e,m);return;}
+  if(m.type==='split'){if(e.cur&&m.id===e.cur.id&&!e.cur.group.dead&&(e.cur.group.keep||curGroup===e.cur.group)) hpSplit(e,m);return;}
   if(m.type==='weights'){
     if(m.ok){e.ready=true;chipReady();
       if(pool.every(x=>x.ready)&&!evalReady){evalReady=true;if(!evalLoadedOnce){evalLoadedOnce=true;for(const n of S.hist) clearVals(n);}if(!ana.running) think();}}
@@ -3528,10 +3533,10 @@ function request(n,timeMs,exactMs,opt={}){
     let parts=Array.from({length:k},()=>[]);moves.forEach((m,i)=>parts[i%k].push(m));
     const focus=!opt.noLevel&&cfg.lvMode==='inf'&&!senOn()&&emptiesOf(n.b)>20; // 連続: 最善に近い手ほど深く
     if(focus){const P=fcParts(n,k).P;if(P.every(p=>p.length)) parts=P;Object.assign(g,{focus,part:parts,eng:engines.slice(0,k),t0:performance.now(),rbT:performance.now()+1000});}
-    if(!opt.noLevel&&!opt.engines&&!opt.keep&&!senOn()&&pool.length>1&&emptiesOf(n.b)>=20) g.hp=hpNew();
-    for(let i=0;i<k;i++){const e=engines[i],id=++reqId;e.cur={id,group:g};
+    g.keep=!!opt.keep;g.eng0=engines;if((opt.par||!opt.noLevel&&!opt.engines&&!opt.keep&&emptiesOf(n.b)>=20)&&!senOn()&&pool.length>1) g.hp=hpNew(g);
+    for(let i=0;i<k;i++){const e=engines[i],id=++reqId;hpDrop(e);e.cur={id,group:g};
       const lp=opt.noLevel?null:lvParams(n);
-      const msg={type:'analyze',id,focus,par:!!g.hp,seed:focus?fcSeed(n,parts[i]):null,board:n.b,me:n.me,timeMs:lp?3600000:timeMs,exactLimit:lp?lp.exactLimit:opt.exactLimit??+cfg.exact,exactTimeMs:lp?3600000:exactMs,maxDepth:lp?lp.maxDepth:60,endTarget:lp?lp.endTarget:undefined,endStages:lp?lp.endStages:opt.endStages,warm:opt.warm,
+      const msg={type:'analyze',id,focus,par:!!g.hp,seed:focus?fcSeed(n,parts[i]):null,board:n.b,me:n.me,timeMs:lp?3600000:timeMs,exactLimit:lp?lp.exactLimit:opt.exactLimit??+cfg.exact,exactTimeMs:lp?3600000:exactMs,maxDepth:lp?lp.maxDepth:60,endTarget:lp?lp.endTarget:undefined,endStages:lp?lp.endStages:opt.endStages,warm:opt.warm,known:opt.known,
         moves:k>1||opt.engines?parts[i]:null,senB:lp?senLv(+cfg.lvMode||21,emptiesOf(n.b)):0,senPV:!opt.noLevel&&!opt.engines,kl:opt.kl!==undefined?opt.kl:klPick(n),halfGap:opt.halfGap??+cfg.halfGap,mpcT:lp&&lp.mpcT!==undefined?lp.mpcT:opt.mpcT??+cfg.prune,allExact:opt.allExact??cfg.exactAll!=='best',must:opt.must};if(focus){g.msg=msg;e.fin=false;}e.w.postMessage(msg);}
     if(!opt.keep) curGroup=g;
   });
@@ -3986,10 +3991,11 @@ async function think(retry){const tq=++thinkSeq;
     const ms=movesOf(n.b,n.me);if(ms.length===1){render();aiTimer=setTimeout(()=>{if(n===node()&&isAI(n.me)) play(ms[0]);},250);return;}
     render();await freeEngines(pool,400);if(n!==node()||!isAI(n.me)) return; // 前の局面の読みが残っていたら止める
     const cap=Math.round(t*1.5+300),t0=performance.now();let done=false;
-    const reqP=request(n,Math.round(t*1.6),Math.max(1200,t*1.5),{noLevel:true}).then(r=>{done=true;return r;});
+    const only=cfg.mode==='play'&&!((LEVELS[lvFor(n)]||[0])[0]>0)&&(!cfg.pstyle||cfg.pstyle==='normal')&&(!cfg.pchar||cfg.pchar==='normal'); // 最強: 最善の手だけ決まればよいので、ほかの手は「最善を超えない」とわかったところで終わる
+    const reqP=request(n,Math.round(t*1.6),Math.max(1200,t*1.5),{noLevel:true,par:emptiesOf(n.b)>=17,...(only?{allExact:false}:{})}).then(r=>{done=true;return r;});
     for(;;){await new Promise(r=>setTimeout(r,120));if(n!==node()||!isAI(n.me)) return;if(done) break;
       const el=performance.now()-t0;const vs=ms.map(m=>n.vals[m]);if(vs.some(v=>v===undefined)){if(el>cap) break;continue;}
-      const sorted=vs.slice().sort((x,y)=>y-x),gap=sorted[0]-sorted[1],dep=Math.min(...ms.map(m=>n.depths[m]||0)),allEx=ms.every(m=>n.exact[m]);
+      const sorted=vs.slice().sort((x,y)=>y-x),gap=sorted[0]-sorted[1],dep=Math.min(...ms.map(m=>n.depths[m]||0)),allEx=ms.every(m=>n.exact[m]||only&&n.exact[ms.reduce((a,b)=>n.vals[b]>n.vals[a]||n.vals[b]===n.vals[a]&&n.exact[b]?b:a)]&&n.bound&&n.bound[m]&&n.depths[m]>=emptiesOf(n.b)&&!(n.sel&&n.sel[m]));
       if(allEx&&el>t*0.15) break;
       if(el>t*0.35&&gap>=500&&dep>=8) break;
       if(el>t*0.7&&gap>=250&&dep>=10) break;
@@ -4042,8 +4048,8 @@ function aiPlay(n,src){
   const best=Math.max(...ent.map(e=>e[1]));
   let [maxErr,T]=LEVELS[lvFor(n)]||[0,0];
   if(cfg.pstyle&&cfg.pstyle!=='normal'){const st=styleBuild();if(st){const e=st.err*100;maxErr=Math.min(2400,e*5);T=Math.max(20,e*0.9);}}
-  let pick=ent.find(e=>e[1]===best)[0];
-  const aiInfo=()=>({v:(valsOf(n)[pick]??null),pv:(n.pv&&n.pv[pick]?n.pv[pick].slice(0,10):[]),d:n.depths?n.depths[pick]:null,best:ent.find(e=>e[1]===best)[0]});
+  const top=ent.filter(e=>e[1]===best),pb=(top.find(e=>!src&&n.exact&&n.exact[e[0]]&&!(n.bound&&n.bound[e[0]]))||top.find(e=>src||!(n.bound&&n.bound[e[0]]))||top[0])[0];let pick=pb; // 同じ値なら、「最善を超えない」だけの手より、確かめた手
+  const aiInfo=()=>({v:(valsOf(n)[pick]??null),pv:(n.pv&&n.pv[pick]?n.pv[pick].slice(0,10):[]),d:n.depths?n.depths[pick]:null,best:pb});
   if(maxErr>0){
     const c=ent.filter(e=>best-e[1]<=maxErr);const w=c.map(e=>Math.exp(-(best-e[1])/T));
     let r=Math.random()*w.reduce((a,b)=>a+b,0);for(let i=0;i<c.length;i++){r-=w[i];if(r<=0){pick=c[i][0];break;}}
@@ -4084,7 +4090,7 @@ function anaPlan(O){O=O||{};let all=anaTargets();const side=O.range==='me'?anaMy
   const ready=i=>{const n=S.hist[i];const ms=legalOf(n);return ms.length&&ms.every(m=>n.vals[m]!==undefined)&&((n.at||0)>=+cfg.anaTime||ms.every(m=>n.exact[m]||(n.depths[m]||0)>=18));}; // n.at: 前にこの局面を解析した時間（1手あたり）
   const idx=O.force?all:all.filter(i=>!ready(i));return {all,idx,side,bkN};}
 // 解析の目安（秒）。空き20以下は完全読みですぐ終わる
-const anaSec=L=>L.reduce((s,i)=>s+(emptiesOf(S.hist[i].b)>20?1.2:.12),0)*(+cfg.anaTime)/1000/Math.max(1,pool.length||1)+2;
+const anaSec=L=>L.reduce((s,i)=>s+(emptiesOf(S.hist[i].b)>20?senOn()?1.2:.8:.12),0)*(+cfg.anaTime)/1000/Math.max(1,pool.length||1)+2;
 async function anaBookPrep(){if(cfg.bookUse!=='on'||!bookList.length) return;const L=anaTargets();await Promise.all(L.map(i=>bookMovesAsync(S.hist[i]).catch(()=>null)));}
 async function runGameAnalysis(opts){
   if(ana.running){ana.cancel=true;return;}
@@ -4099,23 +4105,32 @@ async function runGameAnalysis(opts){
   stopThinking();ana.running=true;ana.cancel=false;ana.fin=0;ana.total=idx.length;ana.st='';
   const HL=S.hist,T=+cfg.anaTime,prog=document.getElementById('anaProg'),bar=document.getElementById('anaBar');prog.classList.remove('hide');bar.style.width='0%';
   renderAnalysis();await freeEngines(pool,400);
-  // 局面をスレッドに1つずつ配る。終わりの局面から読むので、読んだ値がそのまま前の局面に効く
-  const pass=async(list,opt,a,b)=>{let next=0,fin=0;await Promise.all(pool.map(async(_,w)=>{
-    while(!ana.cancel&&next<list.length){const x=list[next++],n=HL[x.i],o=opt(x);
+  // 棋譜をスレッドの数の区間に分けて、どの区間も終わりの局面から読む。同じスレッドが続けて読むので、置換表がそのまま使える。
+  // 打った手の値は、1手先の局面を読んだときにわかっているので、もう一度は読まない（known）。手のあいたスレッドは、いちばん残りの多い区間の後ろ半分をもらう
+  const A=senOn()?{f0:.75,r0:1.5}:{f0:.6,f1:.3,r0:1.3,r1:.9},dn=new Set(),W=i=>{const e=emptiesOf(HL[i].b);return e>+cfg.exact&&e>20?1:Math.max(.12,Math.min(25,Math.pow(2,e-22)*1000/T));}; // W: 読むのにかかる時間の見当（完全読みは、空きが1つふえると約2倍）
+  const knownOf=(i,n)=>{const m=HL[i+1].mv;if(senOn()||!dn.has(i+1)||n.vals[m]===undefined||n.bound&&n.bound[m]) return null;if(emptiesOf(n.b)<=+cfg.exact&&!n.exact[m]) return null;return {[m]:{v:n.vals[m],x:!!n.exact[m]}};};
+  const pass=async(list,opt,a,b)=>{let fin=0;ana.tail=false;const k=pool.length,sg=[];
+    {const tot=list.reduce((s,x)=>s+W(x.i),0);let c=0,w=0,st=0;list.forEach((x,j)=>{c+=W(x.i);if(w<k-1&&c>=tot*(w+1)/k){sg[w++]=[st,j+1];st=j+1;}});for(;w<k;w++){sg[w]=[st,list.length];st=list.length;}}
+    const left=g=>{let c=0;for(let j=g[0];j<g[1];j++) c+=W(list[j].i);return c;};
+    const take=w=>{const g=sg[w];if(g[0]<g[1]) return g[0]++;let t=null,c=0;for(const h of sg){const l=left(h);if(h!==g&&l>c){c=l;t=h;}}if(!t) return -1;
+      let j=t[1]-1,u=W(list[j].i);while(j-1>=t[0]&&u+W(list[j-1].i)<=c/2){j--;u+=W(list[j].i);}g[0]=j;g[1]=t[1];t[1]=j;return g[0]++;};
+    await Promise.all(pool.map(async(_,w)=>{let j;
+    while(!ana.cancel&&(j=take(w))>=0){const x=list[j],n=HL[x.i];
       if(S.hist!==HL&&!pvPlay&&!(S.main&&S.main.hist===HL)){ana.cancel=true;break;} // 解析の途中で別の対局を開いた
-      const r=await request(n,o.t,o.x,Object.assign({engines:[pool[w]],keep:true,noLevel:true,must:HL[x.i+1].mv},o.o));
-      if(!r) await sleepMs(30);else if(o.at&&!ana.cancel) n.at=Math.max(n.at||0,o.at);
-      fin++;if(b>.1&&b<.9) ana.fin=fin;bar.style.width=((a+(b-a)*fin/list.length)*100)+'%';throttledRender();}}));};
+      const kn=knownOf(x.i,n),o=opt(x,kn),r=kn&&legalOf(n).length===1?{}:await request(n,o.t,o.x,Object.assign({engines:[pool[w]],keep:true,noLevel:true,must:HL[x.i+1].mv,known:kn,par:emptiesOf(n.b)>=20&&emptiesOf(n.b)<=(o.o.exactLimit??+cfg.exact)},o.o));
+      if(!r) await sleepMs(30);else if(!ana.cancel){dn.add(x.i);if(o.at) n.at=Math.max(n.at||0,o.at);}
+      fin++;if(b>.1&&b<.9) ana.fin=fin;bar.style.width=((a+(b-a)*fin/list.length)*100)+'%';throttledRender();}
+      ana.tail=true;for(const g of hpLive.values()) hpRun(g);}));ana.tail=false;}; // 残った重い終盤の局面は、みんなで手分けする
   const L=idx.map(i=>({i})),fast={mpcT:1.13,halfGap:2,allExact:false};
   // ① 見当: ぜんぶの局面をさっと読んで、グラフを先に出す
   if(O.pre){const L0=L.filter(x=>legalOf(HL[x.i]).some(m=>HL[x.i].vals[m]===undefined));if(L0.length) await pass(L0,()=>({t:senOn()?250:100,x:senOn()?600:300,o:Object.assign({},fast,{exactLimit:14})}),0,.08);}
   // ② 本読み: 1手ずつ、決めた時間で読む
-  if(!ana.cancel) await pass(L,()=>({t:T*.75,x:Math.max(8000,T*8),at:T,o:fast}),.08,.85);
+  dn.clear();if(!ana.cancel) await pass(L,(x,k)=>({t:T*(k?A.f1:A.f0),x:Math.max(8000,T*8),at:T,o:fast}),.08,.85);
   // ③ 見直し: 「まちがい」と出た手とその境目の手だけ、前後の局面を長めに読んで確かめる
   if(!ana.cancel&&!senOn()){const near=l=>Math.min(Math.abs(l-200),Math.abs(l-400)),c=[];
     for(const {i} of L){const l=lossEng(i);if(l===null||l<120||legalOf(HL[i]).every(m=>HL[i].exact[m]||(HL[i].bound&&HL[i].bound[m]))) continue;c.push([near(l),i]);}
     c.sort((p,q)=>p[0]-q[0]);const set=new Set();for(const [,i] of c.slice(0,Math.max(3,Math.ceil(L.length*.1)))){set.add(i);if(HL[i+2]&&HL[i+2].mv>=0) set.add(i+1);}
-    const R=[...set].sort((p,q)=>q-p).map(i=>({i}));if(R.length){ana.st='見直し中';renderAnalysis();await pass(R,()=>({t:T*1.5,x:Math.max(8000,T*8),at:T,o:fast}),.85,1);}}
+    const R=[...set].sort((p,q)=>q-p).map(i=>({i}));if(R.length){ana.st='見直し中';renderAnalysis();dn.clear();await pass(R,(x,k)=>({t:T*(k?A.r1:A.r0),x:Math.max(8000,T*8),at:T,o:fast}),.85,1);}}
   ana.st='';gsv._rk=null; // 読み終わったら、グラフの範囲を決め直す
   document.getElementById('anaBar').style.width='100%';
   setTimeout(()=>prog.classList.add('hide'),600);
@@ -7514,16 +7529,21 @@ let prDT=0;function prDrawSoon(){if(prDT) return;prDT=setTimeout(()=>{prDT=0;if(
 // 練習専用の読みスレッド（解析タブの読みと取り合わない）。手を分担して並列に読む
 let prEng=null;
 function prEngines(){prUse=Date.now();if(!prEng){const n=IOS?1:2;prEng=Array.from({length:n},()=>mkEngine(IOS));}return prEng;}
-let prChain=Promise.resolve();
+let prChain=Promise.resolve();const PRX=21; // ふんばり問題で、ぜんぶの手を完全に読む空きの数
 // 1問を解く（終盤問題は浅い下読みを省いて、すぐ完全読みに入る）。解いている途中の問題は同じPromiseを返す
 function prSolveQ(q){if(q.k==='op'||q.k==='line'||q.k==='x'){q.res=q.res||{};return Promise.resolve();}
   if(q.solving) return q.solving;
-  q.solving=prChain=prChain.then(async()=>{const nd=mkNode(q.b.slice(),q.me,null);q.nd=nd;const E=q.E||emptiesOf(q.b);const end=(q.k==='end'||q.k==='theme'||(q.k==='resist'&&E<=16));
+  q.solving=prChain=prChain.then(async()=>{const nd=mkNode(q.b.slice(),q.me,null);q.nd=nd;const E=q.E||emptiesOf(q.b);const res=q.k==='resist',end=(q.k==='end'||q.k==='theme'||(res&&E<=PRX));
     const midK=q.k==='mid'||q.k==='open'||q.k==='guess'||q.k==='resist'||q.k==='tesuji',preK=q.k==='pre';
-    if(q.k==='resist'&&!end){ // まず短く読んで、条件に合わない局面はすぐ見送る
-      await request(nd,IOS?900:700,5000,{noLevel:true,keep:true,engines:prEngines(),exactLimit:0});const ms0=movesOf(q.b,q.me);
-      if(ms0.every(m=>nd.vals[m]!==undefined)){const v=ms0.map(m=>nd.vals[m]).sort((a,b)=>b-a);if(v[0]/100>0||v[0]/100<-45||(v.length>1&&(v[0]-v[1])/100<Math.max(1.5,+(cfg.prrg||4)-2.5))){q.reject=true;return;}}}
-    await request(nd,end?600000:preK?(IOS?7000:6000):midK?3500:2500,end?600000:5000,{noLevel:true,keep:true,engines:prEngines(),...(end?{exactLimit:60,endStages:[[0,5,'100%']],warm:4}:(midK||preK)?{exactLimit:0}:{})});
+    const ms0=movesOf(q.b,q.me),far=(d,z=0)=>{if(!ms0.every(m=>nd.vals[m]!==undefined)) return false;const v=ms0.map(m=>nd.vals[m]).sort((a,b)=>b-a);return v[0]/100>z||v[0]/100<-45||(v.length>1&&(v[0]-v[1])/100<Math.max(1.5,+(cfg.prrg||4)-d));}; // ふんばり問題の条件から、はっきり外れているか
+    let iv=0,cut=false;const dep=k=>ms0.map(m=>nd.sel&&nd.sel[m]||nd.exact[m]?99:nd.depths[m]||0).sort((a,b)=>b-a)[Math.min(k,ms0.length-1)],top=()=>ms0.reduce((a,b)=>nd.vals[b]>nd.vals[a]?b:a),
+      watch=f=>{iv=setInterval(()=>{if(!f()) return;cut=true;clearInterval(iv);for(const e of prEngines()) e.w.postMessage({type:'abort'});},100);};
+    if(res&&(!end||E>16)){ // まず短く読んで、条件に合わない局面はすぐ見送る（空きが少なければ、74% の確かさで終局まで）
+      if(!end&&q.verify) watch(()=>dep(1)>=12&&far(4.5,2));
+      await request(nd,end?60000:IOS?900:700,end?60000:5000,{noLevel:true,keep:true,engines:prEngines(),...(end?{exactLimit:60,endStages:[[1.13,1,'74%']],warm:8}:{exactLimit:0})});
+      clearInterval(iv);if(far(2.5)||cut){q.reject=true;return;}}
+    if(res&&!end&&q.verify) watch(()=>dep(1)>=18&&far(1)||dep(ms0.length-1)>=99&&nd.exact[top()]&&!far(-2)); // 長く読む途中で、条件に合わないとわかったか、最善の手が確定して差もはっきりしたら、やめる
+    await request(nd,end?600000:preK?(IOS?7000:6000):midK?3500:2500,end?600000:5000,{noLevel:true,keep:true,engines:prEngines(),...(end?{exactLimit:60,endStages:[[0,5,'100%']],warm:res&&E>16?8:4}:(midK||preK)?{exactLimit:0}:{})});clearInterval(iv);
     const ms=movesOf(q.b,q.me);if(!ms.every(m=>nd.vals[m]!==undefined)){if(q.verify||q.needBal) q.reject=true;return;}
     q.res=nd.vals;q.exact=ms.every(m=>nd.exact[m]);q.depth=Math.max(...ms.map(m=>nd.depths[m]||0));
     if((q.verify||q.needBal)&&!prVerify(q)) q.reject=true;});
@@ -10082,5 +10102,5 @@ if(!restored) newGame(); else settle();
 libInit();
 loadEval();
 </script>
-<style>.knupd{position:fixed;left:12px;right:12px;bottom:calc(var(--tbh,0px) + 16px + env(safe-area-inset-bottom));z-index:60;display:flex;align-items:center;gap:10px;padding:10px 12px 10px 16px;border-radius:16px;background:#24443a;color:#fff;font-size:14px;box-shadow:0 6px 24px rgba(0,0,0,.25)}.knupd span{flex:1}.knupd button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:7px 14px;background:#27a77c;color:#fff}.knupd i{font-style:normal;padding:4px 6px;opacity:.7}</style><script>(function(){const KN_BUILD="0a1e8ca3d2bc";let shown=false,busy=false;async function chk(){if(shown||busy||!navigator.onLine)return;busy=true;try{const r=await fetch("./?u="+Date.now(),{cache:"no-store"});if(r.ok){const t=await r.text();const m=/KN_BUILD="([0-9a-f]{12})"/.exec(t);if(m&&m[1]!==KN_BUILD)show();else if(m)offSave(t,KN_BUILD);}}catch(e){}busy=false;}function show(){shown=true;const d=document.createElement("div");d.className="knupd";d.innerHTML="<span>✨ 新しいバージョンがあります</span><button>更新する</button><i>✕</i>";d.querySelector("button").onclick=()=>{location.replace("./?v="+Date.now());};d.querySelector("i").onclick=()=>d.remove();document.body.appendChild(d);}swNow().then(offShow);setTimeout(chk,8000);setInterval(chk,30*60*1000);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")setTimeout(chk,1500);});})();</script></body>
+<style>.knupd{position:fixed;left:12px;right:12px;bottom:calc(var(--tbh,0px) + 16px + env(safe-area-inset-bottom));z-index:60;display:flex;align-items:center;gap:10px;padding:10px 12px 10px 16px;border-radius:16px;background:#24443a;color:#fff;font-size:14px;box-shadow:0 6px 24px rgba(0,0,0,.25)}.knupd span{flex:1}.knupd button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:7px 14px;background:#27a77c;color:#fff}.knupd i{font-style:normal;padding:4px 6px;opacity:.7}</style><script>(function(){const KN_BUILD="350385cdc4b9";let shown=false,busy=false;async function chk(){if(shown||busy||!navigator.onLine)return;busy=true;try{const r=await fetch("./?u="+Date.now(),{cache:"no-store"});if(r.ok){const t=await r.text();const m=/KN_BUILD="([0-9a-f]{12})"/.exec(t);if(m&&m[1]!==KN_BUILD)show();else if(m)offSave(t,KN_BUILD);}}catch(e){}busy=false;}function show(){shown=true;const d=document.createElement("div");d.className="knupd";d.innerHTML="<span>✨ 新しいバージョンがあります</span><button>更新する</button><i>✕</i>";d.querySelector("button").onclick=()=>{location.replace("./?v="+Date.now());};d.querySelector("i").onclick=()=>d.remove();document.body.appendChild(d);}swNow().then(offShow);setTimeout(chk,8000);setInterval(chk,30*60*1000);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")setTimeout(chk,1500);});})();</script></body>
 </html>
