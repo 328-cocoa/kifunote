@@ -1373,7 +1373,7 @@ html[data-th=hw],html:not([data-th^=hw]){--gLn:#3ccb98;--gInk:#dcebe4;--gHalo:#1
 #graph .gz :is(.u1,.d1){fill:var(--gz1)}#graph .gz :is(.u2,.d2){fill:var(--gz2)}#graph .gz :is(.u3,.d3){fill:var(--gz3)}#graph .gz :is(.u4,.d4){fill:transparent}
 #graph .gl{stroke:var(--gInk);stroke-opacity:.16}#graph .g0{stroke:var(--gInk);stroke-width:1.2;stroke-opacity:.75}#graph .gt{font-size:11.5px;fill:var(--mu)}#graph .gt.z{font-weight:700;fill:var(--gInk)}
 #graph :is(.gln,.ghl){fill:none;stroke-linejoin:round;stroke-linecap:round}#graph .ghl{stroke:var(--gHalo);stroke-opacity:.7;stroke-width:4}#graph .gln{stroke:var(--gLn);stroke-width:2}#graph .gln.sf{stroke-opacity:.4}#graph .gdt{fill:#fff;stroke:var(--gLn);stroke-width:1.5}#graph .gdt.sf{stroke-opacity:.45}
-#graph .gmc{stroke:#fff;stroke-width:1.2}#graph .gmc.bad{fill:var(--gBd)}#graph .gmc.warn{fill:var(--gWn)}#graph .gmc.opp{stroke:#0b0f0d;stroke-width:1.7}#graph .gmc.jo{fill:var(--gJo)}#graph .gcu{stroke:var(--gLn);stroke-width:2.5}#graph .gcu.bad{stroke:var(--gBd)}#graph .gcu.warn{stroke:var(--gWn)}#graph .gcu.jo{stroke:var(--gJo)}#graph .gcc{fill:#fff;stroke:var(--gLn);stroke-width:2.4}#graph .gbp{fill:var(--warn);stroke:var(--s1);stroke-width:1}
+#graph .gmc{stroke:#fff;stroke-width:1.2}#graph .gmc.bad{fill:var(--gBd)}#graph .gmc.warn{fill:var(--gWn)}#graph .gmc.opp{stroke:#0b0f0d;stroke-width:1.7}#graph .gmc.jo{fill:var(--gJo)}#graph .gcu{stroke:var(--gLn);stroke-width:2.5}#graph .gcu.bad{stroke:var(--gBd)}#graph .gcu.warn{stroke:var(--gWn)}#graph .gcu.jo{stroke:var(--gJo)}#graph .gcu.off{stroke-width:2;stroke-dasharray:3 4}#graph .gcc{fill:#fff;stroke:var(--gLn);stroke-width:2.4}#graph .gbp{fill:var(--warn);stroke:var(--s1);stroke-width:1}
 .kin{display:flex;align-items:center;gap:7px;height:34px;font-size:14.5px;font-weight:700;white-space:nowrap}#kInf{height:36px;margin:5px 0 1px;padding:0 5px 0 7px;background:var(--s1);border-radius:14px;box-shadow:inset 0 0 0 1.5px var(--rim,var(--ln)),0 2px 0 var(--edge,transparent)}#kInf.hide{display:none}html[data-key=A][data-kmv=off] #mvChips{display:none!important}
 .kin .tg{color:#fff;border-radius:7px;padding:0 7px;font-size:12.5px;line-height:21px}.kin .tg.bad{background:#d9443e}.kin .tg.warn{background:#b0760a}.kin em{font-style:normal}.kin em.bad{color:var(--gBd)}.kin em.warn{color:#b0760a}html[data-th=hw] .kin em.warn,html:not([data-th^=hw]) .kin em.warn{color:var(--gWn)}.kin small{font-size:12px;color:var(--mu);font-weight:400}.kin .ok{color:var(--ac)}.kin .r{margin-left:auto}
 .kis{display:inline-block;width:13px;height:13px;border-radius:50%;background:#fff;box-shadow:0 0 0 1.4px #1b1f1d;vertical-align:-1.5px;margin:0 5px 0 1px}.kis.B{background:#1b1f1d;box-shadow:0 0 0 1.2px #fff}
@@ -2928,7 +2928,7 @@ const legalOf=n=>n._lg&&n._lgb===n.b&&n._lgm===n.me?n._lg:(n._lgb=n.b,n._lgm=n.m
 const isAI=me=>cfg.mode==='play'&&(me===1?cfg.black:cfg.white)==='ai';
 
 function newGame(root){
-  KEYJ=false;
+  KEYJ=false;if(pvPlay) pvDrop();
   S.libId=null;S.main=null;S.title='';S.endShown=false;S.imp=null;
   if(root) S.root=root; else S.root={b:startBoard(),me:1};
   S.hist=[mkNode(S.root.b.slice(),S.root.me,null)];S.cur=0;settle();
@@ -2945,13 +2945,14 @@ let anim=null;
 function play(sq){
   const n=node();const f=flipsOf(n.b,sq,n.me);if(!f.length) return false;
   const b=n.b.slice();b[sq]=n.me;for(const s of f) b[s]=n.me;
+  if(KR&&cfg.mode!=='play'&&krOn()&&KR.h[S.cur+1]&&KR.h[S.cur+1].mv===sq) krHome(); // 実戦と同じ手を打ったら、実際の対局にもどる
   const nx=S.hist[S.cur+1];
   if(nx&&nx.mv===sq){S.cur++;} // same as stored future: keep analysis
   else{const lg=cfg.mode!=='play'?knLibGame():null;
     if(lg&&lg.vars){let p='';for(let i=1;i<=S.cur;i++){const m=S.hist[i].mv;if(m>=0) p+=sqName(m);}p+=sqName(sq);const li=libLines(lg).findIndex(l=>l.startsWith(p));
       if(li>=0){libToBoard(lg,li,!li);S.cur=idxOfMove(p.length/2);anim={put:sq,flips:new Set(f),t:Date.now(),cur:S.cur,fresh:true};
         if(cfg.sound==='on') snd('put',f.length);toast(li?`🌿 分岐${li}に進みました`:'本譜に進みました',1500);settle();return true;}}
-    if(nx&&!S.main&&cfg.mode!=='play') {S.main={hist:S.hist.slice(),impValid:S.impValid};S.main.hist._main=true;} // keep the main line (本譜に戻す)
+    if((nx||KR&&S.libLine===KR.li&&krOn())&&!S.main&&cfg.mode!=='play'){const M=KR&&S.libLine===KR.li&&!krEq(S.hist)?KR.h.slice():S.hist;S.main={hist:M,impValid:KR&&M!==S.hist?KR.iv:S.impValid};M._main=true;S.hist=S.hist.slice(0,S.cur+1);KBK=null;} // keep the main line (本譜に戻す)。もとの並びは短くしない（解析の途中でもこわれない）
     S.impValid=Math.min(S.impValid,S.cur);
     S.hist.length=S.cur+1;S.hist.push(mkNode(b,-n.me,sq));S.cur++;if(cfg.mode==='play') S.hist[S.cur].ts=Date.now();}
   anim={put:sq,flips:new Set(f),t:Date.now(),cur:S.cur,fresh:true};
@@ -2966,6 +2967,7 @@ const isStdRoot=()=>S.root.me===1&&S.root.b.every((v,i)=>v===startBoard()[i]);
 function posCode(n){return n.b.map(v=>v===1?'X':v===-1?'O':'-').join('')+(n.me===1?'X':'O');}
 function saveGame(){try{localStorage.setItem('oa_game',JSON.stringify({root:S.root,k:kifuStr(),cur:S.cur}));}catch(e){}}
 function applyKifu(t,root){
+  if(pvPlay) pvDrop();
   S.root=root||{b:startBoard(),me:1};S.main=null;S.title='';S.endShown=false;S.imp=null;
   S.hist=[mkNode(S.root.b.slice(),S.root.me,null)];S.cur=0;
   t=t.toLowerCase().replace(/[^a-h1-8]/g,'');
@@ -4288,12 +4290,14 @@ function renderMoveChips(){const el=$id('mvChips'),vt=$id('vTree');if(!el) retur
   // 🌿 分かれた手順の一覧はやめて、変化中だけ小さな「本譜に戻す」を出す
   {const M=S.main;const on=!!(M&&M.hist&&cfg.mode!=='play'&&!S.hist._main);let bp=1;if(on) while(bp<M.hist.length&&bp<S.hist.length&&M.hist[bp].mv===S.hist[bp].mv) bp++;
     const lg=!on&&cfg.mode!=='play'&&S.libLine>0?knLibGame():null;let vk='',vh='';
-    if(on){vk='m'+bp+'|'+S.libLine+'|'+!!S.libId;vh=`<button class="lk" data-main>↩️ ${S.libLine>0?'分岐'+S.libLine:'本譜'}に戻す</button>${S.libId?'<button class="lk" data-vsave>💾 この分岐を保存</button>':''}<small>（${plyNo(bp)}手目から検討中）</small>`;}
+    if(on){vk='m'+bp+'|'+S.libLine+'|'+!!S.libId;vh=`<button class="lk" data-main>↩️ ${S.libLine>0?'分岐'+S.libLine:'本譜'}に戻す</button>${S.libId?'<button class="lk" data-vsave>💾 この分岐を保存</button>':''}<small>（${bp<S.hist.length?plyNo(bp):plyNo(bp-1)+1}手目から検討中）</small>`;}
     else if(lg&&lg.vars&&lg.vars[S.libLine-1]){const b=brParent(libLines(lg),S.libLine)[1];vk='v'+S.libLine+'|'+b;vh=`<button class="lk" data-vsave>🌿 分岐${S.libLine}</button><button class="lk" data-tomain>↩️ 本譜へ</button><small>（${b+1}手目から分岐）</small>`;}
+    else if(KR&&KBK&&!S.main&&S.cur===KBK.org&&KBK.hist[0]===S.hist[0]){vk='b'+KBK.hist.length+'|'+KBK.org;vh=`<button class="lk" data-kbk>↪️ 検討のつづきへ</button><small>（${plyNo(KBK.org)+1}手目からの検討）</small>`;}
     if(vt._k!==vk){vt._k=vk;vt.innerHTML=vh;}vt.classList.toggle('hide',!vk);return;}
 }
 
 function render(){
+  krSync();
   const editing=cfg.mode==='edit';
   const n=editing?{b:ed.b,me:ed.me,mv:null,vals:{},depths:{},exact:{},pv:{}}:node();
   const legal=new Set(editing?[]:movesOf(n.b,n.me));
@@ -4308,10 +4312,10 @@ function render(){
   if(UMI&&n.umiVer!==umiSig()) computeUmigame(n);
   let shown=null;if(showH&&+cfg.topn){shown=new Set(Object.entries(VS).filter(([k])=>legal.has(+k)).sort((x,y)=>y[1]-x[1]).slice(0,+cfg.topn).map(x=>+x[0]));}
   const stb=!editing&&cfg.stab==='on'?stableOf(n.b):null;
-  const nxN=!editing?S.hist[S.cur+1]:null,nx=nxN&&nxN.mv>=0?nxN.mv:-1;
+  const nxN=!editing?krNext():null,nx=nxN&&nxN.mv>=0?nxN.mv:-1;
   const BRA=!editing?(libBranchPts()||new Map()).get(S.cur):null,BRS=BRA?new Set(BRA.map(x=>x.sq)):null;
-  const MQ=nx>=0&&KY&&kOn('kMq')?(m=>m?m.l>=400?'bad':'warn':'')(missList().find(x=>x.i===S.cur&&!missOff(x))):'';
-  const KG=KY&&!pvPlay&&kShow()&&kNow()?new Map(kGood(n).map(g=>[g.sq,g.top])):null;let smax=0;if(SM&&LST) for(const k in LST) smax=Math.max(smax,LST[k].n);
+  const MQ=nx>=0&&KY&&kOn('kMq')?(m=>m?m.l>=400?'bad':'warn':'')(missList().find(x=>x.i===kAt()&&!missOff(x))):'';
+  const KG=KY&&!pvPlay&&kShow()&&kNow()?new Map(kGood(kNow().n).map(g=>[g.sq,g.top])):null;let smax=0;if(SM&&LST) for(const k in LST) smax=Math.max(smax,LST[k].n);
   
   const PAR=!editing&&cfg.parity==='on'?parityMap(n.b):null;const XTRA=editing?null:cellExtra(n,legal);if(!editing&&typeof sidePanels==='function') sidePanels(n);if(typeof clockEnsure==='function') clockEnsure();if(typeof beginnerTip==='function') beginnerTip(n,editing);
   for(let sq=0;sq<64;sq++){
@@ -4411,7 +4415,7 @@ function render(){
   else if(UMI&&n.umiTok){pvEl.innerHTML=`<span class="umiw wait"><span class="umit">🐢 うみがめ数</span>${waitRow(n.umiTok.ix?'準備中（最初の1回だけ）':'計算中',n.umiTok)}</span>`;}
   else pvEl.innerHTML='';
   { // 🧩 手筋: 最善手（と実戦の手）がどんな手筋か
-    const tl=$id('tsjL');const nxN=!editing?S.hist[S.cur+1]:null,pl=nxN&&nxN.mv>=0?nxN.mv:-1;
+    const tl=$id('tsjL');const nxN=!editing?krNext():null,pl=nxN&&nxN.mv>=0?nxN.mv:-1;
     const show=!editing&&!hid&&hOn()&&cfg.tsj!=='off'&&b&&b.sq>=0;
     if(show){const T=tesujiOf(n.b,n.me,b.sq);const P=pl>=0&&pl!==b.sq?tesujiOf(n.b,n.me,pl):null;
       const part=(lb,sq,t)=>t?`<span class="tl"><span class="lb">${lb}</span><b class="n">${sqName(sq)}</b> ${t.good.length||t.warn.length?tsjText(t):'ふつうの手'}<small>開放度${t.open}</small></span>`:'';
@@ -4452,7 +4456,7 @@ function gameTitle(){if(S.title) return S.title;const g=S.libId&&typeof LIB!=='u
   if(g) return (g.black||g.white)?`${g.black||'?'} vs ${g.white||'?'}`:(g.event||'棋譜帳の対局');return isStdRoot()?'新しい対局':'盤面から開始';}
 function renderNav(n,editing){
   const tot=plyNo(S.hist.length-1),cur=plyNo(S.cur);
-  const el=$id('plyLbl');const t=`<b>${cur}</b>手目 / ${tot}`+(S.hist[S.cur]&&S.hist[S.cur].mv===-1?' · パス':'');let h=t;const kb=$id('gKey'),KM=keyOn()?keyList():null;if(KM&&pvPlay) h='<b class="kyl">最善の続き</b>';else if(KM){const k=KM.findIndex(x=>x.i===S.cur);h=`<b class="kyl">重要局面</b> `+(KM.length?`<b>${k<0?'–':k+1}</b> / ${KM.length}`:'なし');}
+  const el=$id('plyLbl');const t=`<b>${cur}</b>手目 / ${tot}`+(S.hist[S.cur]&&S.hist[S.cur].mv===-1?' · パス':'');let h=t;const kb=$id('gKey'),KM=keyOn()?keyList():null;if(KM&&pvPlay) h='<b class="kyl">最善の続き</b>';else if(KM){const k=KM.findIndex(x=>x.i===kAt());h=`<b class="kyl">重要局面</b> `+(KM.length?`<b>${k<0?'–':k+1}</b> / ${KM.length}`:'なし');}
   if(kb){kb.classList.toggle('on',!!KM);kb.setAttribute('aria-pressed',!!KM);document.documentElement.dataset.key=KM?'A':'off';const v=cfg.grSide||'all';for(const b of $id('kSide').children) b.classList.toggle('on',b.dataset.s===v);}if(el._h!==h){el.innerHTML=h;el._h=h;}
   {const nd=S.hist[S.cur],pb=$id('plyBadge');let h='';
    if(nd&&!editing){let em=0;for(let i=0;i<64;i++) if(!nd.b[i]) em++;
@@ -4579,8 +4583,8 @@ function cardSm(v){if(cardSt('cdSm')!=='mini') return;const L=[['悪手','c-bad'
   cardSet('cpSm',`<div class="cpsm"><span><i class="dt B"></i>/<i class="dt"></i></span>${L.map(([l,c],i)=>{const [x,y]=[v[0][i],v[1][i]].map(String);return `<span class="${c}">${l}<b>${/%$/.test(x)&&/%$/.test(y)?x.slice(0,-1):x}/${y}</b></span>`;}).join('')}</div>`);}
 // 棋譜がコンパクト（横1段）のとき、今の手が見えるところまで横に動かす
 function mlScroll(){if(cardSt('cdMv')!=='mini') return;const el=$id('mlist'),on=el.querySelector('.on');if(on) el.scrollLeft=on.offsetLeft-el.offsetLeft-(el.clientWidth-on.offsetWidth)/2;}
-function renderAnalysis(){
-  drawGraph();
+function renderAnalysis(){drawGraph();krIn(renderAna);if(typeof cmtRender==='function') cmtRender();}
+function renderAna(){
   const st={1:{bad:0,warn:0,best:0,n:0,loss:0,end:0,endN:0},[-1]:{bad:0,warn:0,best:0,n:0,loss:0,end:0,endN:0}};
   let h='';let mv=0;const hid=hideEv();
   for(let i=0;i<S.hist.length-1;i++){
@@ -4598,7 +4602,7 @@ function renderAnalysis(){
     if(!el._r) el._r=requestAnimationFrame(()=>{el._r=0;const on=el.querySelector('.on');if(on){const t=on.offsetTop-el.offsetTop,bt=t+on.offsetHeight;if(t<el.scrollTop) el.scrollTop=t-4;else if(bt>el.scrollTop+el.clientHeight) el.scrollTop=bt-el.clientHeight+4;}mlScroll();});}
   const val=me=>{const s=st[me];return [s.bad,s.warn,s.n?Math.round(s.best/s.n*100)+'%':'—',s.n?(s.loss/s.n/100).toFixed(2):'—',s.endN?(s.end/100).toFixed(1):'0'];};cardSm([val(1),val(-1)]);
   const row=(me,lb)=>{const v=val(me);return `<tr><td><span class="mini ${me===1?'dB':'dW'}" style="vertical-align:-1px"></span> ${lb}</td><td class="c-bad"><b>${v[0]}</b></td><td class="c-warn"><b>${v[1]}</b></td><td class="c-ok">${v[2]}</td><td>${v[3]}</td><td>${v[4]}</td></tr>`;};
-  const sh=row(1,'黒')+row(-1,'白');const se=$id('sumT');if(se._h!==sh){se.innerHTML=sh;se._h=sh;}if(typeof cmtRender==='function') cmtRender();
+  const sh=row(1,'黒')+row(-1,'白');const se=$id('sumT');if(se._h!==sh){se.innerHTML=sh;se._h=sh;}
   const tg=anaTargets(),done=tg.filter(i=>lossEng(i)!==null).length,imp=!!S.imp&&tg.some(i=>lossImp(i)!==null);
   const chip=$id('anaChip');
   if(ana.running){chip.className='pill run';chip.textContent=ana.st||`解析中 ${ana.fin||0} / ${ana.total||tg.length}`;}
@@ -4609,7 +4613,7 @@ function renderAnalysis(){
   $id('anaEst').textContent=ana.running||!tg.length||done===tg.length?'':`解析の目安 約${sec<90?Math.max(1,Math.round(sec))+'秒':Math.round(sec/60)+'分'}（1手${+cfg.anaTime/1000}秒）`;
   const ab=$id('bAna');const t=ana.running?`中止 ${ana.fin||0}/${ana.total}`:'解析';const sp=ab.querySelector('span');if(sp&&sp.textContent!==t){sp.textContent=t;const ic=ab.querySelector('i');if(ic) ic.textContent=ana.running?'⏹️':'📊';}ab.classList.toggle('run',!!ana.running);{const g=$id('gAna');if(g&&g.textContent!==t) g.textContent=t;const v=document.querySelector('#vtabs [data-act=bAna] span'),t2=ana.running?'中止':'解析する';if(v&&v.textContent!==t2) v.textContent=t2;}
 }
-$id('mlist').onclick=e=>{const r=e.target.closest('[data-i]');if(r) stepTo(+r.dataset.i);};
+$id('mlist').onclick=e=>{const r=e.target.closest('[data-i]');if(r) krGo(+r.dataset.i);};
 // ---- graph (SVG, Kifu Lab style: bands ±5/10/20, 累積石損 mode) ----
 const gsv=$id('graph');
 function gmodeSync(){const m=cfg.gmode||'ev';$id('gmode').textContent=m==='ev'?'累積石損 ▸':m==='loss'?'終盤20手 ▸':'評価値 ▸';$id('gtt').innerHTML=m==='loss'?'累積石損 <small>黒＝墨色 · 白＝ミント</small>':m==='end20'?'終盤20手の石損 <small>棒＝その手の損（上=黒・下=白）</small>':'評価値の推移 ';}
@@ -4623,7 +4627,8 @@ function renderSwings(){const el=$id('swings');if(!el) return;if(hideEv()){el.in
   const h=top.length?'<span class="swl">⚡ 勝負所</span>'+top.map((x,k)=>`<button class="swb${x.i===S.cur?' cur':''}" data-i="${x.i}"><b>${'①②③'[k]} ${plyNo(x.i)}手目 ${sqName(S.hist[x.i].mv)}</b><span class="${x.d>0?'c-ok':'c-bad'}">${x.d>0?'●黒':'○白'}に ${Math.abs(x.d).toFixed(1)}石</span></button>`).join(''):'';
   const any=S.hist.some((_,i)=>i>0&&blackEval(i)!=null);const h2=h+(any?'<button class="swb" data-sum="1"><b>🧾 1局まとめ</b></button>':'');
   if(el._h!==h2){el.innerHTML=h2;el._h=h2;}}
-function drawGraph(){document.documentElement.dataset.gm=ana.running?'run':cfg.gmode||'ev';renderMiss();if(cfg.graph==='off'){try{renderSwings();}catch(e){}return;}const s=gsv;if(!s._W){s._W=s.clientWidth;s._H=s.clientHeight;}const W=s._W,H=s._H;if(!W||!H){s._W=0;return;}
+function drawGraph(){document.documentElement.dataset.gm=ana.running?'run':cfg.gmode||'ev';renderMiss();krIn(drawG);}
+function drawG(){if(cfg.graph==='off'){try{renderSwings();}catch(e){}return;}const s=gsv;if(!s._W){s._W=s.clientWidth;s._H=s.clientHeight;}const W=s._W,H=s._H;if(!W||!H){s._W=0;return;}
   gsv._L=4;const N=S.hist.length,L=4,R=4,T=8,Bm=8,span=Math.max(60,N-1),X=i=>L+(W-L-R)*i/span;
   let h='';
   if(cfg.gmode==='end20'){const N2=S.hist.length;const st=Math.max(0,N2-21);const items=[];for(let i=st;i<N2-1;i++){if(S.hist[i+1].mv<0) continue;const l=hideEv()?null:lossAt(i);items.push({i,l:l==null?null:l/100,me:S.hist[i].me});}
@@ -4666,8 +4671,8 @@ function evGraph(W,H,N){const low=H<84,L=gsv._L=24,R=6,T=3,F=low?0:15,B=H-F-1,sp
   h+=`<line x1="${L}" x2="${W-R}" y1="${y0}" y2="${y0}" class="g0"/><text x="${L-5}" y="${y0+4}" text-anchor="end" class="gt z">0</text>`;
   if(!low){const at={};let p=0;for(let i=1;i<N;i++) if(S.hist[i].mv>=0) at[++p]=i;for(let q=10;q<=60;q+=10){const i=at[q]||N-1+q-p;if(i>span) break;h+=`<text x="${Math.min(X(i),W-8)}" y="${H-3}" text-anchor="middle" class="gt">${q}</text>`;}} // 手数の目盛りは、まだ打っていない所にも出す
   const opp=KEYJ&&{b:1,w:-1}[cfg.grSide]===-(anaMySide()||1),AM=missAll().filter(m=>!missOff(m)&&vals[m.i]!=null&&vals[m.i+1]!=null),mc=m=>m.op?'jo':(m.l>=400?'bad':'warn')+(opp?' opp':'');
-  let ci=S.cur;while(ci>0&&S.hist[ci].mv<0) ci--;const cm=AM.find(m=>m.i+1===ci),cc=cm?mc(cm):''; // 今の手の丸の色。縦線も同じ色にする（0手目は線なし）
-  const cx=X(S.cur);if(S.cur>0) h+=`<line x1="${cx}" x2="${cx}" y1="${T}" y2="${B}" class="gcu ${cc}"/>`;
+  let ci=S.cur;while(ci>0&&S.hist[ci].mv<0) ci--;const cm=KOFF<0?AM.find(m=>m.i+1===ci):null,cc=cm?mc(cm):''; // 今の手の丸の色。縦線も同じ色にする（0手目は線なし）
+  const cx=X(KOFF<0?S.cur:Math.min(KOFF,span));if(S.cur>0||KOFF>0) h+=`<line x1="${cx}" x2="${cx}" y1="${T}" y2="${B}" class="gcu ${KOFF<0?cc:'off'}"/>`; // 検討中（実戦にない手順）は点線
   for(const q of segs) if(q.length>1) h+=`<polyline points="${q.map(x=>x[0]+','+x[1]).join(' ')}" class="ghl"/>`;
   for(const q of segs){let r=[q[0]];const put=c=>{if(r.length>1) h+=`<polyline points="${r.map(x=>x[0]+','+x[1]).join(' ')}" class="gln${c?' sf':''}"/>`;};let pc=null;for(let k=1;k<q.length;k++){const c=q[k-1][2]||q[k][2];if(pc!==null&&c!==pc){put(pc);r=[q[k-1]];}r.push(q[k]);pc=c;}put(pc);}
   vals.forEach((v,i)=>{if(v!=null) h+=`<circle cx="${X(i)}" cy="${Y(v)}" r="2.1" class="gdt${soft[i]?' sf':''}"/>`;});
@@ -4676,17 +4681,48 @@ function evGraph(W,H,N){const low=H<84,L=gsv._L=24,R=6,T=3,F=low?0:15,B=H-F-1,sp
   for(const m of AM.slice().sort((p,q)=>(p.i===S.cur&&!p.op)-(q.i===S.cur&&!q.op)||!!q.op-!!p.op||p.l-q.l)){if(m===cm&&ci===S.cur) continue;
     h+=`<circle cx="${X(m.i+1)}" cy="${Y(vals[m.i+1])}" r="${KEYJ&&m.i===S.cur&&!m.op?4.4:3.4}" class="gmc ${mc(m)}"/>`;}
   gsv._m=AM.filter(m=>!m.op).map(m=>[X(m.i+1),Y(vals[m.i+1]),m.i]);
-  if(vals[S.cur]!=null) h+=`<circle cx="${cx}" cy="${Y(vals[S.cur])}" r="${cc?4.4:3.8}" class="${cc?'gmc '+cc:'gcc'}"/>`;
+  if(KOFF<0&&vals[S.cur]!=null) h+=`<circle cx="${cx}" cy="${Y(vals[S.cur])}" r="${cc?4.4:3.8}" class="${cc?'gmc '+cc:'gcc'}"/>`;
   return h;}
+// 📈 重要局面を見ているあいだの「実際の対局」。盤で別の手を打っても、グラフ・悪手の表・< > は、ずっとこの手順のまま（KR.h の局面は盤と同じものを使うので、読んだ値もそのまま入る）
+// KR={h:局面の並び, iv・imp:棋譜に付いてきた評価値, li:棋譜帳の何番目の手順か, id・gm:棋譜帳の対局とその手順, hold:いま見ている重要局面}  KBK=実際の対局にもどるときに取っておく検討の手順  KOFF=検討中の手数（グラフを描く間だけ。-1は検討中でない）
+let KR=null,KBK=null,KOFF=-1;
+const krEq=H=>!!KR&&H.length===KR.h.length&&H.every((n,i)=>n===KR.h[i]||n.mv===KR.h[i].mv);
+function krDiv(k=S.cur){if(!KR) return k;let j=0;while(j<k&&j+1<KR.h.length&&S.hist[j+1]&&KR.h[j+1].mv===S.hist[j+1].mv) j++;return j;} // 盤の手順が実際の対局と同じなのは何手目までか
+const krOn=()=>!KR||krDiv()===S.cur,kAt=()=>krOn()?S.cur:-1,krNext=()=>KR&&!pvPlay&&krOn()?KR.h[S.cur+1]:S.hist[S.cur+1];
+function krIn(f){if(!KR||S.hist===KR.h) return f(); // f を「実際の対局」の上で動かす
+  const k={hist:S.hist,cur:S.cur,imp:S.imp,impValid:S.impValid,libLine:S.libLine},d=krDiv(),o=KOFF;KOFF=d<S.cur?S.cur:-1;S.cur=d;S.hist=KR.h;S.imp=KR.imp;S.impValid=KR.iv;S.libLine=KR.li;
+  try{return f();}finally{Object.assign(S,k);KOFF=o;}}
+function krBind(){const g=knLibGame();KR.id=S.libId;KR.gm=g?(KR.li?(g.vars&&g.vars[KR.li-1]?vMv(g.vars[KR.li-1]):null):g.moves):null;}
+function krSet(){KBK=null;const P=cfg.mode==='play',M=!P&&S.main?S.main.hist:null,g=knLibGame();
+  if(!P&&g&&S.libLine>0){ // 保存した分岐を見ているときも、グラフは本譜。本譜にまだ評価値がなければ、見ている分岐のまま
+    const k=Object.assign({},S),H=S.hist;try{libToBoard(g,0,false);for(let j=0;j<S.hist.length&&j<H.length&&S.hist[j].mv===H[j].mv;j++) S.hist[j]=H[j];anaRestore(g);for(const n of S.hist) pullFromCache(n);KR={h:S.hist,iv:S.impValid,imp:S.imp,li:0,title:S.title,hold:-1};}finally{Object.assign(S,k);}
+    krBind();if(missList().length) return;}
+  KR={h:(M||S.hist).slice(),iv:M?S.main.impValid??S.impValid:S.impValid,imp:S.imp,li:S.libLine||0,title:S.title,hold:-1};if(!S.libId) KR.li=0;krBind();}
+function krSync(){if(!KEYJ){KR=KBK=null;return;}if(pvPlay||cfg.mode==='edit') return; // 描く前に、開いている対局が変わっていないかを見る
+  if(KR&&cfg.mode!=='play'){const H=S.hist;
+    if(H[0]!==KR.h[0]&&S.libId&&S.libId===KR.id) for(let j=0;j<H.length&&j<KR.h.length&&H[j].mv===KR.h[j].mv;j++) H[j]=KR.h[j]; // 同じ対局を開き直した・保存した分岐に移った
+    if(H[0]!==KR.h[0]) KR=null;
+    else if(S.libId!==KR.id) krBind();
+    else if(KR.gm!==null){const g=knLibGame(),L=g?libLines(g):[];if(L[KR.li]!==KR.gm){const j=L.indexOf(KR.gm);if(KR.li&&j>0) KR.li=j;else KR=null;}}} // 本譜を書きかえた
+  else if(KR) KR=null;
+  if(!KR){krSet();if(!missList().length){KEYJ=false;KR=KBK=null;return;}KRV=-1;}
+  const at=krDiv();if(at!==KR.hold){KR.hold=-1;if(missList().some(x=>x.i===at)) KR.hold=at;}}
+function krHome(){if(!KR||krEq(S.hist)) return false; // 盤を実際の対局にもどす（検討の手順は KBK に取っておく）
+  const M=S.main&&krEq(S.main.hist)?S.main.hist:Object.assign(KR.h.slice(),{_main:true}),c=krDiv();
+  if(S.main) KBK={hist:S.hist,cur:S.cur,org:krDiv(S.hist.length-1),main:S.main,libLine:S.libLine,imp:S.imp,impValid:S.impValid,title:S.title};
+  S.hist=M;S.cur=c;S.main=null;S.libLine=KR.li;S.imp=KR.imp;S.impValid=KR.iv;S.title=KR.title;return true;}
+function krBack(){const B=KBK;if(!B||S.main||B.hist[0]!==S.hist[0]) return;KBK=null;S.hist=B.hist;S.main=B.main;S.libLine=B.libLine;S.imp=B.imp;S.impValid=B.impValid;S.title=B.title;stepTo(B.cur);}
+function krGo(i){if(pvPlay) pvStop();krHome();stepTo(i);}
 // ⚠️ まちがい（2石以上の損）の一覧と、すぐ飛ぶ・確かめるための欄
 function opLast(){if(!isStdRoot()) return 0;opnPos();let l=0;for(let i=1;i<S.hist.length;i++){const n=S.hist[i];if(n.mv<0) continue;if(n._opk===undefined) n._opk=opKey(n.b,n.me);if(!OPN_PATH.has(n._opk)) break;l=i;}return l;}
 const missList=()=>missAll().filter(x=>!x.op); // 重要局面にするまちがい。定石の手は、損していても入れない（ユーザーの希望）
-function missAll(){if(hideEv()) return [];const o=[],ol=opLast();for(let i=0;i<S.hist.length-1;i++){if(S.hist[i+1].mv<0) continue;const l=lossAt(i);if(l!==null&&l>=200) o.push({i,l,me:S.hist[i].me,op:i+1<=ol});}return o;}
+const missAll=()=>krIn(missAll0); // いま見ている重要局面は、読みが進んで2石を少し下回っても、そこを離れるまで一覧に残す（1石まで）
+function missAll0(){if(hideEv()) return [];const o=[],ol=opLast();for(let i=0;i<S.hist.length-1;i++){if(S.hist[i+1].mv<0) continue;const l=lossAt(i);if(l!==null&&(l>=200||KR&&KR.hold===i&&l>=100)) o.push({i,l,me:S.hist[i].me,op:i+1<=ol});}return o;}
 const missOff=x=>KEYJ&&(cfg.grSide==='b'?x.me!==1:cfg.grSide==='w'?x.me!==-1:false); // 切りかえは「重要局面」を押しているあいだだけ効く
-function missGo(d){const M=missList().filter(x=>!missOff(x));const x=d>0?M.find(x=>x.i>S.cur):M.filter(x=>x.i<S.cur).pop();if(x) stepTo(x.i);}
+function missGo(d){const M=keyList(),o=krDiv(),x=d>0?M.find(x=>x.i>o):M.filter(x=>o<S.cur?x.i<=o:x.i<o).pop();if(x) krGo(x.i);return !!x;} // 検討中に < を押すと、検討をはじめた重要局面にもどる
 // 重要局面を見ているあいだの1行の説明（手順の札の場所）。盤の評価値は、入るたびにオフから始まり（KEV）、盤の右下のボタンで出す。ふだんの表示（cfg.hints）は変えない。cfg.kMq ?と??の札・cfg.kMv 手順の札
 let KTG=false,KRV=-1,KEV=false;const hOn=()=>keyOn()?KEV:cfg.hints==='on';const kOn=k=>k==='kMv'?cfg[k]==='on':cfg[k]!=='off',kStone=me=>`<i class="kis${me===1?' B':''}"></i>`;
-function kNow(){const x=missList().find(x=>x.i===S.cur&&!missOff(x));if(!x) return null;const n=S.hist[x.i],b=bestOf(n),mv=S.hist[x.i+1].mv;return b?{x,n,b,mv,q:valsOf(n)[mv],c:x.l>=400?'bad':'warn',nm:x.l>=400?'悪手':'疑問手',L:(x.l/100).toFixed(1)}:null;}
+function kNow(){const x=missList().find(x=>x.i===kAt()&&!missOff(x));if(!x) return null;const H=KR?KR.h:S.hist,n=H[x.i],b=bestOf(n),mv=H[x.i+1].mv;return b?{x,n,b,mv,q:valsOf(n)[mv],c:x.l>=400?'bad':'warn',nm:x.l>=400?'悪手':'疑問手',L:(x.l/100).toFixed(1)}:null;}
 // いい手の一覧: 最善と、最善から1石以内（ヒートマップの水色と緑）。「この値以下」の印だけの手は、読んで確かめてから入れる
 function kGood(n){const v=valsOf(n),b=bestOf(n);if(!b) return [];return legalOf(n).filter(m=>v[m]!==undefined&&b.v-v[m]<=100&&(m===b.sq||!(n.bound&&n.bound[m]))).sort((x,y)=>(y===b.sq)-(x===b.sq)||v[y]-v[x]).map(m=>({sq:m,v:v[m],top:v[m]===b.v}));}
 // いい手を見せているか。KRV＝「最善」で見せた局面。評価値を出しているときは、はじめから見せて、「最善」で消せる（-9-局面番号）
@@ -4702,7 +4738,7 @@ function renderMiss(){const el=$id('kInf');if(!el) return;const on=keyOn();docum
     const o=el.querySelector('.ok'),k=o&&kNow();if(k){const G=kGood(k.n),a=sqName(G[0].sq),more=n=>n>0?`<small>+${n}</small>`:'';for(const t of [`★${a}${more(G.length-1)}`,`★${a}`,'']){if(el.lastElementChild.getBoundingClientRect().right<=el.getBoundingClientRect().right-4.8*zoomK()) break;o.innerHTML=t;}}}}
 $id('kInf').onclick=e=>{const b=e.target.closest('button');if(!b) return;const k=b.dataset.k;if(k==='pv') $id('pvAnim').click();else if(k==='cmp') kCmp();else if(k==='rv'){KRV=kShow()?-9-S.cur:S.cur;render();}else if(k==='tg'){KTG=!KTG;renderMiss();}else{cfg[k]=kOn(k)?'off':'on';saveCfg();render();}};
 // 最善と実戦の、打ったあとの盤をならべる
-function kCmp(pick){const k=kNow();if(!k) return;const G=kGood(k.n),g=G.find(x=>x.sq===pick)||G[0],D=explData(k.n),M=keyList(),at=M.findIndex(x=>x.i===S.cur);
+function kCmp(pick){const k=kNow();if(!k) return;const G=kGood(k.n),g=G.find(x=>x.sq===pick)||G[0],D=explData(k.n),M=keyList(),at=M.findIndex(x=>x.i===kAt());
   const bd=(mv,c)=>`<div class="kbd" role="img">${applyMove(k.n.b,mv,k.n.me).map((v,j)=>`<i class="${v>0?'b':v<0?'w':''}${j===mv?' l '+c:''}"></i>`).join('')}</div>`;
   openSheet(`<div class="kcp"><div class="kin"><span class="tg ${k.c}">${k.nm}</span><span>${plyNo(k.x.i+1)}手目 ${kStone(k.n.me)}${sqName(k.mv)}</span><em class="${k.c}">${k.L}石の損</em><small>${at+1} / ${M.length}</small></div>${G.length>1?`<div class="pk">${G.map(x=>`<button data-p="${x.sq}" class="${x.top?'':'g1'}${x===g?' on':''}" aria-pressed="${x===g}"><i></i>${sqName(x.sq)} ${fmt(x.v)}</button>`).join('')}</div>`:''}<div class="two"><div>${bd(g.sq,g.top?'a':'a1')}<p class="g">${g.top?'★最善':'いい手'} ${sqName(g.sq)}<b>${fmt(g.v)}</b></p></div><div>${bd(k.mv,'bad')}<p class="r">実戦 ${sqName(k.mv)}<b>${k.q!==undefined?fmt(k.q):''}</b></p></div></div>${g.sq===k.b.sq?(D&&D.key?`<p class="why">💡 ${D.key}</p>`:''):`<p class="why">💡 ${g.top?'最善と同じ評価の手です':`最善との差は ${((k.b.v-g.v)/100).toFixed(1)}石だけです`}</p>`}
     <div class="bt"><button class="btn" id="kcW">🗣️ くわしく</button><button class="btn" id="kcP">▶ 最善の続き</button></div><div class="bt"><button class="btn" id="kcB"${at>0?'':' disabled'}>‹ 前の重要局面</button><button class="btn pri" id="kcN"${at<M.length-1?'':' disabled'}>次の重要局面 ›</button></div><div class="row"><button class="btn" data-x>閉じる</button></div></div>`);
@@ -4734,31 +4770,34 @@ let gDockPlace=()=>{};
     if(!mq.matches){if(ph) qb.after(ph,c);else qb.after(c);}
     try{drawGraph();}catch(e){}}
   for(const m of [mq,ls]) try{m.addEventListener('change',place);}catch(e){m.addListener&&m.addListener(place);}place();gDockPlace=place;})();
-{let down=false,px=0,raf=0,tt=0,R=null,hit=-1,x0=0;const go=()=>{raf=0;if(!R||!gsv._x) return;const k=(gsv._W||R.width)/(R.width||1),i=hit>=0?hit:Math.max(0,Math.min(S.hist.length-1,gsv._x((px-R.left)*k)));if(i===S.cur) return;clearTimeout(aiTimer);S.cur=i;render();clearTimeout(tt);tt=setTimeout(()=>{saveGame();think();},140);};
+{let down=false,px=0,raf=0,tt=0,R=null,hit=-1,x0=0;const go=()=>{raf=0;if(!R||!gsv._x) return;const k=(gsv._W||R.width)/(R.width||1),i=hit>=0?hit:Math.max(0,Math.min((KR?KR.h:S.hist).length-1,gsv._x((px-R.left)*k)));if(i===S.cur&&(!KR||krEq(S.hist))) return;clearTimeout(aiTimer);krHome();S.cur=i;render();clearTimeout(tt);tt=setTimeout(()=>{saveGame();think();},140);};
   const pick=e=>{if(cfg.mode==='edit'||pvPlay) return;if(!R||e.type==='pointerdown') R=gsv.getBoundingClientRect();if(e.type==='pointerdown'){hit=-1;x0=e.clientX;const k=(gsv._W||R.width)/(R.width||1),x=(e.clientX-R.left)*k,y=(e.clientY-R.top)*k;let bd=15;if(!cfg.gmode||cfg.gmode==='ev') for(const [a,b,i] of gsv._m||[]){const d=Math.hypot(a-x,b-y);if(d<bd){bd=d;hit=i;}}}else if(Math.abs(e.clientX-x0)>6) hit=-1;px=e.clientX;if(!raf) raf=requestAnimationFrame(go);};
   gsv.addEventListener('pointerdown',e=>{down=true;try{gsv.setPointerCapture(e.pointerId);}catch(_){}pick(e);});gsv.addEventListener('pointermove',e=>{if(down) pick(e);});gsv.addEventListener('pointerup',()=>down=false);gsv.addEventListener('pointercancel',()=>down=false);}
 
 // ================= controls =================
-function stepTo(i){clearTimeout(aiTimer);S.cur=Math.max(0,Math.min(S.hist.length-1,i));saveGame();render();think();}
-function undoStep(){
+function stepTo(i){if(pvPlay) pvStop();clearTimeout(aiTimer);S.cur=Math.max(0,Math.min(S.hist.length-1,i));saveGame();render();think();}
+function undoStep(){if(pvPlay) pvStop();
   let i=S.cur-1;
   while(i>0&&S.hist[i+1]&&S.hist[i+1].mv===-1) i--;
   const human=cfg.mode!=='play'||cfg.black==='human'||cfg.white==='human';
   while(human&&cfg.mode==='play'&&i>0&&(isAI(S.hist[i].me)||S.hist[i+1].mv===-1)) i--;
   stepTo(i);
 }
-function redoStep(){let i=S.cur+1;while(i<S.hist.length-1&&S.hist[i+1].mv===-1) i++;stepTo(i);}
+function redoStep(){if(pvPlay) pvStop();let i=S.cur+1;while(i<S.hist.length-1&&S.hist[i+1].mv===-1) i++;stepTo(i);}
 // 「重要局面」を押しているあいだは、< > で重要局面（悪手・疑問手）だけを飛ぶ。1手ずつは、盤のスライド・手数をなぞる・手順の札でもできる
 let KEYJ=false;const keyList=()=>missList().filter(x=>!missOff(x)),keyOn=()=>KEYJ&&cfg.mode!=='edit'&&cfg.graph!=='off'&&!hideEv()&&(!!pvPlay||missList().length>0);
 const keySide=v=>{cfg.grSide=v;saveCfg();render();};$id('kSide').onclick=e=>{const b=e.target.closest('button');if(b) keySide(b.dataset.s);}; // 黒番だけ・白番だけ・両方
-function keyStep(d){if(KEYJ&&pvPlay) pvStop();if(!keyOn()) return d<0?undoStep():redoStep();const c=S.cur;missGo(d);if(S.cur===c) toast(d<0?'これより前に重要局面はありません':'これより後に重要局面はありません',1800);}
-$id('gKey').onclick=()=>{if(!KEYJ&&!missList().length){toast(S.hist.length<2?'棋譜を開くと使えます':S.hist.every((n,i)=>i===S.hist.length-1||S.hist[i+1].mv<0||lossAt(i)!==null)?'重要局面（定石のほかで、2石以上の損）はありません':'先に「解析」を押すと使えます',2600);return;}KEYJ=!KEYJ;KEV=false;KRV=-1;render();};
+function keyStep(d){if(KEYJ&&pvPlay) pvStop();if(!keyOn()) return d<0?undoStep():redoStep();if(!missGo(d)) toast(d<0?'これより前に重要局面はありません':'これより後に重要局面はありません',1800);}
+$id('gKey').onclick=()=>{if(pvPlay) pvStop();const was=keyOn();KEYJ=false;KR=KBK=null;KEV=false;KRV=-1;
+  if(!was){KEYJ=true;krSet();if(!missList().length){const t=krIn(()=>S.hist.length<2?'棋譜を開くと使えます':S.hist.every((n,i)=>i===S.hist.length-1||S.hist[i+1].mv<0||lossAt(i)!==null)?'重要局面（定石のほかで、2石以上の損）はありません':'先に「解析」を押すと使えます');KEYJ=false;KR=null;toast(t,2600);}
+    else if(cfg.mode==='play'&&isOver(S.hist[S.hist.length-1])) stopPlay(true);} // 終わった対局を見直すときは、盤で打っても棋譜が変わらないようにする
+  render();};
 $id('bUndo').onclick=()=>keyStep(-1);$id('bRedo').onclick=()=>keyStep(1);
 $id('cb').onclick=()=>{if(cfg.mode!=='edit') undoStep();};$id('cw').onclick=()=>{if(cfg.mode!=='edit') redoStep();};
 $id('bFirst').onclick=()=>stepTo(0);$id('bLast').onclick=()=>stepTo(S.hist.length-1);
 $id('bAna').onclick=()=>{if(ana.running){ana.cancel=true;return;}openAnaSheet();};
 // ---- 📈 解析シート：はやさ・範囲を選んでスタート ----
-async function openAnaSheet(){if(!anaTargets().length){toast('解析する手がありません。棋譜を読み込むか、盤で打ってください',3500);return;}
+async function openAnaSheet(){if(pvPlay) pvStop();if(krHome()) render();if(!anaTargets().length){toast('解析する手がありません。棋譜を読み込むか、盤で打ってください',3500);return;}
   const O=Object.assign({range:'all',force:false,pre:true,book:true},prLoad('oa_ana',{}));O.skip='0';const side=anaMySide();
   const opt=(k,lab,sub,opts,cur,cls)=>`<div class="set anset"><label>${lab}${sub?`<small>${sub}</small>`:''}</label><div class="seg ${cls||'wrap'}" data-ak="${k}">${opts.map(([v,t])=>`<button class="jp${String(cur)===String(v)?' on':''}" data-v="${v}">${t}</button>`).join('')}</div></div>`;
   const ck=(k,t,sub)=>`<label class="sc-ck anck"><input type="checkbox" data-ac="${k}"${O[k]?' checked':''}><span>${t}${sub?`<small>${sub}</small>`:''}</span></label>`;
@@ -4785,7 +4824,7 @@ $id('pv').addEventListener('click',e=>{const bt=e.target.closest('[data-k]');if(
   const k=+bt.dataset.k;let me=n.me,bb=n.b.slice();const line=[];
   for(const m of n.pv[b.sq]){if(!flipsOf(bb,m,me).length) me=-me;const f=flipsOf(bb,m,me);if(!f.length) break;bb[m]=me;for(const s of f) bb[s]=me;line.push(m);me=-me;if(line.length>k) break;}
   for(const m of line){const c=node();if(!flipsOf(c.b,m,c.me).length) break;play(m);}});
-$id('mainb').onclick=()=>{if(!S.main) return;S.hist=S.main.hist;S.impValid=S.main.impValid??S.impValid;S.cur=Math.min(S.cur,S.hist.length-1);S.main=null;toast('本譜に戻しました');stepTo(S.cur);};
+$id('mainb').onclick=()=>{if(pvPlay) pvStop();if(!S.main) return;if(KR&&krEq(S.main.hist)){krHome();toast('本譜に戻しました');stepTo(S.cur);return;}KR=null;S.hist=S.main.hist;S.impValid=S.main.impValid??S.impValid;S.cur=Math.min(S.cur,S.hist.length-1);S.main=null;toast('本譜に戻しました');stepTo(S.cur);};
 $id('segm').onclick=e=>{const b=e.target.closest('[data-m]');if(!b) return;cfg.bmode=b.dataset.m;saveCfg();
   if(cfg.bmode==='st'&&(typeof LIB==='undefined'||!LIB.games.length)) toast('棋譜タブで棋譜Boxの .kbz を取り込むと、各手の局数と勝率が出ます',4000);render();};
 // ---- views ----
@@ -4937,7 +4976,7 @@ async function xotStart(){ // 8 random moves, keep positions that are roughly ev
     const nd=mkNode(b,me,null);await request(nd,400,2000,{noLevel:true});const bb=bestOf(nd);
     if(!bb||Math.abs(bb.v)<=300||t===11) return mv.map(sqName).join('');}
   return '';}
-$id('pGo').onclick=async()=>{closeSheet();
+$id('pGo').onclick=async()=>{closeSheet();KEYJ=false;if(pvPlay) pvStop();
   const me=cfg.pcolor==='aa'?1:(+cfg.pcolor||(Math.random()<.5?1:-1));
   if(cfg.pstart==='init'){newGame();}
   else if(cfg.pstart==='xot'){toast('開始局面を作っています…');const k=await xotStart();S.libId=null;applyKifu(k);S.cur=S.hist.length-1;}
@@ -5278,7 +5317,7 @@ const lsPlace=(function(){const mq=matchMedia('(orientation:landscape) and (max-
 function setGraph(on){cfg.graph=on?'on':'off';saveCfg();applyAnim();try{lsPlace();}catch(e){}try{drawGraph();}catch(e){}try{const b=document.querySelector('#setBox .seg[data-k="graph"]');if(b) b.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===cfg.graph));}catch(e){}toast(on?'📈 評価値グラフを表示しました':'評価値グラフをかくしました（⚡クイック設定か「もっと」でまた表示できます）',2600);}
 $id('hmOff').onclick=()=>{cfg.heat='off';saveCfg();render();toast('ヒートマップをオフにしました（クイック設定でまたオンにできます）',2600);};
 $id('mvChips').onclick=e=>{const b=e.target.closest('[data-i]');if(b) stepTo(+b.dataset.i);};
-$id('vTree').onclick=e=>{if(e.target.closest('[data-main]')){$id('mainb').click();return;}if(e.target.closest('[data-vsave]')){brSheet();return;}
+$id('vTree').onclick=e=>{if(e.target.closest('[data-kbk]')){krBack();return;}if(pvPlay) pvStop();if(e.target.closest('[data-main]')){$id('mainb').click();return;}if(e.target.closest('[data-vsave]')){brSheet();return;}
   if(e.target.closest('[data-tomain]')){const g=knLibGame();if(!g) return;const k=Math.min(lcpMv(g.moves,kifuStr()),libMoveNo());libToBoard(g,0,true);S.cur=idxOfMove(k);settle();return;}const b=e.target.closest('[data-i]');if(b) stepTo(+b.dataset.i);};
 function setFlip(on){try{if(typeof ZM!=='undefined'&&ZM.s>1) zoomReset();}catch(e){}cfg.flip=on?'on':'off';saveCfg();labels();const bd=$id('board');if(cfg.anim!=='off'){bd.classList.remove('spin');void bd.offsetWidth;bd.classList.add('spin');setTimeout(()=>bd.classList.remove('spin'),520);}render();}
 // ⚡ クイック設定
@@ -5576,12 +5615,13 @@ async function bxRender(){let b=BX.start.b.slice(),me=BX.start.me;for(const m of
 let pvPlay=null;
 $id('pvAnim').onclick=()=>{if(pvPlay){pvStop();return;}const n=node(),b=bestOf(n);if(!b||!n.pv||!n.pv[b.sq]||!n.pv[b.sq].length){toast('まだ読み筋がありません',2500);return;}
   stopThinking();const snap={hist:S.hist,cur:S.cur};const pv=n.pv[b.sq].slice(0,14);S.hist=S.hist.slice(0,S.cur+1);let k=0;
-  pvPlay={snap,timer:0};$id('pvAnim').textContent='⏹ 再生を止める';
-  const step=()=>{if(!pvPlay) return;if(k>=pv.length){pvPlay.timer=setTimeout(pvStop,1400);return;}const cur=S.hist[S.hist.length-1];let me=cur.me;const m=pv[k++];
+  pvPlay={snap,timer:0,h:S.hist};$id('pvAnim').textContent='⏹ 再生を止める';
+  const step=()=>{if(!pvPlay) return;if(S.hist!==pvPlay.h){pvDrop();return;}if(k>=pv.length){pvPlay.timer=setTimeout(pvStop,1400);return;}const cur=S.hist[S.hist.length-1];let me=cur.me;const m=pv[k++];
     if(!flipsOf(cur.b,m,me).length){if(!flipsOf(cur.b,m,-me).length){pvStop();return;}S.hist.push(mkNode(cur.b.slice(),-me,-1));me=-me;}
     S.hist.push(mkNode(applyMove(S.hist[S.hist.length-1].b,m,me),-me,m));S.cur=S.hist.length-1;render();pvPlay.timer=setTimeout(step,750);};
   step();};
-function pvStop(){if(!pvPlay) return;clearTimeout(pvPlay.timer);S.hist=pvPlay.snap.hist;S.cur=pvPlay.snap.cur;pvPlay=null;$id('pvAnim').textContent='▶ 読み筋を再生';render();think();}
+function pvStop(){if(!pvPlay) return;const P=pvPlay;pvDrop();if(S.hist!==P.h) return;S.hist=P.snap.hist;S.cur=P.snap.cur;render();think();}
+function pvDrop(){clearTimeout(pvPlay.timer);pvPlay=null;$id('pvAnim').textContent='▶ 読み筋を再生';} // 再生だけをやめる（再生中に別の対局を開いたとき、前の棋譜で上書きしない）
 $id('boardbox').addEventListener('pointerdown',()=>{if(pvPlay) pvStop();},true);
 // ---- 📌 局面メモ帳 ----
 const BM_KEY='oa_bm';
@@ -5610,7 +5650,7 @@ function openBookmarks(){const L=prLoad(BM_KEY,[]);const esc=escH;
       setView('an');render();think();}};}
 // ---- 🔁 感想戦: 悪手の直前の局面から、同じ手番でAIと打ち直す（本譜は「本譜に戻す」で戻れる） ----
 $id('lastCard').addEventListener('click',e=>{const b=e.target.closest('[data-replay]');if(!b) return;const i=+b.dataset.replay;startReplay(i);});
-function startReplay(i,side){const n=S.hist[i];if(!n||isOver(n)) return;stopThinking();
+function startReplay(i,side){const n=S.hist[i];if(!n||isOver(n)) return;stopThinking();KEYJ=false;
   if(!S.main){S.main={hist:S.hist.slice(),impValid:S.impValid};S.main.hist._main=true;}S.cur=i;S.hist.length=i+1;S.impValid=Math.min(S.impValid,i);
   const me=side||n.me;cfg.black=me===1?'human':'ai';cfg.white=me===-1?'human':'ai';cfg.mode='play';saveCfg();S.endShown=false;
   if(side){S.title=`もしも（${plyNo(i)}手目から・${me===1?'●黒':'○白'}）`;toast(`🎮 ${plyNo(i)}手目からAIと対局！あなたは${me===1?'● 黒':'○ 白'}です`,3500);}
@@ -6017,7 +6057,7 @@ async function shapeSearch(){const req=[];SHP.m.forEach((v,i)=>{if(v!=='?') req.
 function gameStats(){const N=S.hist.length;const st={1:{bad:0,warn:0,best:0,n:0,loss:0},[-1]:{bad:0,warn:0,best:0,n:0,loss:0}};
   for(let i=0;i<N-1;i++){if(S.hist[i+1].mv<0) continue;const l=hideEv()?null:lossAt(i);if(l===null) continue;const x=st[S.hist[i].me];x.n++;x.loss+=l;const j=JUDGE(l);if(j==='bad') x.bad++;else if(j==='warn') x.warn++;else if(j==='best') x.best++;}
   return st;}
-function quickReview(){const N=S.hist.length;const sw=[];let prev=null;for(let i=1;i<N;i++){const v=blackEval(i);if(v==null) continue;if(prev!=null&&S.hist[i].mv>=0&&Math.abs(v-prev)>=5) sw.push({i,d:v-prev});prev=v;}
+function quickReview(){if(pvPlay) pvStop();if(krHome()) render();const N=S.hist.length;const sw=[];let prev=null;for(let i=1;i<N;i++){const v=blackEval(i);if(v==null) continue;if(prev!=null&&S.hist[i].mv>=0&&Math.abs(v-prev)>=5) sw.push({i,d:v-prev});prev=v;}
   sw.sort((p,q)=>Math.abs(q.d)-Math.abs(p.d));const me=cfg.black==='human'&&cfg.mode==='play'?1:cfg.white==='human'&&cfg.mode==='play'?-1:0;const bad=[];for(let i=0;i<N-1;i++){if(S.hist[i+1].mv<0) continue;if(me&&S.hist[i].me!==me) continue;const l=lossAt(i);if(l!=null&&l>=200) bad.push({i,l});}bad.sort((p,q)=>q.l-p.l);
   const esc=escH;
   const li=(i,t)=>`<button class="psr" data-j="${i}"><span>${t}</span><small>タップで開く</small></button>`;
@@ -6393,7 +6433,7 @@ function exLinks(txts){const seen=new Set(),out=[];const t=txts.join(' ');for(co
 function exLinkHTML(L){return L.length?`<div class="exk">${L.map(([w,k,sec])=>`<button class="exkb" data-k="${k}" ${sec?`data-sec="${sec.slice(4)}"`:''}>📖 ${w}</button>`).join('')}</div>`:'';}
 function exBind(root){root.querySelectorAll('.exkb').forEach(e=>e.onclick=ev=>{ev.stopPropagation();openTesujiDoc([e.dataset.k],e.dataset.sec||null);});}
 function explData(n){if(!n||isOver(n)) return null;const vs=valsOf(n);if(!vs) return null;const ms=movesOf(n.b,n.me).filter(m=>vs[m]!==undefined).sort((x,y)=>vs[y]-vs[x]);if(!ms.length) return null;
-  const best=ms[0];const ties=ms.filter(m=>Math.abs(vs[m]-vs[best])<0.5);const nx=S.hist[S.cur+1];const real=nx&&nx.mv>=0&&nx.mv!==best&&vs[nx.mv]!==undefined;
+  const best=ms[0];const ties=ms.filter(m=>Math.abs(vs[m]-vs[best])<0.5);const nx=krNext();const real=nx&&nx.mv>=0&&nx.mv!==best&&vs[nx.mv]!==undefined;
   const realTie=real&&ties.includes(nx.mv);const other=real&&!realTie?nx.mv:(ms[ties.length]!==undefined?ms[ties.length]:(ties.length>1?null:ms[1])); /* ぜんぶ同じ評価なら比べる手なし */const A=moveFacts(n.b,n.me,best),B=other!=null?moveFacts(n.b,n.me,other):null;
   const reasons=[];if(A.corner) reasons.push('隅を取れる');if(A.pass) reasons.push('相手をパスさせられる');
   // 綺麗には返し戻せない手か（ミニラインの考え方）
@@ -6532,7 +6572,7 @@ $id('novBtn').onclick=async()=>{const n=node();if(isOver(n)) return;const vs=n.v
 // ---- 🖼️ 解析レポート画像（1枚にまとめて保存・共有） ----
 $id('repBtn').onclick=saveReport;
 /* saveReport → 下の共通部品へ移動 */
-$id('swings').onclick=e=>{if(e.target.closest('[data-sum]')){quickReview();return;}const b=e.target.closest('[data-i]');if(b) stepTo(+b.dataset.i);};
+$id('swings').onclick=e=>{if(e.target.closest('[data-sum]')){quickReview();return;}const b=e.target.closest('[data-i]');if(b) krGo(+b.dataset.i);};
 // ---- 振り返りレポート（直近7日 / 30日を、その前の同じ期間と比べる） ----
 $id('rvBtn').onclick=()=>{openSheet('<h2>🗓️ 振り返り</h2><p class="st"><span class="pulse"></span>まとめています…</p>');setTimeout(()=>renderReview(30),30);};
 function renderReview(days){const esc=escH;const names=prMeNames();
@@ -10125,5 +10165,5 @@ if(!restored) newGame(); else settle();
 libInit();
 loadEval();
 </script>
-<style>.knupd{position:fixed;left:12px;right:12px;bottom:calc(var(--tbh,0px) + 16px + env(safe-area-inset-bottom));z-index:60;display:flex;align-items:center;gap:10px;padding:10px 12px 10px 16px;border-radius:16px;background:#24443a;color:#fff;font-size:14px;box-shadow:0 6px 24px rgba(0,0,0,.25)}.knupd span{flex:1}.knupd button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:7px 14px;background:#27a77c;color:#fff}.knupd i{font-style:normal;padding:4px 6px;opacity:.7}</style><script>(function(){const KN_BUILD="7f5d83d5067e";let shown=false,busy=false;async function chk(){if(shown||busy||!navigator.onLine)return;busy=true;try{const r=await fetch("./?u="+Date.now(),{cache:"no-store"});if(r.ok){const t=await r.text();const m=/KN_BUILD="([0-9a-f]{12})"/.exec(t);if(m&&m[1]!==KN_BUILD)show();else if(m)offSave(t,KN_BUILD);}}catch(e){}busy=false;}function show(){shown=true;const d=document.createElement("div");d.className="knupd";d.innerHTML="<span>✨ 新しいバージョンがあります</span><button>更新する</button><i>✕</i>";d.querySelector("button").onclick=()=>{location.replace("./?v="+Date.now());};d.querySelector("i").onclick=()=>d.remove();document.body.appendChild(d);}swNow().then(offShow);setTimeout(chk,8000);setInterval(chk,30*60*1000);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")setTimeout(chk,1500);});})();</script></body>
+<style>.knupd{position:fixed;left:12px;right:12px;bottom:calc(var(--tbh,0px) + 16px + env(safe-area-inset-bottom));z-index:60;display:flex;align-items:center;gap:10px;padding:10px 12px 10px 16px;border-radius:16px;background:#24443a;color:#fff;font-size:14px;box-shadow:0 6px 24px rgba(0,0,0,.25)}.knupd span{flex:1}.knupd button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:7px 14px;background:#27a77c;color:#fff}.knupd i{font-style:normal;padding:4px 6px;opacity:.7}</style><script>(function(){const KN_BUILD="ff9226868072";let shown=false,busy=false;async function chk(){if(shown||busy||!navigator.onLine)return;busy=true;try{const r=await fetch("./?u="+Date.now(),{cache:"no-store"});if(r.ok){const t=await r.text();const m=/KN_BUILD="([0-9a-f]{12})"/.exec(t);if(m&&m[1]!==KN_BUILD)show();else if(m)offSave(t,KN_BUILD);}}catch(e){}busy=false;}function show(){shown=true;const d=document.createElement("div");d.className="knupd";d.innerHTML="<span>✨ 新しいバージョンがあります</span><button>更新する</button><i>✕</i>";d.querySelector("button").onclick=()=>{location.replace("./?v="+Date.now());};d.querySelector("i").onclick=()=>d.remove();document.body.appendChild(d);}swNow().then(offShow);setTimeout(chk,8000);setInterval(chk,30*60*1000);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")setTimeout(chk,1500);});})();</script></body>
 </html>
