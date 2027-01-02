@@ -112,6 +112,36 @@ X("sum") void sum(const u8*e,u32 n,const f64*ch,f64*out,u32 comp){
       u32 id=d?seen-d:seen++;c+=ch[id*2];q+=ch[id*2+1];}
     if(hd&128){if(comp)c++;else q++;}
     out[i*2]=c;out[i*2+1]=q;}}
+// ---- 1段の局面がとても多いとき: 子の段を区画の範囲 q0..q1 ごとに区切って数える（表に入れるのは、いまの範囲だけ） ----
+// 範囲の中の索引だけを表に入れ、入れた数を返す。lim を超えたら ~0
+X("tbaddr") u32 tbaddr(u32 n,const u32*h,const u16*g,const u32*cnt,u32 b0,const u16*bu,u32 q0,u32 q1,u32 at,u32 lim){
+  u32 b=b0,left=cnt?cnt[0]:0,ci=0;
+  for(u32 i=0;i<n;i++){if(cnt){while(!left){left=cnt[++ci];b++;}left--;}else b=bu[i];
+    if(b<q0)continue;if(b>=q1){if(cnt)break;continue;}
+    u32 a=(b<<16|g[i])+1;Slot*s=look(h[i],a);if(!s->a){if(at>=lim)return ~0u;at++;s->a=a;s->h=h[i];}}
+  return at;}
+// expand と同じ。子のうち範囲の中のものだけを書き、「葉あり」は un（1局面1ビット）に足していく。新しい局面の鍵は、毎回 nxt の頭から書く
+X("expandr") u32 expandr(const u64*cur,u32 n,u64*nxt,u8*un,u32 q0,u32 q1){
+  u8*e=ep;u64*w=nxt;
+  for(u32 i=0;i<n;i++){u64 P=cur[i*2],O=cur[i*2+1],m=moves(P,O);u8*hd=e++;u32 k=0,u=!m;
+    while(m){u64 b=m&-m;m^=b;u64 f=fl(P,O,b),p2=O&~f,o2=P|f|b;
+      if(moves(p2,o2))canon(p2,o2);else if(moves(o2,p2))canon(o2,p2);else{u=1;continue;}
+      u32 bu=bkhash(CP,CO)>>20;if(bu<q0||bu>=q1)continue;
+      u64 h=h64(CP,CO);Slot*s=look((u32)h,(bu<<16|(u32)(h>>48))+1);
+      if(!s->a){u=1;continue;}
+      k++;if(!s->id){*w++=CP;*w++=CO;s->id=++nn;*e++=0;}
+      else{u32 d=nn-(s->id-1);while(d>127){*e++=d|128;d>>=7;}*e++=d;}}
+    *hd=k;un[i>>3]|=u<<(i&7);}
+  ep=e;return nn;}
+// expandr の記録から、子の数を out に足す。続きから読めるように、読み終わった場所を返す
+static u32 sseen;
+X("suminit") void suminit(void){sseen=0;}
+X("sumr") const u8*sumr(const u8*e,u32 n,const f64*ch,f64*out){
+  for(u32 i=0;i<n;i++){f64 c=0,q=0;
+    for(u32 k=*e++;k;k--){u32 d=0,sh=0;u8 x;do{x=*e++;d|=(u32)(x&127)<<sh;sh+=7;}while(x&128);
+      u32 id=d?sseen-d:sseen++;c+=ch[id*2];q+=ch[id*2+1];}
+    out[i*2]+=c;out[i*2+1]+=q;}
+  return e;}
 // ---- うみがめ数: 先に子の局面を集め（小さい表）、索引を流して評価値を受け取り、条件に合う子だけへ進む ----
 // 色は 0=黒番 1=白番。表の鍵には色も入れる（1<<30）
 static Slot*Q;static u32 qcap,nq,nte,qcol;// PB = 子の局面がある区画（上で宣言）
